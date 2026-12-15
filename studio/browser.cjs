@@ -55,12 +55,12 @@ async function test(){
     await go('#proyectos');
     await page.locator('.logos img').evaluateAll(images=>Promise.all(images.map(i=>{i.loading='eager';return i.decode()})));
     await check('marcas');
-    assert.equal(await page.locator('.logos img').count(),30);
+    assert.equal(await page.locator('.logos li:not([aria-hidden]) img').count(),32);
     const visible=new Set();
-    const pages=width>1050?3:width>560?5:8;
+    const pages=width>1050?4:width>560?6:8;
     for(let i=0;i<pages;i++){
       const names=await page.locator('.logos').evaluate(el=>{
-        const rail=el.getBoundingClientRect();
+        const rail=el.parentElement.getBoundingClientRect();
         return [...el.querySelectorAll('img')].filter(img=>{
           const r=img.getBoundingClientRect();
           return r.left>=rail.left-1&&r.right<=rail.right+1;
@@ -69,16 +69,27 @@ async function test(){
       names.forEach(name=>visible.add(name));
       await page.locator('[data-move="1"]').click();
     }
-    assert.equal(visible.size,30);
-    assert.equal(await page.locator('.logos').evaluate(el=>el.scrollLeft),0);
-    await page.locator('[data-move="-1"]').click();
-    assert(await page.locator('.logos').evaluate(el=>el.scrollLeft>0));
+    assert.equal(visible.size,32);
+    const pos=()=>page.locator('.logos').evaluate(el=>el.getBoundingClientRect().x);
+    for(let i=0;i<pages;i++)await page.locator('[data-move="-1"]').click();
+    const left=await page.locator('.window').boundingBox();
+    assert(Math.abs(await pos()-left.x)<1);
+    await page.locator('.logos').press('ArrowLeft');
+    assert(await pos()<left.x-10);
+    await page.locator('.logos').press('ArrowRight');
+    assert(Math.abs(await pos()-left.x)<1);
     await page.locator('[data-rotate]').click();
     assert.equal(await page.locator('[data-rotate]').getAttribute('aria-label'),'Pausar carrusel');
+    await page.waitForFunction(()=>document.querySelector('.logos').getBoundingClientRect().left<document.querySelector('.window').getBoundingClientRect().left-2,null,{timeout:5000});
     await page.locator('[data-rotate]').click();
+    const stopped=await pos();
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+    assert.equal(await pos(),stopped);
     await page.locator('.intro .btn').click();
     await page.waitForURL(root+'#servicios');
     assert.equal(await page.locator('[data-service]').count(),0);
+    assert.equal(await page.locator('.goals img').count(),5);
+    await page.locator('.goals img').evaluateAll(imgs=>Promise.all(imgs.map(i=>{i.loading='eager';return i.decode()})));
     await check('objetivos');
     for(const goal of ['web','estrategia','video','marca','contenido']){
       await page.locator('[data-goal='+goal+']').click();
@@ -97,6 +108,15 @@ async function test(){
     assert.equal(await page.locator('.social .social-icon').count(),2);
     await go('#contacto');
     await check('contacto');
+    assert.equal(await page.locator('#brief').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(255, 255, 255)');
+    assert(await page.evaluate(async()=>{
+      const button=document.querySelector('.quick');
+      button.addEventListener('click',event=>event.preventDefault(),{once:true});
+      const original=OscillatorNode.prototype.start;
+      let popped=false;
+      OscillatorNode.prototype.start=function(...args){popped=true;return original.apply(this,args)};
+      try{button.click();return popped}finally{OscillatorNode.prototype.start=original}
+    }));
     assert((await page.locator('form textarea').inputValue()).includes('recibir más consultas'));
     assert(!(await page.locator('form').evaluate(f=>f.checkValidity())));
     await page.locator('form [data-privacy]').click();

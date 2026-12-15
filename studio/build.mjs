@@ -31,6 +31,7 @@ const dialogs=`<dialog aria-label="Detalle"><button class="close" aria-label="Ce
 <template id="privacy"><h2>Privacidad</h2><p>Power Digital E.I.R.L. usa tu nombre, correo y mensaje para responder a tu solicitud. Brevo procesa la consulta y guarda tus datos en una lista exclusiva para responderte. Esto no te suscribe a publicidad.</p><p>Los enlaces a WhatsApp, Google Calendar y Drive abren servicios externos.</p><p>Para consultar, corregir o solicitar la eliminación de tus datos, escribe a <a href="mailto:${mail}">${mail}</a>.</p></template>
 <template id="film"><video playsinline controls preload="metadata" poster="https://res.cloudinary.com/ddn6qh7ve/video/upload/so_1,w_480,q_auto/${JSON.parse(read('media.json'))[44].replace('.mp4','.jpg')}" src="https://res.cloudinary.com/ddn6qh7ve/video/upload/q_auto/${JSON.parse(read('media.json'))[44]}"></video><p>JuanCa Power · Resumen de evento</p></template>`;
 const {nav,hero,work,studio,contact,footer}=sections;
+const styles=read('site.css')+'\n'+read('interactions.css');
 function page(key=null,portable=false){
  const onHome=key===null, path=onHome?'/':route(key);
  const group=groups.find(g=>g[0]===key);
@@ -39,11 +40,11 @@ function page(key=null,portable=false){
  const schema=onHome?[{'@type':'WebSite',name:'Power Digital',url:site+'/'}]:group?[{'@type':'Service',name:group[1],description:desc,url:site+path,provider:{'@id':business['@id']}}]:[{'@type':'WebPage',name:title,description:desc,url:site+path}];
  let body=nav+'<main id="principal">'+(onHome?hero+work+services(null)+studio:services(key))+contact+'</main>'+footer+dialogs;
  if(!onHome)body=body.replace(/href="#(inicio|proyectos|nosotros)"/g,'href="/#$1"');
- const css=portable?' <style>'+read('site.css')+'</style>':'<link rel="stylesheet" href="/studio.css">';
+ const css=portable?' <style>'+styles+'</style>':'<link rel="stylesheet" href="/studio.css">';
  const script=name=>portable?'<script>'+read(name)+'</script>':'<script defer src="/'+name+'"></script>';
  return head(title,desc,path,schema,portable)+css+'</head><body id="inicio" class="'+(portable?'portable':onHome?'home':'catalog')+'">'+body+(onHome?script('sculpture.js'):'')+script('site.js')+'</body></html>';
 }
-for(const f of ['site.css','site.js','sculpture.js'])save(f==='site.css'?'studio.css':f,read(f));
+for(const f of ['site.css','site.js','sculpture.js'])save(f==='site.css'?'studio.css':f,f==='site.css'?styles:read(f));
 save('index.html',page());
 writeFileSync('PowerDigital.html',page(null,true));
 for(const key of ['',...groups.map(g=>g[0])])save(route(key).slice(1)+'index.html',page(key));

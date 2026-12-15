@@ -21,14 +21,18 @@ test('El objetivo lleva a una sola recomendación y a la agenda',()=>{
   assert(!html.includes('OPT_IN'));
  }
 });
-test('30 marcas sin repeticiones, fundador, redes y WhatsApp',()=>{
+test('32 marcas sin repeticiones, fundador, redes y WhatsApp',()=>{
  const html=read('index.html');
- assert.equal(new Set(logos.map(l=>l[0])).size,30);
- assert.equal(new Set(logos.map(l=>l[1])).size,30);
+ assert.equal(new Set(logos.map(l=>l[0])).size,32);
+ assert.equal(new Set(logos.map(l=>l[1])).size,32);
  for(const [,name] of logos)assert(html.includes('alt="'+name+'"'));
  assert(!html.includes('/undefined'));
  assert(html.includes('<figcaption>JuanCa Power'));
- assert(html.includes('Libera tu propósito'));
+ assert(html.includes('Fundador y CEO de Power Digital</span>'));
+ assert(html.includes('juanca-power-conferencista-perfil-interaccion-publico_lz4bwb.webp'));
+ assert(html.includes('programación neurolingüística'));
+ for(const [key] of groups)assert(html.includes('powerdigital-web-objetivo-'+key+'-'));
+ assert(html.includes('PQ_Logo_bg-transparente')&&html.includes('RAIZ_HorizontalLogoTransparente'));
  assert(html.includes('class="quick"'));
  assert.equal(html.match(/class="social-icon"/g).length,3);
 });

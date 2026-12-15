@@ -12,7 +12,7 @@ export const groups = [
   ['contenido','Contenido de marca','Crecer en redes','Una conversación que continúa','Partamos de las preguntas que más te hacen tus clientes. Convirtámoslas en temas que puedas sostener semana a semana, con un estilo que se sienta tuyo.']
 ];
 export const logos = [
-  [65,'LEVITAS'],[50,'Host by Dam'],[68,'Warmi Kapital'],[53,'Serna Estate'],[66,'Consciente Creativo'],
+  [95,'Punto de Quiebre'],[94,'RAÍZ · Anatolia Zapata'],[65,'LEVITAS'],[50,'Host by Dam'],[68,'Warmi Kapital'],[53,'Serna Estate'],[66,'Consciente Creativo'],
   [54,'Eversafe Financial'],[49,'Hugo Dam'],[87,'Abira Riegos'],[55,'Heydy Coach'],[64,'SwellPro Perú'],
   [52,'INNSTRET IT'],[83,'Trujillo Market'],[73,'JuanCa Power'],[69,'Grace Ramírez'],[84,'Fruit Daily'],
   [63,'Desafío Ecoaventura'],[70,'CR Technologies & Services'],[51,'Beto y Jenny Fit'],[90,'Ely Cabrera'],[86,'Masamor'],

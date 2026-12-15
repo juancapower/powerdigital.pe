@@ -43,26 +43,24 @@ const work=`<section class="work" id="proyectos" aria-roledescription="carrusel"
 <button data-rotate aria-label="Pausar carrusel">${icon('pause')}${icon('play')}</button>
 <button data-move="1" aria-label="Marcas siguientes">${icon('arrow')}</button>
 </div></div>
-<div class="window"><ul class="logos" id="marcas" aria-label="Marcas" tabindex="0">${logos.map(([id,name])=>`<li class="l${id}"><img src="${image(id,360)}" loading="lazy" alt="${name}" width="180" height="78"><b hidden>${name}</b></li>`).join('')}</ul></div>
-<div class="meter" aria-hidden="true"><i></i></div>
+<div class="window"><ul class="logos" id="marcas" aria-label="Marcas" tabindex="0">${logos.map(([id,name])=>`<li class="l${id}"><img src="${image(id,420)}" loading="lazy" alt="${name}" width="180" height="78"><b hidden>${name}</b></li>`).join('')}</ul></div>
 <span class="sr" role="status" id="range"></span>
 </div></section>`;
 export function services(active=''){
  const current=groups.find(g=>g[0]===active);
  const level=active===null?'h2':'h1';
- const art=`<div class="artwork" aria-hidden="true">${Array.from({length:18},(_,m)=>`<i style="--i:${m}"></i>`).join('')}</div>`;
  return `<section class="paper pad" id="servicios"><div class="wrap">
 <div class="section-head"><div>${label(current?.[1]||'Tu objetivo')}<${level}>¿Qué quieres <em>lograr?</em></${level}></div></div>
+<p class="mission">Combinamos la programación neurolingüística y la inteligencia artificial con <strong>tu propósito</strong> para lograr el resultado que buscas.</p>
 <div class="explore">
-<div class="goals" role="group" aria-label="Elige un objetivo">${groups.map(([key,,goal],i)=>`<button data-goal="${key}" aria-controls="respuesta" aria-pressed="${active===key}"><small>0${i+1}</small><span>${goal}</span>${icon('arrow')}</button>`).join('')}</div>
+<div class="goals" role="group" aria-label="Elige un objetivo">${groups.map(([key,,goal],i)=>`<button data-goal="${key}" aria-controls="respuesta" aria-pressed="${active===key}"><span class="object-shot"><img loading="lazy" decoding="async" alt="" width="480" height="360" src="${image(key,480)}" srcset="${image(key,240)} 240w, ${image(key,480)} 480w, ${image(key,720)} 720w" sizes="(max-width: 600px) 96px, (max-width: 980px) 21vw, 18vw"></span><small aria-hidden="true">0${i+1}</small><span class="goal-label">${goal}</span>${icon('arrow')}</button>`).join('')}</div>
 <div class="spot" id="respuesta" aria-live="polite" tabindex="-1">
-<article class="start" ${current?'hidden':''}>${art}<div><h3>Empecemos por ti.</h3><p>Elige la meta más importante para tu marca hoy. Te proponemos un primer paso y lo conversamos en una reunión.</p></div></article>
-${groups.map(([key,,,title,desc])=>`<article class="${key}" ${active===key?'':'hidden'}>${art}
+${groups.map(([key,,,title,desc])=>`<article class="${key}" ${active===key?'':'hidden'}>
 <div><h3>${title}</h3><p>${desc}</p><a class="btn" href="${agenda}" target="_blank" rel="noopener">Agendar con JuanCa ${icon('up')}</a><span class="duration">45 min · Google Meet</span><button class="again">Cambiar objetivo</button></div></article>`).join('')}</div>
 </div><noscript><a class="textlink" href="${agenda}">Agenda una reunión con JuanCa</a></noscript></div></section>`;
 }
 const studio=`<section class="paper pad" id="nosotros"><div class="wrap founder">
-<figure><img loading="lazy" src="${image(18,1260)}" alt="JuanCa Power en el escenario de Libera tu propósito"><figcaption>JuanCa Power <span>Fundador de Power Digital · Libera tu propósito</span></figcaption></figure>
+<figure><img loading="lazy" src="${image(18,1260)}" alt="JuanCa Power conversando con el público en una conferencia"><figcaption>JuanCa Power <span>Fundador y CEO de Power Digital</span></figcaption></figure>
 <div>${label('El estudio')}<h2>Primero, <em>te escuchamos.</em></h2>
 <p>Somos Power Digital, un estudio creativo en Perú. Trabajamos con empresas, marcas personales y eventos que necesitan expresar con claridad qué hacen y por qué elegirlos.</p>
 <div id="enfoque"><details open><summary>01 &nbsp; Entendemos tu negocio ${icon('plus')}</summary><p>Conversamos sobre tu cliente, tu oferta y lo que hoy cuesta explicar. Elegimos una prioridad para empezar.</p></details>
@@ -73,7 +71,7 @@ const contact=`<section id="contacto" class="pad"><div class="wrap connect">
 <div>${label('Contacto')}<h2>Cuéntanos<br><em>tu idea.</em></h2>
 <a class="direct" href="${whatsapp}" data-wa target="_blank" rel="noopener">${icon('wa')} +51 920 690 260</a>
 <a class="direct" href="mailto:${mail}" data-mail>${mail} ${icon('up')}</a></div>
-<form id="brief" method="post" action="${brevoForm}" accept-charset="UTF-8">
+<div class="sheets"><form id="brief" method="post" action="${brevoForm}" accept-charset="UTF-8">
 <label>Tu nombre<input required name="PD_NOMBRE" autocomplete="name" maxlength="80" placeholder="Nombre y apellido"></label>
 <label>Tu correo<input type="email" required name="EMAIL" autocomplete="email" maxlength="190" placeholder="nombre@empresa.com"></label>
 <label>¿Qué te gustaría lograr?<textarea name="PD_CONSULTA" required rows="4" maxlength="500" placeholder="Cuéntanos sobre tu marca, tu objetivo o una fecha importante."></textarea></label>
@@ -81,10 +79,10 @@ const contact=`<section id="contacto" class="pad"><div class="wrap connect">
 <input type="hidden" name="locale" value="es"><input type="hidden" name="html_type" value="simple">
 <div class="consent"><input id="ok" name="PD_RESPUESTA" value="1" type="checkbox" required><div><label for="ok">Autorizo a Power Digital a usar mis datos para responder esta consulta.</label> <button type="button" data-privacy>Ver privacidad</button></div></div>
 <button class="btn primary" type="submit">Enviar consulta ${icon('up')}</button>
-<p role="status" id="status"></p></form></div></section>`;
+<p role="status" id="status"></p></form></div></div></section>`;
 const footer=`<footer><div class="wrap">${brand}<div class="social">
 <a href="https://www.instagram.com/powerdigital.ai/" target="_blank" rel="noopener">${social.instagram} Instagram</a>
 <a href="https://www.tiktok.com/@powerdigital.ai" target="_blank" rel="noopener">${social.tiktok} TikTok</a>
 <button data-privacy>Privacidad</button></div><small>© 2026 Power Digital E.I.R.L.</small></div></footer>
-<a class="quick" aria-label="Hablar por WhatsApp con Power Digital" href="${whatsapp}" data-wa target="_blank" rel="noopener">${social.whatsapp}</a>`;
+<a class="quick" aria-label="Hablar por WhatsApp con Power Digital" href="${whatsapp}" data-wa target="_blank" rel="noopener">${social.whatsapp}<span>¿Hablamos?</span></a>`;
 export const sections={nav,hero,work,studio,contact,footer};

@@ -28,35 +28,50 @@ dialog.addEventListener('close',()=>panel.replaceChildren());
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const logos=one('.logos');
 if(logos){
- const toggle=one('[data-rotate]');
- const progress=one('.meter i');
- const pageSize=()=>Math.round(logos.clientWidth/one('li',logos).getBoundingClientRect().width)*2;
- let paused=reduce.matches;
- let timer;
- const count=()=>Math.ceil(logos.children.length/pageSize());
- const current=()=>Math.round(logos.scrollLeft/logos.clientWidth);
- function update(){
-  progress.style.width=100/count()+'%';
-  progress.style.transform='translateX('+100*current()+'%)';
+ const toggle=one('[data-rotate]'), rail=logos.parentElement;
+ const original=Array.from(logos.children), columns=original.length/2;
+ // The second run only fills the seam. Screen readers get one list.
+ for(const el of original){
+   const copy=el.cloneNode(true);
+   copy.setAttribute('aria-hidden','true');
+   logos.append(copy);
+ }
+ let paused=reduce.matches, hover=false, drag=null, inView=false;
+ let position=0, step=0, tween=null, last=0, frame=0;
+ function draw(x){
+   position=(x%columns+columns)%columns;
+   logos.style.transform='translate3d('+(-position*step)+'px,0,0)';
+ }
+ function tick(now){
+   frame=0;
+   const elapsed=last?Math.min(60,now-last):0;
+   last=now;
+   if(tween){
+     const t=Math.min(1,(now-tween.start)/440);
+     draw(tween.from+tween.distance*(1-(1-t)**3));
+     if(t===1)tween=null;
+   }else draw(position+elapsed*.032/step);
+   schedule();
  }
  function schedule(){
-   clearTimeout(timer);
-   if(!paused&&!document.hidden)timer=setTimeout(()=>{
-     if(logos.matches(':focus-visible,:active')||(matchMedia('(hover:hover)').matches&&logos.matches(':hover')))return schedule();
-     if(logos.getBoundingClientRect().bottom>0&&logos.getBoundingClientRect().top<innerHeight)move(1,false);
-     schedule();
-   },5100);
+   const run=inView&&step&&!document.hidden&&!drag&&(tween||(!paused&&!hover&&!logos.matches(':focus-visible')));
+   if(run&&!frame)frame=requestAnimationFrame(tick);
+   if(!run){cancelAnimationFrame(frame);frame=last=0}
  }
- function move(delta,manual=true){
-   const next=(current()+delta+count())%count();
-   logos.scrollTo({left:next*logos.clientWidth,behavior:reduce.matches?'instant':'smooth'});
-   if(manual){
-     one('#range').textContent='Grupo '+(next+1)+' de '+count()+'. '+all('img',logos).slice(next*pageSize(),(next+1)*pageSize()).map(img=>img.alt).join(', ');
-     schedule();
-   }
+ function measure(){
+   step=original[0].getBoundingClientRect().width;
+   draw(position);schedule();
+ }
+ function move(delta){
+   const size=Math.round(rail.clientWidth/step);
+   const dest=Math.round(position)+delta*size;
+   if(reduce.matches){draw(dest);tween=null}
+   else tween={from:position,distance:dest-position,start:performance.now()};
+   one('#range').textContent=Array.from({length:2*size},(_,i)=>one('img',original[(2*dest+i+original.length)%original.length]).alt).join(', ');
+   schedule();
  }
  function setPaused(on){
-   paused=on;
+   paused=on;tween=null;
    toggle.classList.toggle('stopped',on);
    toggle.setAttribute('aria-label',on?'Reproducir carrusel':'Pausar carrusel');
    schedule();
@@ -64,20 +79,46 @@ if(logos){
  toggle.onclick=()=>setPaused(!paused);
  for(const btn of all('[data-move]'))btn.onclick=()=>move(Number(btn.dataset.move));
  logos.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}};
- logos.addEventListener('scroll',update,{passive:true});
- logos.addEventListener('pointerdown',()=>setPaused(true));
- addEventListener('resize',update);
+ logos.onfocus=logos.onblur=schedule;
+ rail.onpointerenter=e=>{hover=e.pointerType==='mouse';schedule()};
+ rail.onpointerleave=()=>{hover=false;schedule()};
+ rail.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return;
+   rail.setPointerCapture(e.pointerId);
+   drag={id:e.pointerId,x:e.clientX,from:position};tween=null;schedule();
+ };
+ rail.onpointermove=e=>{if(drag?.id===e.pointerId)draw(drag.from+(drag.x-e.clientX)/step)};
+ rail.onlostpointercapture=e=>{if(drag?.id===e.pointerId){drag=null;schedule()}};
+ new ResizeObserver(measure).observe(rail);
+ new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;schedule()}).observe(rail);
  document.addEventListener('visibilitychange',schedule);
  reduce.addEventListener('change',e=>setPaused(e.matches));
- setPaused(paused);update();
+ measure();setPaused(paused);
 }
+// A tiny upward pitch envelope. Audio never gates the WhatsApp link.
+one('.quick').addEventListener('click',()=>{
+ const Audio=window.AudioContext||window.webkitAudioContext;
+ if(!Audio)return;
+ try{
+  const ctx=new Audio(), tone=ctx.createOscillator(), gain=ctx.createGain(), t=ctx.currentTime;
+  tone.frequency.setValueAtTime(390,t);
+  tone.frequency.exponentialRampToValueAtTime(960,t+.075);
+  gain.gain.setValueAtTime(0,t);
+  gain.gain.linearRampToValueAtTime(.085,t+.008);
+  gain.gain.exponentialRampToValueAtTime(.0001,t+.145);
+  tone.connect(gain).connect(ctx.destination);
+  tone.onended=()=>ctx.close();
+  ctx.resume().catch(()=>ctx.close());
+  tone.start(t);tone.stop(t+.15);
+ }catch{}
+});
 const goals=all('[data-goal]');
 const form=one('#brief');
 const phones=all('[data-wa]');
 function setGoal(btn,focus=false){
  for(const b of goals)b.setAttribute('aria-pressed',String(b===btn));
- for(const a of all('.spot article'))a.hidden=!a.classList.contains(btn?.dataset.goal||'start');
- const label=btn?one('span',btn).textContent:'';
+ for(const a of all('.spot article'))a.hidden=!btn||!a.classList.contains(btn.dataset.goal);
+ const label=btn?one('.goal-label',btn).textContent:'';
  const message=label?'Hola, Power Digital. Mi objetivo es '+label.toLowerCase()+'. ¿Podemos conversar?':'Hola, Power Digital. Me gustaría conversar sobre mi marca.';
  for(const link of phones){
    const url=new URL(link.href);url.searchParams.set('text',message);link.href=url.href;
@@ -96,11 +137,24 @@ goals.forEach(btn=>btn.onclick=()=>setGoal(btn,true));
 all('.again').forEach(btn=>btn.onclick=()=>{
  const prev=one('[data-goal][aria-pressed=true]');
  setGoal(null);
- one('.goals').scrollIntoView({block:'center'});prev?.focus({preventScroll:true});
+ prev?.focus({preventScroll:true});prev?.scrollIntoView({block:'center'});
 });
 setGoal(one('[data-goal][aria-pressed=true]'));
+// Keep the floating shortcut off the form and interactive rows on narrow screens.
+const quick=one('.quick');
+const zones=all('.sheets,.goals,.spot,#enfoque,.controls,.artnav');
+function clearance(){
+ const bubble={left:quick.offsetLeft,top:quick.offsetTop,bottom:quick.offsetTop+quick.offsetHeight};
+ quick.classList.toggle('clearance',zones.some(el=>{
+  const r=el.getBoundingClientRect();
+  return r.height>0&&r.right+3>bubble.left&&r.bottom+6>bubble.top&&r.top-6<bubble.bottom;
+ }));
+}
+addEventListener('resize',clearance);
+new ResizeObserver(clearance).observe(document.body);
 const links=all('nav a');
 function highlight(){
+ clearance();
  let id=body.matches('.catalog')?'servicios':'inicio';
  for(const section of ['proyectos','servicios','nosotros','contacto']){
   if(document.getElementById(section)?.getBoundingClientRect().top<innerHeight*.39)id=section;

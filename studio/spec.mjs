@@ -134,3 +134,12 @@ test('No comunica envíos fallidos ni duplica consultas si falla el alta',async(
  const partial=await simulate({news:'on'},{},[201,400]);
  assert.deepEqual(partial.data,{sent:true,confirmation:false});
 });
+
+test('Ver reel abre la película horizontal con subtítulos en español',()=>{
+ const home=read('index.html');
+ const reel=JSON.parse(readFileSync('studio/media.json','utf8')).reel;
+ assert(home.includes('src="https://res.cloudinary.com/ddn6qh7ve/video/upload/'+reel+'"'));
+ assert(home.includes('src="/reel.vtt"'));
+ assert(read('reel.vtt').startsWith('WEBVTT'));
+ assert(!home.includes('Resumen de evento'));
+});

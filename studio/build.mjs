@@ -38,9 +38,12 @@ ${privatePage?'<meta name="referrer" content="no-referrer">':`<link rel="canonic
 <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':[business,...schema]})}</script>`}`;
 }
 const route=key=>'/servicios/'+(key?key+'/':'');
-const dialogs=`<dialog aria-label="Detalle"><button class="close" aria-label="Cerrar">${icon('close')}</button><div class="detail"></div></dialog>
+const reel=JSON.parse(read('media.json')).reel;
+const captions=read('reel.vtt');
+save('reel.vtt',captions);
+const dialogs=portable=>`<dialog aria-label="Detalle"><button class="close" aria-label="Cerrar">${icon('close')}</button><div class="detail"></div></dialog>
 <template id="privacy"><h2>Privacidad</h2><p>Power Digital E.I.R.L. usa tu nombre, correo y mensaje para responder a tu solicitud. Brevo procesa la consulta y guarda tus datos en una lista exclusiva para responderte. Esto no te suscribe a publicidad.</p><p>Los enlaces a WhatsApp, Google Calendar y Drive abren servicios externos.</p><p>Para consultar, corregir o solicitar la eliminación de tus datos, escribe a <a href="mailto:${mail}">${mail}</a>.</p></template>
-<template id="film"><video playsinline controls preload="metadata" poster="https://res.cloudinary.com/ddn6qh7ve/video/upload/so_1,w_480,q_auto/${JSON.parse(read('media.json'))[44].replace('.mp4','.jpg')}" src="https://res.cloudinary.com/ddn6qh7ve/video/upload/q_auto/${JSON.parse(read('media.json'))[44]}"></video><p>JuanCa Power · Resumen de evento</p></template>`;
+<template id="film"><video playsinline controls preload="metadata" crossorigin="anonymous" width="1920" height="1080" aria-label="Power Digital · Impulsamos marcas con propósito" poster="https://res.cloudinary.com/ddn6qh7ve/video/upload/so_42.9,w_1280,q_auto/${reel.replace('.mp4','.jpg')}" src="https://res.cloudinary.com/ddn6qh7ve/video/upload/${reel}"><track kind="captions" label="Español" srclang="es" src="${portable?'data:text/vtt;charset=utf-8,'+encodeURIComponent(captions):'/reel.vtt'}"></video><p>Power Digital · Impulsamos marcas con propósito</p></template>`;
 const {nav,hero,work,studio,contact,footer}=sections;
 const styles=read('site.css')+'\n'+read('interactions.css');
 function page(key=null,portable=false){
@@ -49,7 +52,7 @@ function page(key=null,portable=false){
  const title=onHome?homeTitle:(group?.[1]||'Estrategia para tu marca')+' en Perú | Power Digital';
  const desc=onHome?summary:group?.[4]||'¿Qué quieres lograr con tu marca? Elige tu objetivo, descubre por dónde empezar y reserva una cita con JuanCa Power en Google Calendar.';
  const schema=onHome?[{'@type':'WebSite',name:'Power Digital',url:site+'/'}]:group?[{'@type':'Service',name:group[1],description:desc,url:site+path,provider:{'@id':business['@id']}}]:[{'@type':'WebPage',name:title,description:desc,url:site+path}];
- let body=nav+'<main id="principal">'+(onHome?hero+work+services(null)+studio:services(key))+contact+'</main>'+footer+dialogs;
+ let body=nav+'<main id="principal">'+(onHome?hero+work+services(null)+studio:services(key))+contact+'</main>'+footer+dialogs(portable);
  if(!onHome)body=body.replace(/href="#(inicio|proyectos|nosotros)"/g,'href="/#$1"');
  const css=portable?' <style>'+styles+'</style>':'<link rel="stylesheet" href="/studio.css">';
  const script=name=>portable?'<script>'+read(name)+'</script>':'<script defer src="/'+name+'"></script>';

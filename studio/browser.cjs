@@ -55,6 +55,11 @@ async function test(){
       video.onloadedmetadata=()=>resolve();video.onerror=()=>reject(Error('Video no disponible'));
       setTimeout(()=>reject(Error('No se cargó el video')),16000);
     }));
+    const film=page.locator('dialog[open] video');
+    const info=await film.evaluate(v=>({w:v.videoWidth,h:v.videoHeight,seconds:v.duration,box:v.clientWidth/v.clientHeight,es:!!v.querySelector('track[srclang=es]')}));
+    assert.equal(info.w,1920);assert.equal(info.h,1080);
+    assert(info.seconds>44 && info.seconds<=45 && info.es);
+    assert(Math.abs(info.box-16/9)<.03);
     await page.keyboard.press('Escape');
     if(width<801){
       await page.locator('.hamb').click();

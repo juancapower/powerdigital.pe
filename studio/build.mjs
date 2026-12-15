@@ -1,0 +1,68 @@
+import {delivery} from './space.mjs';
+import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
+import {groups,site,mail} from './config.mjs';
+import {brand,icon,services,image,logo,sections} from './layout.mjs';
+const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
+const save=(name,content)=>{
+  mkdirSync('dist/'+name.split('/').slice(0,-1).join('/'),{recursive:true});
+  writeFileSync('dist/'+name,content);
+};
+const homeTitle='Power Digital | Branding, contenido con IA y diseño web en Perú';
+const summary='Estudio creativo peruano de identidad de marca, producción audiovisual con IA, diseño web y estrategia digital. Elige tu objetivo y agenda con JuanCa Power.';
+const business={'@type':'Organization','@id':site+'/#estudio',name:'Power Digital',url:site+'/',email:mail,telephone:'+51920690260',logo,slogan:'Impulsamos marcas con propósito',areaServed:'Perú',sameAs:['https://www.instagram.com/powerdigital.ai/','https://www.tiktok.com/@powerdigital.ai'],founder:{'@type':'Person',name:'JuanCa Power'}};
+const fonts='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=DM+Sans:wght@400;500;600;650;700;750&amp;family=Instrument+Serif:ital@1&amp;display=swap';
+function head(title,desc,route,schema,privatePage=false){
+ const url=site+route;
+ const card=image(40,1200,',h_630,c_pad,b_white');
+ return `<!doctype html>
+<html lang="es-PE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title}</title><meta name="description" content="${desc}"><meta name="theme-color" content="#060811">
+<meta name="robots" content="${privatePage?'noindex,nofollow,noarchive':'index,follow,max-image-preview:large'}">
+<link rel="icon" href="${image(56,96)}"><link rel="preconnect" href="https://res.cloudinary.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${fonts}">
+${privatePage?'<meta name="referrer" content="no-referrer">':`<link rel="canonical" href="${url}">
+<meta property="og:locale" content="es_PE"><meta property="og:type" content="website"><meta property="og:site_name" content="Power Digital">
+<meta property="og:url" content="${url}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="${card}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${card}">
+<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':[business,...schema]})}</script>`}`;
+}
+const route=key=>'/servicios/'+(key?key+'/':'');
+const dialogs=`<dialog aria-label="Detalle"><button class="close" aria-label="Cerrar">${icon('close')}</button><div class="detail"></div></dialog>
+<template id="privacy"><h2>Privacidad</h2><p>Power Digital E.I.R.L. usa tu nombre, correo y mensaje para responder a tu solicitud. Brevo procesa la consulta y guarda tus datos en una lista exclusiva para responderte. Esto no te suscribe a publicidad.</p><p>Los enlaces a WhatsApp, Google Calendar y Drive abren servicios externos.</p><p>Para consultar, corregir o solicitar la eliminación de tus datos, escribe a <a href="mailto:${mail}">${mail}</a>.</p></template>
+<template id="film"><video playsinline controls preload="metadata" poster="https://res.cloudinary.com/ddn6qh7ve/video/upload/so_1,w_480,q_auto/${JSON.parse(read('media.json'))[44].replace('.mp4','.jpg')}" src="https://res.cloudinary.com/ddn6qh7ve/video/upload/q_auto/${JSON.parse(read('media.json'))[44]}"></video><p>JuanCa Power · Resumen de evento</p></template>`;
+const {nav,hero,work,studio,contact,footer}=sections;
+function page(key=null,portable=false){
+ const onHome=key===null, path=onHome?'/':route(key);
+ const group=groups.find(g=>g[0]===key);
+ const title=onHome?homeTitle:(group?.[1]||'Estrategia para tu marca')+' en Perú | Power Digital';
+ const desc=onHome?summary:group?.[4]||'¿Qué quieres lograr con tu marca? Elige tu objetivo, descubre por dónde empezar y reserva una cita con JuanCa Power en Google Calendar.';
+ const schema=onHome?[{'@type':'WebSite',name:'Power Digital',url:site+'/'}]:group?[{'@type':'Service',name:group[1],description:desc,url:site+path,provider:{'@id':business['@id']}}]:[{'@type':'WebPage',name:title,description:desc,url:site+path}];
+ let body=nav+'<main id="principal">'+(onHome?hero+work+services(null)+studio:services(key))+contact+'</main>'+footer+dialogs;
+ if(!onHome)body=body.replace(/href="#(inicio|proyectos|nosotros)"/g,'href="/#$1"');
+ const css=portable?' <style>'+read('site.css')+'</style>':'<link rel="stylesheet" href="/studio.css">';
+ const script=name=>portable?'<script>'+read(name)+'</script>':'<script defer src="/'+name+'"></script>';
+ return head(title,desc,path,schema,portable)+css+'</head><body id="inicio" class="'+(portable?'portable':onHome?'home':'catalog')+'">'+body+(onHome?script('sculpture.js'):'')+script('site.js')+'</body></html>';
+}
+for(const f of ['site.css','site.js','sculpture.js'])save(f==='site.css'?'studio.css':f,read(f));
+save('index.html',page());
+writeFileSync('PowerDigital.html',page(null,true));
+for(const key of ['',...groups.map(g=>g[0])])save(route(key).slice(1)+'index.html',page(key));
+const urls=['/','/servicios/',...groups.map(g=>route(g[0]))];
+save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'  <url><loc>'+site+u+'</loc></url>').join('\n')+'\n</urlset>\n');
+save('robots.txt','User-agent: *\nAllow: /\nSitemap: '+site+'/sitemap.xml\n');
+
+const deliveries=JSON.parse(read('deliveries.json'));
+function utilityPage(name,title,text,href,action,delay=0){
+ save(name,head(title+' | Power Digital',text,'/',[],true)+`<link rel="stylesheet" href="/studio.css"></head><body class="gate"><main>${brand.replace('#inicio','/')}<h1>${title}</h1><p>${text}</p><a class="btn primary" id="target" href="${href}">${action} ${icon('up')}</a>
+ ${delay?'<button id="cancel">Detener redirección</button><script>const timer=setTimeout(()=>location.replace(document.querySelector("#target").href),'+delay+');document.querySelector("#cancel").onclick=e=>{clearTimeout(timer);e.target.textContent="Redirección detenida";e.target.disabled=true}</script>':''}
+ </main></body></html>`);
+}
+save('space.css',read('space.css'));
+for(const mark of ['raiz','juanca','levitas','quiebre']){
+ const path='marks/'+mark+'.png';
+ save(path,readFileSync(new URL(path,import.meta.url)));
+}
+for(const [path,client] of Object.entries(deliveries))save(path+'/index.html',delivery(path,client));
+for(const key of ['catalogo','brochure'])utilityPage(key+'/index.html','Tu objetivo','Descubre por dónde empezar con tu marca.','/servicios/','Elegir mi objetivo',150);
+utilityPage('gracias/index.html','Gracias por confirmar','Ya puedes recibir nuestras novedades.','/','Volver al estudio');
+utilityPage('404.html','Esta página no existe','Revisa la dirección o vuelve a la página principal.','/','Volver al inicio');

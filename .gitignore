@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+/PowerDigital.html
+/verificacion/
+/Espacios-Power-Digital.html

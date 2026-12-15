@@ -1,0 +1,33 @@
+name: Validar web del estudio
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm run build
+      - run: node --test studio/spec.mjs
+      - name: Navegación en Chrome
+        run: |
+          npm install --no-save --ignore-scripts --prefix "$RUNNER_TEMP/test" playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/test/node_modules"
+          node studio/browser.cjs
+      - uses: actions/upload-artifact@v6
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: vista-powerdigital
+          path: |
+            PowerDigital.html
+            verificacion/*.jpg
+          retention-days: 7

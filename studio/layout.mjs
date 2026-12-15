@@ -56,7 +56,7 @@ export function services(active=''){
 <div class="goals" role="group" aria-label="Elige un objetivo">${groups.map(([key,,goal],i)=>`<button data-goal="${key}" aria-controls="respuesta" aria-pressed="${active===key}"><span class="object-shot"><img loading="lazy" decoding="async" alt="" width="480" height="360" src="${image(key,480)}" srcset="${image(key,240)} 240w, ${image(key,480)} 480w, ${image(key,720)} 720w" sizes="(max-width: 600px) 96px, (max-width: 980px) 21vw, 18vw"></span><small aria-hidden="true">0${i+1}</small><span class="goal-label">${goal}</span>${icon('arrow')}</button>`).join('')}</div>
 <div class="spot" id="respuesta" aria-live="polite" tabindex="-1">
 ${groups.map(([key,,,title,desc])=>`<article class="${key}" ${active===key?'':'hidden'}>
-<div><h3>${title}</h3><p>${desc}</p><a class="btn" href="${agenda}" target="_blank" rel="noopener">Agendar con JuanCa ${icon('up')}</a><span class="duration">45 min · Google Meet</span><button class="again">Cambiar objetivo</button></div></article>`).join('')}</div>
+<div><h3>${title}</h3><p>${desc}</p><a class="btn" href="${agenda}">Agendar con JuanCa ${icon('up')}</a><span class="duration">45 min · Google Meet</span><button class="again">Cambiar objetivo</button></div></article>`).join('')}</div>
 </div><noscript><a class="textlink" href="${agenda}">Agenda una reunión con JuanCa</a></noscript></div></section>`;
 }
 const studio=`<section class="paper pad" id="nosotros"><div class="wrap founder">
@@ -66,7 +66,7 @@ const studio=`<section class="paper pad" id="nosotros"><div class="wrap founder"
 <div id="enfoque"><details open><summary>01 &nbsp; Entendemos tu negocio ${icon('plus')}</summary><p>Conversamos sobre tu cliente, tu oferta y lo que hoy cuesta explicar. Elegimos una prioridad para empezar.</p></details>
 <details><summary>02 &nbsp; Diseñamos contigo ${icon('plus')}</summary><p>Te mostramos una dirección visual y una pieza de muestra. Tu opinión guía los ajustes antes de producir el resto.</p></details>
 <details><summary>03 &nbsp; Entregamos y acompañamos ${icon('plus')}</summary><p>Recibes los materiales acordados en tu carpeta de Drive. Revisamos cómo usarlos y definimos juntos el siguiente paso.</p></details></div>
-<a class="textlink" href="${agenda}" target="_blank" rel="noopener">Agendar una reunión ${icon('up')}</a></div></div></section>`;
+<a class="textlink" href="${agenda}">Agendar una reunión ${icon('up')}</a></div></div></section>`;
 const contact=`<section id="contacto" class="pad"><div class="wrap connect">
 <div>${label('Contacto')}<h2>Cuéntanos<br><em>tu idea.</em></h2>
 <a class="direct" href="${whatsapp}" data-wa target="_blank" rel="noopener">${icon('wa')} +51 920 690 260</a>

@@ -219,6 +219,7 @@ footer .wrap>div{gap:16px}
 .logos img{pointer-events:none}
 .logos li{display:grid;place-items:center;padding:8% 12%;text-align:center}
 .logos img{width:100%;height:clamp(58px,5.1vw,90px);filter:brightness(0) invert(1);opacity:.86;transition:transform .36s,opacity .36s}
+.logos .l95 img{scale:1.58}
 .logos .l64 img,.logos .l88 img{filter:grayscale(1)}
 .logos .l64:hover img,.logos .l88:hover img{filter:none}
 .logos li:hover img{opacity:1;transform:scale(1.07)}

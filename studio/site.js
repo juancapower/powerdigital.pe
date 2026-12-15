@@ -140,8 +140,21 @@ all('.again').forEach(btn=>btn.onclick=()=>{
  prev?.focus({preventScroll:true});prev?.scrollIntoView({block:'center'});
 });
 setGoal(one('[data-goal][aria-pressed=true]'));
+// Keep the floating shortcut off the form and interactive rows on narrow screens.
+const quick=one('.quick');
+const zones=all('.sheets,.goals,.spot,#enfoque,.controls,.artnav');
+function clearance(){
+ const bubble={left:quick.offsetLeft,top:quick.offsetTop,bottom:quick.offsetTop+quick.offsetHeight};
+ quick.classList.toggle('clearance',zones.some(el=>{
+  const r=el.getBoundingClientRect();
+  return r.height>0&&r.right+3>bubble.left&&r.bottom+6>bubble.top&&r.top-6<bubble.bottom;
+ }));
+}
+addEventListener('resize',clearance);
+new ResizeObserver(clearance).observe(document.body);
 const links=all('nav a');
 function highlight(){
+ clearance();
  let id=body.matches('.catalog')?'servicios':'inicio';
  for(const section of ['proyectos','servicios','nosotros','contacto']){
   if(document.getElementById(section)?.getBoundingClientRect().top<innerHeight*.39)id=section;

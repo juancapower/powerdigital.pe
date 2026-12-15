@@ -108,6 +108,11 @@ async function test(){
     assert.equal(await page.locator('.social .social-icon').count(),2);
     await go('#contacto');
     await check('contacto');
+    assert(await page.evaluate(()=>{
+      const btn=document.querySelector('.quick'),r=btn.getBoundingClientRect();
+      const form=document.querySelector('#brief').getBoundingClientRect();
+      return getComputedStyle(btn).pointerEvents==='none'||r.left>=form.right||r.top>form.bottom;
+    }));
     assert.equal(await page.locator('#brief').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(255, 255, 255)');
     assert(await page.evaluate(async()=>{
       const button=document.querySelector('.quick');

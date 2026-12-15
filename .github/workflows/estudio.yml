@@ -22,7 +22,6 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts --prefix "$RUNNER_TEMP/test" playwright-core@1.56.1
           export NODE_PATH="$RUNNER_TEMP/test/node_modules"
-          node studio/social/render.cjs
           node studio/browser.cjs
       - uses: actions/upload-artifact@v6
         if: always() && github.event_name == 'pull_request'

@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {delivery} from './space.mjs';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import {groups,site,mail} from './config.mjs';
@@ -7,13 +8,20 @@ const save=(name,content)=>{
   mkdirSync('dist/'+name.split('/').slice(0,-1).join('/'),{recursive:true});
   writeFileSync('dist/'+name,content);
 };
+// Ship a fixed JPEG. Only the artwork changes its URL, independently of the page cache.
+const artwork=readFileSync(new URL('social/portada.jpg',import.meta.url));
+const cardPath='social/power-digital-'+createHash('sha256').update(artwork).digest('hex').slice(0,10)+'.jpg';
+save(cardPath,artwork);
+const card=site+'/'+cardPath;
+const cardAlt='Power Digital · Growth Partner. Impulsamos marcas con propósito.';
 const homeTitle='Power Digital | Branding, contenido con IA y diseño web en Perú';
 const summary='Estudio creativo peruano de identidad de marca, producción audiovisual con IA, diseño web y estrategia digital. Elige tu objetivo y agenda con JuanCa Power.';
 const business={'@type':'Organization','@id':site+'/#estudio',name:'Power Digital',url:site+'/',email:mail,telephone:'+51920690260',logo,slogan:'Impulsamos marcas con propósito',areaServed:'Perú',sameAs:['https://www.instagram.com/powerdigital.ai/','https://www.tiktok.com/@powerdigital.ai'],founder:{'@type':'Person',name:'JuanCa Power'}};
 const fonts='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=DM+Sans:wght@400;500;600;650;700;750&amp;family=Instrument+Serif:ital@1&amp;display=swap';
 function head(title,desc,route,schema,privatePage=false){
  const url=site+route;
- const card=image(40,1200,',h_630,c_pad,b_white');
+ const shareTitle=route==='/'?'Power Digital | Growth Partner Digital':title;
+ const shareDesc=route==='/'?'Impulsamos marcas con propósito. Branding, contenido con IA y diseño web en Perú.':desc;
  return `<!doctype html>
 <html lang="es-PE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title><meta name="description" content="${desc}"><meta name="theme-color" content="#060811">
@@ -22,8 +30,11 @@ function head(title,desc,route,schema,privatePage=false){
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${fonts}">
 ${privatePage?'<meta name="referrer" content="no-referrer">':`<link rel="canonical" href="${url}">
 <meta property="og:locale" content="es_PE"><meta property="og:type" content="website"><meta property="og:site_name" content="Power Digital">
-<meta property="og:url" content="${url}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="${card}">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${card}">
+<meta property="og:url" content="${url}"><meta property="og:title" content="${shareTitle}"><meta property="og:description" content="${shareDesc}">
+<meta property="og:image" content="${card}">
+<meta property="og:image:secure_url" content="${card}"><meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${cardAlt}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${card}"><meta name="twitter:image:alt" content="${cardAlt}">
 <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':[business,...schema]})}</script>`}`;
 }
 const route=key=>'/servicios/'+(key?key+'/':'');

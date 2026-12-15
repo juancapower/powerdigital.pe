@@ -17,7 +17,7 @@ async function render(){
   });
   const jpg=await page.screenshot({type:'jpeg',quality:90,path:'studio/social/portada.jpg'});
   assert(jpg.length<300000);
-  console.log('PORTADA '+jpg.toString('base64'));
+  console.log('studio/social/portada.jpg',jpg.length,'bytes');
  }finally{await browser.close()}
 }
 render().catch(err=>{console.error(err);process.exitCode=1});

@@ -36,7 +36,7 @@ test('Las siete páginas públicas incluyen metadatos y rutas válidas',()=>{
 test('Las direcciones anteriores de entrega se conservan fuera del sitemap',()=>{
  const map=JSON.parse(readFileSync('studio/deliveries.json','utf8'));
  assert.equal(Object.keys(map).length,14);
- for(const [path,id] of Object.entries(map)){
+ for(const [path,{id}] of Object.entries(map)){
   const html=read(path+'/index.html');
   assert(html.includes('noindex,nofollow'));
   assert(html.includes('https://drive.google.com/drive/folders/'+id));

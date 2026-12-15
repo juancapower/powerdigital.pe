@@ -20,10 +20,6 @@ async function test(){
     const check=async name=>{
      await page.evaluate(()=>document.fonts.ready);
      await page.screenshot({path:'verificacion/'+name+width+'.jpg',quality:86});
-     if((name==='catalogo'&&width===1440)||(name==='contacto'&&width===390)||(name==='inicio'&&width===390)){
-      const thumb=await page.screenshot({type:'jpeg',quality:58});
-      console.log('Vista'+name+width+' '+thumb.toString('base64'));
-     }
      const result=await page.evaluate(()=>({
        width:document.documentElement.scrollWidth,
        outside:[...document.querySelectorAll('h1,h2,h3,header a,button,form,input:not(.trap),textarea')].filter(el=>{
@@ -38,10 +34,17 @@ async function test(){
     };
     await page.locator('.brand img').first().evaluate(img=>img.decode().catch(()=>{}));
     await check('inicio');
+    const founder=await page.locator('.founder').boundingBox();
+    assert(Math.abs(width-founder.width-2*founder.x)<2);
     await page.locator('[data-art]').last().click();
     assert.equal(await page.locator('[data-art]').last().getAttribute('aria-pressed'),'true');
     await page.locator('.watch').click();
     assert.equal(await page.locator('dialog[open] video').count(),1);
+    await page.locator('video').evaluate(video=>new Promise((resolve,reject)=>{
+      if(video.readyState>=1)return resolve();
+      video.onloadedmetadata=()=>resolve();video.onerror=()=>reject(Error('Video no disponible'));
+      setTimeout(()=>reject(Error('No se cargó el video')),16000);
+    }));
     await page.keyboard.press('Escape');
     if(width<801){
       await page.locator('.hamb').click();
@@ -50,14 +53,6 @@ async function test(){
     }
     await page.locator('[data-goal=web]').click();
     assert(await page.locator('.spot .web').isVisible());
-    if (width===1440){
-      for (const target of ['#servicios','#proyectos']){
-        await page.locator('nav a[href="'+target+'"]').click();
-        await page.evaluate(()=>Promise.all([...document.querySelectorAll('.project img')].slice(0,2).map(img=>img.decode().catch(()=>{}))));
-        const thumb=await page.screenshot({type:'jpeg',quality:58});
-        console.log('Vista'+target.slice(1)+width+' '+thumb.toString('base64'));
-      }
-    }
     await page.locator('.project').first().click();
     assert(await page.locator('.detail h2').isVisible());
     await page.keyboard.press('Escape');
@@ -75,6 +70,10 @@ async function test(){
     await page.locator('#selection button').first().click();
     assert.equal(await page.locator('#selection button').count(),1);
     await check('contacto');
+    for(const region of ['.connect']){
+      const {x,width:w}=await page.locator(region).boundingBox();
+      assert(Math.abs(width-w-2*x)<2,region+' debe estar centrado');
+    }
     if(width===390){
       await page.goto(require('node:url').pathToFileURL('PowerDigital.html').href);
       await page.locator('.intro .btn').click();

@@ -42,7 +42,7 @@ if(logos){
  function schedule(){
    clearTimeout(timer);
    if(!paused&&!document.hidden)timer=setTimeout(()=>{
-     if(logos.matches(':focus,:hover,:active')||one('.controls').matches(':focus-within,:hover'))return schedule();
+     if(logos.matches(':focus-visible,:active')||(matchMedia('(hover:hover)').matches&&logos.matches(':hover')))return schedule();
      if(logos.getBoundingClientRect().bottom>0&&logos.getBoundingClientRect().top<innerHeight)move(1,false);
      schedule();
    },5100);

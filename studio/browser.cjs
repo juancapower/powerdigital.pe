@@ -20,7 +20,6 @@ async function test(){
     const check=async name=>{
      await page.evaluate(()=>document.fonts.ready);
      await page.screenshot({path:'verificacion/'+name+width+'.jpg',quality:86});
-     if(width===1440&&['marcas','estudio','recomendacion'].includes(name)||width===390&&['inicio','marcas','contacto','recomendacion'].includes(name)){const thumb=await page.screenshot({type:'jpeg',quality:55});console.log('Vista'+name+width+' '+thumb.toString('base64'))}
      const result=await page.evaluate(()=>({
        width:document.documentElement.scrollWidth,
        outside:[...document.querySelectorAll('h1,h2,h3,header a,button,form,input:not(.trap),textarea')].filter(el=>{
@@ -57,10 +56,26 @@ async function test(){
     await page.locator('.logos img').evaluateAll(images=>Promise.all(images.map(i=>{i.loading='eager';return i.decode()})));
     await check('marcas');
     assert.equal(await page.locator('.logos img').count(),30);
-    await page.locator('[data-move="1"]').click();
-    assert(await page.locator('.logos').evaluate(el=>el.scrollLeft>0));
-    await page.locator('[data-move="-1"]').click();
+    const visible=new Set();
+    const pages=width>1050?3:width>560?5:8;
+    for(let i=0;i<pages;i++){
+      const names=await page.locator('.logos').evaluate(el=>{
+        const rail=el.getBoundingClientRect();
+        return [...el.querySelectorAll('img')].filter(img=>{
+          const r=img.getBoundingClientRect();
+          return r.left>=rail.left-1&&r.right<=rail.right+1;
+        }).map(img=>img.alt);
+      });
+      names.forEach(name=>visible.add(name));
+      await page.locator('[data-move="1"]').click();
+    }
+    assert.equal(visible.size,30);
     assert.equal(await page.locator('.logos').evaluate(el=>el.scrollLeft),0);
+    await page.locator('[data-move="-1"]').click();
+    assert(await page.locator('.logos').evaluate(el=>el.scrollLeft>0));
+    await page.locator('[data-rotate]').click();
+    assert.equal(await page.locator('[data-rotate]').getAttribute('aria-label'),'Pausar carrusel');
+    await page.locator('[data-rotate]').click();
     await page.locator('.intro .btn').click();
     await page.waitForURL(root+'#servicios');
     assert.equal(await page.locator('[data-service]').count(),0);

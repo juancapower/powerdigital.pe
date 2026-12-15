@@ -1,0 +1,197 @@
+{
+  "anatoliazapata": {
+    "greeting": "Anatolia",
+    "label": "RAÍZ · Anatolia Zapata",
+    "logo": "raiz",
+    "colors": [
+      "#363d28",
+      "#f2ebdd",
+      "#a58140",
+      "#78866a"
+    ],
+    "display": "Playfair Display",
+    "sans": "Montserrat",
+    "motif": "roots",
+    "light": false
+  },
+  "carmengiraldo": {
+    "greeting": "Carmen",
+    "label": "Carmen Giraldo",
+    "logo": 67,
+    "colors": [
+      "#3d3935",
+      "#f7f2ea",
+      "#c5a059",
+      "#7e9b8d"
+    ],
+    "display": "Playfair Display",
+    "sans": "Montserrat",
+    "motif": "rings",
+    "light": true
+  },
+  "eversafefinancial": {
+    "greeting": "equipo",
+    "label": "Eversafe Financial",
+    "logo": 54,
+    "colors": [
+      "#0d1b2e",
+      "#f3f3f4",
+      "#8c49b1",
+      "#00c2a8"
+    ],
+    "display": "Poppins",
+    "sans": "Poppins",
+    "motif": "orbit",
+    "light": true
+  },
+  "gabrielavargas": {
+    "greeting": "Gabriela",
+    "label": "Gabriela Vargas",
+    "logo": 13,
+    "colors": [
+      "#54283f",
+      "#f7f1eb",
+      "#bb8177",
+      "#81746d"
+    ],
+    "display": "Asul",
+    "sans": "DM Sans",
+    "motif": "petals",
+    "light": true
+  },
+  "graceramirez": {
+    "greeting": "Grace",
+    "label": "Grace Ramírez",
+    "logo": 69,
+    "colors": [
+      "#1e1e1e",
+      "#f7f6f2",
+      "#c8a86d",
+      "#4a5a6b"
+    ],
+    "display": "Playfair Display",
+    "sans": "Montserrat",
+    "motif": "halo",
+    "light": true
+  },
+  "heydycoach": {
+    "greeting": "Heydy",
+    "label": "Heydy Coach",
+    "logo": 55,
+    "colors": [
+      "#42302a",
+      "#f4e7d3",
+      "#d8c2a8",
+      "#93624f"
+    ],
+    "display": "Cormorant Garamond",
+    "sans": "DM Sans",
+    "motif": "tide",
+    "light": false
+  },
+  "hugodam": {
+    "greeting": "Hugo",
+    "label": "Hugo Dam",
+    "logo": 49,
+    "colors": [
+      "#011936",
+      "#fafaf8",
+      "#d7a451",
+      "#143b6d"
+    ],
+    "display": "Space Grotesk",
+    "sans": "Space Grotesk",
+    "motif": "planes",
+    "light": false
+  },
+  "juancapower": {
+    "greeting": "JuanCa",
+    "label": "JuanCa Power",
+    "logo": "juanca",
+    "colors": [
+      "#0b0d17",
+      "#f1e5ac",
+      "#4361ee",
+      "#627aff"
+    ],
+    "display": "Plus Jakarta Sans",
+    "sans": "Plus Jakarta Sans",
+    "motif": "pulse",
+    "light": false
+  },
+  "karlaserna": {
+    "greeting": "Karla",
+    "label": "Serna Estate",
+    "logo": 53,
+    "colors": [
+      "#064b3b",
+      "#f5f3ec",
+      "#ddb84f",
+      "#137862"
+    ],
+    "display": "Poppins",
+    "sans": "Poppins",
+    "motif": "city",
+    "light": true
+  },
+  "levitas": {
+    "greeting": "equipo",
+    "label": "LEVITAS",
+    "logo": "levitas",
+    "colors": [
+      "#101010",
+      "#f9f8f3",
+      "#ffcd00",
+      "#947212"
+    ],
+    "display": "Montserrat",
+    "sans": "Montserrat",
+    "motif": "speed",
+    "light": false
+  },
+  "lizbetquispe": {
+    "greeting": "Lizbet",
+    "label": "Lizbet Quispe",
+    "logo": null,
+    "colors": [
+      "#12343b",
+      "#f7f2e8",
+      "#b3945c",
+      "#608886"
+    ],
+    "display": "Instrument Sans",
+    "sans": "Source Sans 3",
+    "motif": "rise",
+    "light": false
+  },
+  "negociacionesgabyval": {
+    "greeting": "equipo",
+    "label": "Negociaciones GABYVAL",
+    "logo": 12,
+    "colors": [
+      "#232323",
+      "#f5f0e7",
+      "#8a6b49",
+      "#cfc7bb"
+    ],
+    "display": "Cormorant Garamond",
+    "sans": "Instrument Sans",
+    "motif": "arches",
+    "light": true
+  },
+  "puntodequiebre": {
+    "greeting": "equipo",
+    "label": "Punto de Quiebre",
+    "logo": "quiebre",
+    "colors": [
+      "#171515",
+      "#f4ebdd",
+      "#d21344",
+      "#741f35"
+    ],
+    "display": "Inter",
+    "sans": "Montserrat",
+    "motif": "fracture",
+    "light": false
+  }
+}

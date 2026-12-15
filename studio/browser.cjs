@@ -129,6 +129,36 @@ async function test(){
     assert.deepEqual(errors,[]);
     await page.close();
   }
+  // Verify static delivery pages with scripts disabled, without visiting Drive or WhatsApp.
+  const routes=require('./deliveries.json');
+  for(const [width,height] of [[1280,800],[390,844],[320,568],[768,1024]]){
+    const context=await browser.newContext({javaScriptEnabled:false,viewport:{width,height},reducedMotion:'reduce',deviceScaleFactor:width===1280?.53:.83});
+    const page=await context.newPage();
+    for(const [path,{id}] of Object.entries(routes)){
+      const url=root+path+'/';
+      await page.goto(url,{waitUntil:'load'});
+      await page.evaluate(()=>document.fonts.ready);
+      const result=await page.evaluate(()=>({
+        broken:[...document.images].filter(i=>!i.naturalWidth).map(i=>i.alt),
+        width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,
+        links:[...document.links].map(a=>a.href),
+        target:document.querySelector('#target').getBoundingClientRect().bottom,
+        overlap:document.querySelector('header img').getBoundingClientRect().right>document.querySelector('footer a').getBoundingClientRect().left
+      }));
+      assert.equal(page.url(),url);
+      assert.deepEqual(result.broken,[],path);
+      assert.equal(result.links[0],'https://drive.google.com/drive/folders/'+id);
+      assert.equal(new URL(result.links[1]).hostname,'wa.me');
+      assert(result.width<=width&&result.target<=height&&!result.overlap,path+' '+width+' '+result.width+' '+result.height+' '+result.target);
+      if(result.height>height+1)console.log('scroll',path,width,result.height);
+      if(width===1280||width===390){
+        const shot=await page.screenshot({path:'verificacion/'+path+width+'.jpg',quality:85,fullPage:true});
+        if(width===1280||['karlaserna','puntodequiebre','anatoliazapata'].includes(path))console.log('Review'+path+width+' '+shot.toString('base64'));
+      }
+    }
+    console.log('Espacios validados',width,Object.keys(routes).length);
+    await context.close();
+  }
  }finally{await browser.close()}
 }
 test().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.kill());

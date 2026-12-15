@@ -54,7 +54,16 @@ test('Las direcciones anteriores de entrega se conservan fuera del sitemap',()=>
  assert.equal(Object.keys(map).length,14);
  for(const [path,{id}] of Object.entries(map)){
   const html=read(path+'/index.html');
-  assert(html.includes('noindex,nofollow'));
+  assert(html.includes('noindex,nofollow,noarchive,noimageindex,nosnippet'));
+  assert(html.includes('name="referrer" content="no-referrer"'));
+  assert(!/http-equiv|<script|canonical|og:|<nav|setTimeout/i.test(html));
+  assert.equal(html.match(/https:\/\/drive.google.com/g).length,1);
+  assert.equal(html.match(/<a /g).length,2);
+  assert(html.includes('Ir a mi espacio'));
+  assert(html.includes('https://wa.me/51920690260'));
+  assert(!read('index.html').includes('href="/'+path+'/'));
+  assert(!read('robots.txt').includes(path));
+  assert.equal(read('anatoliazapata/index.html'),read('anataoliazapata/index.html'));
   assert(html.includes('https://drive.google.com/drive/folders/'+id));
   assert(!read('sitemap.xml').includes('/'+path+'/'));
  }

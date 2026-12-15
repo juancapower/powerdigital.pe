@@ -1,3 +1,4 @@
+import {delivery} from './space.mjs';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import {groups,site,mail} from './config.mjs';
 import {brand,icon,services,image,logo,sections} from './layout.mjs';
@@ -56,10 +57,12 @@ function utilityPage(name,title,text,href,action,delay=0){
  ${delay?'<button id="cancel">Detener redirección</button><script>const timer=setTimeout(()=>location.replace(document.querySelector("#target").href),'+delay+');document.querySelector("#cancel").onclick=e=>{clearTimeout(timer);e.target.textContent="Redirección detenida";e.target.disabled=true}</script>':''}
  </main></body></html>`);
 }
-Object.entries(deliveries).forEach(([path,{name,id}])=>{
- if(!/^[a-z0-9]+$/.test(path)||!/^[a-zA-Z0-9_-]+$/.test(id)||!name||/[<>]/.test(name))throw Error('Revisa las entregas');
- utilityPage(path+'/index.html',name,'Abriendo tus entregas en Google Drive. Usa la cuenta con la que recibiste acceso.','https://drive.google.com/drive/folders/'+id,'Abrir mi carpeta',3500);
-});
+save('space.css',read('space.css'));
+for(const mark of ['raiz','juanca','levitas','quiebre']){
+ const path='marks/'+mark+'.png';
+ save(path,readFileSync(new URL(path,import.meta.url)));
+}
+for(const [path,client] of Object.entries(deliveries))save(path+'/index.html',delivery(path,client));
 for(const key of ['catalogo','brochure'])utilityPage(key+'/index.html','Tu objetivo','Descubre por dónde empezar con tu marca.','/servicios/','Elegir mi objetivo',150);
 utilityPage('gracias/index.html','Gracias por confirmar','Ya puedes recibir nuestras novedades.','/','Volver al estudio');
 utilityPage('404.html','Esta página no existe','Revisa la dirección o vuelve a la página principal.','/','Volver al inicio');

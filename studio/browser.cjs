@@ -13,6 +13,14 @@ async function test(){
   mkdirSync('verificacion',{recursive:true});
   for(const [width,height] of [[1440,900],[390,844],[768,1024],[320,700]]){
     const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
+    if(width===1440){
+     const inspect=await browser.newPage({viewport:{width:1152,height:870}});
+     const media=require('./media.json');
+     const assets=[12,13,49,50,51,52,53,54,55,62,63,64,65,66,67,68,69,70,73,83,84,85,86,87,88,89,90,91,92,93,18,29,36,45,34,20];
+     await inspect.setContent('<body style="background:#1f2436;color:white;display:grid;grid-template-columns:repeat(6,1fr);font:18px sans-serif;">'+assets.map(id=>'<figure style="margin:4px"><img style="width:175px;height:109px;object-fit:contain" src="https://res.cloudinary.com/ddn6qh7ve/image/upload/f_auto,q_auto,w_320/'+media[id]+'"><figcaption>'+id+'</figcaption></figure>').join(''));
+     console.log('VistaActivos '+(await inspect.screenshot({type:'jpeg',quality:85})).toString('base64'));
+     await inspect.close();
+    }
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.on('console',m=>{if(m.text().startsWith('WebGL '))errors.push(m.text())});

@@ -41,7 +41,7 @@ El formulario funciona con el HTML simple de Brevo. Envía un POST directamente 
 
 ## Revisión y publicación
 
-El flujo de producción existente publica desde `main`. Revisa la vista y los permisos de las carpetas antes de fusionar. Verifica el dominio principal, la redirección de www, HTTPS y el sitemap en Search Console al publicar. El despliegue, DNS y Search Console quedan fuera de la rama de revisión.
+Al pedir «lanza a producción» en el chat, el agente comprueba el PR y fusiona la revisión validada en `main`. GitHub Actions ejecuta las pruebas de Node y Chrome, construye y publica `dist` en Pages y contrasta los archivos publicados por HTTPS con la compilación. La verificación también puede ejecutarse con `node studio/verify-production.mjs` tras compilar desde el mismo commit. Si la comprobación final falla, el despliegue puede estar activo. Revisa el trabajo de verificación antes de repetirlo. Revisa la vista y los permisos de las carpetas antes de fusionar. Verifica el dominio principal, la redirección de www, HTTPS y el sitemap en Search Console al publicar. El despliegue, DNS y Search Console quedan fuera de la rama de revisión.
 
 La dirección de arte toma como referencias de 21st.dev la [portada con video](https://21st.dev/community/sites?site=www.framer.com&section=02-section), el [selector de servicios](https://21st.dev/community/sites?site=www.krea.ai&section=05-section) y la [franja de marcas](https://21st.dev/community/sites?site=readymag.com&section=07-section). La composición, el código de la escultura y las animaciones son propios.
 

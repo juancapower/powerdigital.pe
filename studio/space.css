@@ -3,6 +3,7 @@ html,body,h1,p{margin:0}
 body{--base:color-mix(in srgb,var(--paper) 42%,white);--fg:var(--ink);--button:var(--ink);--label:var(--paper);color:var(--fg);background:var(--base);font:400 16px/1.6 var(--sans),Arial,sans-serif;-webkit-font-smoothing:antialiased}
 .night{--base:var(--ink);--fg:var(--paper);--button:var(--paper);--label:var(--ink)}
 .pulse{--fg:#f8f9ff;--button:#4361ee;--label:white}
+.pulse .sign img{filter:brightness(0) invert(1)}
 .speed{--button:var(--accent)}
 .fracture{--button:#b60f3b;--label:white}
 main{display:grid;grid-template-columns:49% 51%;min-height:100vh;min-height:100svh;padding:clamp(14px,1.55vw,32px)}
@@ -23,7 +24,7 @@ img,svg{display:block;max-width:100%}
 .petals .sign img,.arches .sign img{transform:scale(1.24)}
 .arches .sign{height:40%}
 .fracture .sign{width:63%;height:auto;aspect-ratio:1.52;overflow:hidden}
-.fracture .sign img{object-fit:cover;object-position:center 60%}
+.fracture .sign img{object-fit:cover;object-position:center 72%}
 .fracture .texture{opacity:.42}
 .planes .sign{width:50%}
 .tide .cover{background:#4d372f}
@@ -60,7 +61,7 @@ footer svg{width:19px}
  .cover{border-radius:18px;height:clamp(177px,33svh,365px)}
  .sign,.roots .sign,.planes .sign,.rings .sign{width:min(60%,305px);height:52%}
  .petals .sign,.arches .sign{height:70%}
- .fracture .sign{height:69%;width:auto}
+ .fracture .sign{height:69%;width:auto;max-width:92%}
  .texture{mask-image:linear-gradient(90deg,#000,transparent 42%,transparent 58%,#000)}
  .content{width:min(90%,490px);grid-template-rows:1fr auto;gap:22px;padding:32px 0 4px;position:relative}
  header{position:absolute;bottom:10px;left:0}

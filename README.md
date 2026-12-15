@@ -18,7 +18,16 @@ La carpeta `studio` contiene los archivos de trabajo.
 - `config.mjs` organiza las cinco metas y recomendaciones, la agenda de Google, los datos de contacto, la URL pública de Brevo y las 30 marcas. `media.json` guarda las rutas de Cloudinary y `social.json` los iconos de redes.
 - `layout.mjs` y `build.mjs` generan la portada, el selector de objetivos, las cinco páginas por tema, los accesos a Drive, el error 404, las etiquetas sociales, los datos estructurados y el sitemap. `site.js` y `sculpture.js` activan interacciones sin librerías de ejecución.
 - El visitante elige una meta y recibe una sugerencia con un enlace para reservar 45 minutos con JuanCa Power. WhatsApp y la consulta admiten texto editable. Las rutas antiguas de catálogo y brochure conducen al selector. `services.json` queda como referencia y se excluye de los HTML y del contenido publicado en Pages.
-- Los enlaces existentes de `deliveries.json` ya eran públicos en la versión anterior. No se anuncian en el menú ni en el sitemap. Cada ruta incluye `noindex`, redirección cancelable y un botón manual. **Drive controla quién tiene acceso.** No añadir carpetas sensibles al repositorio público. Para nuevas entregas restringe permisos en Drive y utiliza una ruta de servidor autenticada si necesitas ocultar identificadores.
+- Los enlaces existentes de `deliveries.json` ya eran públicos en la versión anterior. No se anuncian en el menú ni en el sitemap. Cada ruta muestra una bienvenida de marca. Solo el botón «Ir a mi espacio» abre Google Drive. **Drive controla quién tiene acceso.** No añadir carpetas sensibles al repositorio público. Para nuevas entregas restringe permisos en Drive y utiliza una ruta de servidor autenticada si necesitas ocultar identificadores.
+
+## Espacios de clientes
+
+Usa `node studio/review-spaces.mjs` para generar `Espacios-Power-Digital.html`. Esta vista de revisión interna permite alternar entre marcas y probar el formato móvil. Contiene los destinos de todas las cuentas. Guárdala fuera de Pages y comparte con cada cliente únicamente su URL individual.
+
+- `studio/deliveries.json` asigna cada ruta al ID de su carpeta. Las dos variantes de Anatolia generan la misma página y apuntan a la misma carpeta.
+- `studio/identities.json` define el saludo, la marca, el logo, cuatro colores (tinta, papel, acento y luz), fuentes y motivo de fondo. Los identificadores numéricos usan Cloudinary. Los nombres de archivo usan `studio/marks`. Registra los PNG nuevos en la copia de recursos de `build.mjs`. Un logo nulo presenta el nombre de la marca.
+- `space.mjs` genera HTML y líneas SVG estáticas. `space.css` adapta cada portada al tamaño de pantalla y respeta la preferencia de movimiento reducido. La página comercial y el sitemap omiten las rutas de entregas. Los accesos no llevan scripts, píxeles, analítica, datos estructurados ni redirección. Incluyen `noindex` y `no-referrer`. Mantenerlas accesibles al rastreador para que pueda leer la directiva.
+- Los controles de Chrome prueban las 14 URL con scripts deshabilitados. Solo comprueban el destino de los enlaces, sin abrir Drive ni enviar mensajes. Si agregas un espacio, actualiza los recuentos en las pruebas y verifica que el ID sea el de entregas.
 
 ## Consultas en Brevo
 

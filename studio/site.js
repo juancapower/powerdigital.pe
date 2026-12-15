@@ -131,7 +131,7 @@ form.onsubmit=async e=>{
  data.servicios=[...selected.values()];
  const status=one('#status'), submit=one('[type=submit]',form);
  if(!data.nombre.trim()||!data.idea.trim()){status.textContent='Completa tu nombre y cuéntanos tu idea.';return}
- const summary=['Hola, Power Digital. Soy '+data.nombre+'.',data.correo,data.servicios.join(', '),data.idea].filter(Boolean).join('\n\n');
+ const summary=['Hola, Power Digital. Soy '+data.nombre+'.',data.correo,data.tipo==='personal'?'Marca personal':'Negocio u organización',data.servicios.join(', '),data.idea].filter(Boolean).join('\n\n');
  if(!form.dataset.endpoint){
     location.href=mailto(summary);
     status.textContent='Revisa el mensaje en tu aplicación de correo. Si no se abre, escríbenos por WhatsApp.';

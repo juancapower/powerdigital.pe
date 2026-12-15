@@ -69,6 +69,7 @@ const contact=`<section id="contacto" class="pad"><div class="wrap connect">
 <div id="selection"></div>
 <label>Tu nombre<input required name="nombre" autocomplete="name" maxlength="80" placeholder="Nombre y apellido"></label>
 <label>Tu correo<input type="email" required name="correo" autocomplete="email" maxlength="190" placeholder="nombre@empresa.com"></label>
+<label>Tipo de marca<select name="tipo" required><option value="">Elige una opción</option><option value="personal">Marca personal</option><option value="negocio">Negocio u organización</option></select></label>
 <label>¿Qué te gustaría lograr?<textarea name="idea" required rows="3" maxlength="1200" placeholder="Cuéntanos sobre tu marca, tu objetivo o una fecha importante."></textarea></label>
 <input class="trap" name="website" autocomplete="off" tabindex="-1" aria-hidden="true">
 <label class="consent"><input name="permiso" type="checkbox" required><span>Acepto que Power Digital use mis datos para responder esta consulta. <button type="button" data-privacy>Ver privacidad</button></span></label>

@@ -20,6 +20,10 @@ async function test(){
     const check=async name=>{
      await page.evaluate(()=>document.fonts.ready);
      await page.screenshot({path:'verificacion/'+name+width+'.jpg',quality:86});
+     if(name==='inicio'&&(width===1440||width===390)){
+      const thumb=await page.screenshot({type:'jpeg',quality:58});
+      console.log('Vista'+width+' '+thumb.toString('base64'));
+     }
      const result=await page.evaluate(()=>({
        width:document.documentElement.scrollWidth,
        outside:[...document.querySelectorAll('h1,h2,h3,header a,button,form,input:not(.trap),textarea')].filter(el=>{

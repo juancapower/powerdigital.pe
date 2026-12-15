@@ -1,5 +1,6 @@
 // Use a deployed HTTPS endpoint only. All Brevo credentials belong on the server.
-export const contactEndpoint = '';
+export const contactEndpoint = process.env.PD_CONTACT_ENDPOINT || '';
+if(contactEndpoint && !/^https:\/\/[a-z0-9.-]+\/consulta$/.test(contactEndpoint)) throw Error('PD_CONTACT_ENDPOINT no es válido');
 export const site = 'https://powerdigital.pe';
 export const whatsapp = 'https://wa.me/51920690260';
 export const agenda = 'https://calendar.app.google/tU5gjpgEZKMTGP1h9';

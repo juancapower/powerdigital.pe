@@ -42,7 +42,7 @@ void main(){
  vec3 dv=surface(uv+vec2(0.,.001))-surface(uv-vec2(0.,.001));
  N=normalize(cross(du,dv));
  float d=1.-P.z*.13;
- gl_Position=vec4(P.xy*.865,-P.z*.58,d);
+ gl_Position=vec4(P.xy*.812,-P.z*.58,d);
 }
 `;
 const fragment=`

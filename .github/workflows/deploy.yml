@@ -33,6 +33,8 @@ jobs:
         run: npm ci
 
       - name: Build project
+        env:
+          PD_CONTACT_ENDPOINT: ${{ vars.PD_CONTACT_ENDPOINT }}
         run: npm run build
 
       - name: Upload artifact for GitHub Pages

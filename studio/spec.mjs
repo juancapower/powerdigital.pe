@@ -43,3 +43,47 @@ test('Las direcciones anteriores de entrega se conservan fuera del sitemap',()=>
   assert(!read('sitemap.xml').includes('/'+path+'/'));
  }
 });
+
+import {contact} from './worker.mjs';
+const fields={nombre:'Prueba',correo:'test@example.com',idea:'Un lanzamiento',permiso:'on',tipo:'personal',servicios:['Identidad Power']};
+async function simulate(changes={},config={},status=[201,201],origin='https://powerdigital.pe'){
+ const calls=[];
+ const env={BREVO_API_KEY:crypto.randomUUID(),BREVO_SENDER:'demo@example.com',BREVO_DOI_TEMPLATE:'3',LIMITER:{limit:async()=>({success:true})},...config};
+ const req=new Request('https://example.org/consulta',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({...fields,...changes})});
+ const res=await contact(req,env,async(url,opts)=>{
+  calls.push([url,JSON.parse(opts.body)]);
+  return new Response(null,{status:status.shift()});
+ });
+ return {calls,status:res.status,data:await res.json()};
+}
+test('Consulta simple dirigida a info sin alta de marketing',async()=>{
+ const {calls,status,data}=await simulate();
+ assert.equal(status,200);
+ assert.equal(calls.length,1);
+ assert.equal(calls[0][1].to[0].email,'info@powerdigital.pe');
+ assert.equal(calls[0][1].replyTo.email,fields.correo);
+ assert.equal(data.confirmation,false);
+});
+for(const [tipo,list] of [['personal',11],['negocio',12]]){
+ test('Doble confirmación para '+tipo,async()=>{
+   const {calls,data}=await simulate({tipo,news:'on',includeListIds:[99]});
+   assert.equal(data.confirmation,true);
+   assert(calls[1][0].endsWith('/doubleOptinConfirmation'));
+   assert.deepEqual(calls[1][1].includeListIds,[list]);
+ });
+}
+test('El formulario rechaza datos inválidos sin llamadas externas',async()=>{
+ for(const override of [{permiso:''},{website:'bot'},{correo:'sin correo'},{idea:' '},{nombre:'test\r\nCC'},{tipo:'otro'},{servicios:[null]}]){
+   const {calls,status}=await simulate(override);
+   assert.equal(calls.length,0);assert.equal(status,400);
+ }
+ assert.equal((await simulate({}, {}, [], 'https://example.org')).status,403);
+ assert.equal((await simulate({}, {LIMITER:{limit:async()=>({success:false})}})).status,429);
+ assert.equal((await simulate({}, {BREVO_SENDER:''})).status,503);
+});
+test('No comunica envíos fallidos ni duplica consultas si falla el alta',async()=>{
+ const failure=await simulate({news:'on'},{},[401]);
+ assert.equal(failure.status,502);assert.equal(failure.calls.length,1);
+ const partial=await simulate({news:'on'},{},[201,400]);
+ assert.deepEqual(partial.data,{sent:true,confirmation:false});
+});

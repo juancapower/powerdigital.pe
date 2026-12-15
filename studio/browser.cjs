@@ -20,9 +20,9 @@ async function test(){
     const check=async name=>{
      await page.evaluate(()=>document.fonts.ready);
      await page.screenshot({path:'verificacion/'+name+width+'.jpg',quality:86});
-     if(name==='inicio'&&(width===1440||width===390)){
+     if((name==='catalogo'&&width===1440)||(name==='contacto'&&width===390)||(name==='inicio'&&width===390)){
       const thumb=await page.screenshot({type:'jpeg',quality:58});
-      console.log('Vista'+width+' '+thumb.toString('base64'));
+      console.log('Vista'+name+width+' '+thumb.toString('base64'));
      }
      const result=await page.evaluate(()=>({
        width:document.documentElement.scrollWidth,
@@ -50,6 +50,14 @@ async function test(){
     }
     await page.locator('[data-goal=web]').click();
     assert(await page.locator('.spot .web').isVisible());
+    if (width===1440){
+      for (const target of ['#servicios','#proyectos']){
+        await page.locator('nav a[href="'+target+'"]').click();
+        await page.evaluate(()=>Promise.all([...document.querySelectorAll('.project img')].slice(0,2).map(img=>img.decode().catch(()=>{}))));
+        const thumb=await page.screenshot({type:'jpeg',quality:58});
+        console.log('Vista'+target.slice(1)+width+' '+thumb.toString('base64'));
+      }
+    }
     await page.locator('.project').first().click();
     assert(await page.locator('.detail h2').isVisible());
     await page.keyboard.press('Escape');
@@ -67,6 +75,16 @@ async function test(){
     await page.locator('#selection button').first().click();
     assert.equal(await page.locator('#selection button').count(),1);
     await check('contacto');
+    if(width===390){
+      await page.goto(require('node:url').pathToFileURL('PowerDigital.html').href);
+      await page.locator('.intro .btn').click();
+      await page.locator('[data-cat=video]').click();
+      assert(await page.locator('[data-service=VIA60]').isVisible());
+      await page.locator('[data-service=VIA60] button').click();
+      await page.locator('.basket a').click();
+      assert(await page.locator('#contacto').isVisible());
+      assert((await page.locator('[data-wa]').getAttribute('href')).includes('Video%20IA%2060'));
+    }
     assert.deepEqual(errors,[]);
     await page.close();
   }

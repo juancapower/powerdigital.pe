@@ -5,7 +5,6 @@ const media=JSON.parse(read('media.json'));
 export const items=JSON.parse(read('services.json'));
 export const image=(id,width,more='')=>'https://res.cloudinary.com/ddn6qh7ve/image/upload/f_auto,q_auto,w_'+width+more+'/'+media[id];
 export const logo=image(59,420);
-const reel='https://res.cloudinary.com/ddn6qh7ve/video/upload/';
 const paths={
  arrow:'M5 12h14m-6-6 6 6-6 6', up:'M5 19 19 5M6 5h13v13', down:'M12 3v18m-7-7 7 7 7-7',
  plus:'M5 12h14M12 5v14', play:'M7 4 20 12 7 20Z', close:'M5 5l14 14M19 5 5 19',
@@ -26,7 +25,7 @@ const hero=`<section class="hero wrap" aria-labelledby="claim">
 <div class="intro">
 ${label('Estudio creativo digital')}
 <h1 id="claim">Impulsamos<br>marcas con<br><em>propósito.</em></h1>
-<p>Unimos estrategia, diseño e inteligencia artificial para darle a tu marca una identidad propia y una web que genere conversaciones.</p>
+<p>Creamos identidad visual, contenido con IA y páginas web para que tus clientes entiendan qué haces y por qué elegirte.</p>
 <div class="actions"><a class="btn primary" href="#catalogo">Explorar servicios ${icon('up')}</a>
 <button class="watch" data-reel><span>${icon('play')}</span>Ver reel</button></div>
 </div>

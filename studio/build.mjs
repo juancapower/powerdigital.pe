@@ -1,7 +1,8 @@
 import {createHash} from 'node:crypto';
 import {delivery} from './space.mjs';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
-import {groups,site,mail} from './config.mjs';
+import {booking,missing} from './appointments.mjs';
+import {groups,site,mail,agenda} from './config.mjs';
 import {brand,icon,services,image,logo,sections} from './layout.mjs';
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
 const save=(name,content)=>{
@@ -53,6 +54,7 @@ function page(key=null,portable=false){
  const desc=onHome?summary:group?.[4]||'¿Qué quieres lograr con tu marca? Elige tu objetivo, descubre por dónde empezar y reserva una cita con JuanCa Power en Google Calendar.';
  const schema=onHome?[{'@type':'WebSite',name:'Power Digital',url:site+'/'}]:group?[{'@type':'Service',name:group[1],description:desc,url:site+path,provider:{'@id':business['@id']}}]:[{'@type':'WebPage',name:title,description:desc,url:site+path}];
  let body=nav+'<main id="principal">'+(onHome?hero+work+services(null)+studio:services(key))+contact+'</main>'+footer+dialogs(portable);
+ if(portable)body=body.replaceAll('href="'+agenda+'"','href="'+site+agenda+'"');
  if(!onHome)body=body.replace(/href="#(inicio|proyectos|nosotros)"/g,'href="/#$1"');
  const css=portable?' <style>'+styles+'</style>':'<link rel="stylesheet" href="/studio.css">';
  const script=name=>portable?'<script>'+read(name)+'</script>':'<script defer src="/'+name+'"></script>';
@@ -62,7 +64,7 @@ for(const f of ['site.css','site.js','sculpture.js'])save(f==='site.css'?'studio
 save('index.html',page());
 writeFileSync('PowerDigital.html',page(null,true));
 for(const key of ['',...groups.map(g=>g[0])])save(route(key).slice(1)+'index.html',page(key));
-const urls=['/','/servicios/',...groups.map(g=>route(g[0]))];
+const urls=['/',agenda,'/servicios/',...groups.map(g=>route(g[0]))];
 save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'  <url><loc>'+site+u+'</loc></url>').join('\n')+'\n</urlset>\n');
 save('robots.txt','User-agent: *\nAllow: /\nSitemap: '+site+'/sitemap.xml\n');
 
@@ -80,4 +82,9 @@ for(const mark of ['raiz','juanca','levitas','quiebre']){
 for(const [path,client] of Object.entries(deliveries))save(path+'/index.html',delivery(path,client));
 for(const key of ['catalogo','brochure'])utilityPage(key+'/index.html','Tu objetivo','Descubre por dónde empezar con tu marca.','/servicios/','Elegir mi objetivo',150);
 utilityPage('gracias/index.html','Gracias por confirmar','Ya puedes recibir nuestras novedades.','/','Volver al estudio');
-utilityPage('404.html','Esta página no existe','Revisa la dirección o vuelve a la página principal.','/','Volver al inicio');
+save('appointments.css',read('appointments.css'));
+const visit=(kind,content)=>`<link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/appointments.css"></head><body class="visit ${kind}">${content}</body></html>`;
+const bookingTitle='Agenda tu cita con JuanCa Power | Power Digital';
+const bookingDesc='Elige un horario para conversar con JuanCa Power sobre tu marca y los próximos pasos de tu proyecto en Google Meet.';
+save('agenda/index.html',head(bookingTitle,bookingDesc,agenda,[{'@type':'ContactPage',name:bookingTitle,url:site+agenda,about:{'@id':business['@id']}}])+visit('appointment',booking));
+save('404.html',head('404 · Página no encontrada | Power Digital','Esta página se quedó sin dirección. Vuelve al inicio o agenda una cita.','/404.html',[],true)+visit('off-course',missing));

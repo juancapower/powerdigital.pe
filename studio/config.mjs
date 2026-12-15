@@ -1,6 +1,7 @@
 export const site = 'https://powerdigital.pe';
 export const whatsapp = 'https://wa.me/51920690260';
-export const agenda = 'https://calendar.app.google/tU5gjpgEZKMTGP1h9';
+export const agenda = '/agenda/';
+export const calendar = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ3Cfa-gmREBDeKuFMB1kPZ1APs09ssHUnVAYXU1hEqtj62KyE6vQZtEok2A7YgWbNdkMDbb1suK';
 export const mail = 'info@powerdigital.pe';
 // Brevo's public HTML form action, never an API key.
 export const brevoForm = 'https://a75923b4.sibforms.com/serve/MUIFAGxMM6OVQ9wF0ahS7vONg-73p9hE7fwcXCKbrS9qT5ew94Umq57YUUj_yT_YkS_sOnL5Pua1pB56SChJv6ytwSkflk76iHe6GrsL_F9suhHzkoROYCu7zbd7anCiMGl49_jzCsxyOWGv9t-d1fQeapxaNa-8faQkxKY5sU5CMOn2nZ7OjHmQODn8zv5B8peS1mxpPcTGTXHXuQ==';

@@ -110,7 +110,7 @@ async function test(){
       await page.locator('[data-goal='+goal+']').click();
       assert(await page.locator('.spot .'+goal).isVisible());
       assert.equal(await page.locator('.spot article:visible').count(),1);
-      assert((await page.locator('.spot a:visible').getAttribute('href')).startsWith('https://calendar.app.google/'));
+      assert.equal(await page.locator('.spot a:visible').getAttribute('href'),'/agenda/');
       if(goal==='web')await check('recomendacion');
       await page.locator('.again:visible').click();
     }
@@ -159,6 +159,17 @@ async function test(){
     assert(!result[2].email_address_check);
     await page.goto(root+'servicios/web/');
     assert(await page.locator('.spot .web').isVisible());
+    // Keep the browser checks independent of Google's availability.
+    await page.route('https://calendar.google.com/**',route=>route.fulfill({contentType:'text/html',body:'Calendar'}));
+    await page.locator('.spot a:visible').click();
+    assert.equal(page.url(),root+'agenda/');
+    assert(await page.locator('.planner iframe').isVisible());
+    await check('agenda');
+    const missing=await page.goto(root+'ruta/inexistente/');
+    assert.equal(missing.status(),404);
+    await check('404');
+    await page.locator('.choices a[href="/agenda/"]').click();
+    assert.equal(page.url(),root+'agenda/');
     if(width===390){
       await page.goto(require('node:url').pathToFileURL('PowerDigital.html').href);
       await page.locator('.intro .btn').click();

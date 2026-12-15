@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {groups} from './config.mjs';
-import {logos,agenda,brevoForm} from './config.mjs';
+import {logos,agenda,calendar,brevoForm} from './config.mjs';
 import './build.mjs';
 const read=path=>readFileSync('dist/'+path,'utf8');
 test('El objetivo lleva a una sola recomendación y a la agenda',()=>{
@@ -36,10 +36,10 @@ test('32 marcas sin repeticiones, fundador, redes y WhatsApp',()=>{
  assert(html.includes('class="quick"'));
  assert.equal(html.match(/class="social-icon"/g).length,3);
 });
-test('Las siete páginas públicas incluyen metadatos y rutas válidas',()=>{
+test('Las ocho páginas públicas incluyen metadatos y rutas válidas',()=>{
  const sitemap=read('sitemap.xml');
  const urls=Array.from(sitemap.matchAll(/<loc>https:\/\/powerdigital\.pe\/([^<]*)<\/loc>/g),m=>m[1]);
- assert.equal(urls.length,7);
+ assert.equal(urls.length,8);
  const titles=new Set();
  for(const path of urls){
    const html=read(path+'index.html');
@@ -51,7 +51,7 @@ test('Las siete páginas públicas incluyen metadatos y rutas válidas',()=>{
    JSON.parse(html.match(/ld\+json">(.*?)<\/script>/)[1]);
    for(const [,href] of html.matchAll(/href="\/([^"#?]*)/g))read(href+(href.endsWith('/')||!href?'index.html':''));
  }
- assert.equal(titles.size,7);
+ assert.equal(titles.size,8);
 });
 test('Portada para compartir en WhatsApp y redes',()=>{
  const home=read('index.html');
@@ -62,7 +62,7 @@ test('Portada para compartir en WhatsApp y redes',()=>{
  const bytes=readFileSync('dist'+new URL(card).pathname);
  assert(bytes.length>0&&bytes.length<300000);
  assert.equal(bytes.readUInt16BE(0),0xffd8);
- for(const path of ['','servicios/',...groups.map(([key])=>'servicios/'+key+'/')]){
+ for(const path of ['','agenda/','servicios/',...groups.map(([key])=>'servicios/'+key+'/')]){
   const html=read(path+'index.html');
   assert.equal(html.match(/property="og:image"/g)?.length,1);
   for(const [tag,value] of Object.entries({'og:image':card,'og:image:secure_url':card,'og:image:type':'image/jpeg','og:image:width':1200,'og:image:height':630,'twitter:image':card})){
@@ -142,4 +142,23 @@ test('Ver reel abre la película horizontal con subtítulos en español',()=>{
  assert(home.includes('src="/reel.vtt"'));
  assert(read('reel.vtt').startsWith('WEBVTT'));
  assert(!home.includes('Resumen de evento'));
+});
+
+test('Todas las reservas pasan por /agenda/ y solo allí se carga Google Calendar',()=>{
+ assert.equal(agenda,'/agenda/');
+ for(const path of ['','servicios/',...groups.map(([key])=>'servicios/'+key+'/')]){
+   const html=read(path+'index.html');
+   assert(!/calendar\.(google\.com|app\.google)/.test(html));
+   const links=[...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>Agenda/g)];
+   assert.equal(links.length,groups.length+(path?1:2));
+   assert(links.every(([,url])=>url===agenda));
+ }
+ const page=read('agenda/index.html');
+ assert.equal(new URL(calendar).origin,'https://calendar.google.com');
+ assert(page.includes('src="'+calendar+'?gv=true&amp;hl=es"'));
+ assert(page.includes('href="'+calendar+'?hl=es"'));
+ assert(read('sitemap.xml').includes('https://powerdigital.pe/agenda/'));
+ const error=read('404.html');
+ assert(error.includes('noindex') && error.includes('href="/agenda/"') && error.includes('href="/"'));
+ assert(!read('sitemap.xml').includes('404'));
 });

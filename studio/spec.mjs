@@ -2,19 +2,35 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {groups} from './config.mjs';
-import {items} from './layout.mjs';
+import {logos,agenda,brevoForm} from './config.mjs';
 import './build.mjs';
 const read=path=>readFileSync('dist/'+path,'utf8');
-test('40 productos, sin códigos repetidos, una categoría por producto',()=>{
- assert.equal(items.length,40);
- assert.equal(new Set(items.map(i=>i[0])).size,items.length);
- const all=read('servicios/index.html');
- for(const [code,category,title] of items){
-   const g=groups.filter(g=>g[2].split(' ').includes(category));
-   assert.equal(g.length,1);
-   assert(all.includes('data-service="'+code+'"'));
-   assert(read('servicios/'+g[0][0]+'/index.html').includes('<h3>'+title+'</h3>'));
+test('El objetivo lleva a una sola recomendación y a la agenda',()=>{
+ for(const html of [read('index.html'),read('servicios/index.html'),readFileSync('PowerDigital.html','utf8')]){
+  assert(!/data-service=|data-cat=|class="basket"|Preparar correo|Juan Carlos Cabrera/.test(html));
+  assert.equal(html.match(/data-goal=/g).length,5);
+  for(const [key,,goal,title] of groups){
+   assert(html.includes(goal)&&html.includes(title));
+   const page=read('servicios/'+key+'/index.html');
+   assert(page.includes('data-goal="'+key+'" aria-controls="respuesta" aria-pressed="true"'));
+   assert(page.includes(agenda));
+  }
+  assert(html.includes('action="'+brevoForm+'"'));
+  assert.equal(new URL(brevoForm).hostname,'a75923b4.sibforms.com');
+  for(const field of ['PD_NOMBRE','EMAIL','PD_CONSULTA','PD_RESPUESTA','email_address_check','locale','html_type'])assert(html.includes('name="'+field+'"'));
+  assert(!html.includes('OPT_IN'));
  }
+});
+test('30 marcas sin repeticiones, fundador, redes y WhatsApp',()=>{
+ const html=read('index.html');
+ assert.equal(new Set(logos.map(l=>l[0])).size,30);
+ assert.equal(new Set(logos.map(l=>l[1])).size,30);
+ for(const [,name] of logos)assert(html.includes('alt="'+name+'"'));
+ assert(!html.includes('/undefined'));
+ assert(html.includes('<figcaption>JuanCa Power'));
+ assert(html.includes('Libera tu propósito'));
+ assert(html.includes('class="quick"'));
+ assert.equal(html.match(/class="social-icon"/g).length,3);
 });
 test('Las siete páginas públicas incluyen metadatos y rutas válidas',()=>{
  const sitemap=read('sitemap.xml');

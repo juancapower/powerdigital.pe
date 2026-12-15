@@ -21,138 +21,120 @@ function show(id){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,a');
   if(b?.matches('[data-reel]'))return show('film');
-  if(b?.matches('[data-case]'))return show('case'+b.dataset.case);
   if(b?.matches('[data-privacy]'))return show('privacy');
   if(dialog.open&&(e.target===dialog||b?.matches('a,.close')))dialog.close();
 });
 dialog.addEventListener('close',()=>panel.replaceChildren());
-all('[data-goal]').forEach(btn=>btn.onclick=()=>{
- all('[data-goal]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
- all('.spot article').forEach(a=>a.hidden=!a.classList.contains(btn.dataset.goal));
-});
-
-const portable=body.classList.contains('portable');
-const search=one('input[type=search]');
-const cards=all('[data-service]');
-const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-let active=one('[data-cat][aria-current]')?.dataset.cat||'';
-function filter(){
- if(!search)return;
- const tokens=norm(search.value).split(/\s+/);
- let count=0;
- for(const card of cards){
-   const match=(!active||active===card.dataset.type)&&tokens.every(t=>norm(card.textContent).includes(t));
-   card.hidden=!match;
-   if(match)count++;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const logos=one('.logos');
+if(logos){
+ const toggle=one('[data-rotate]');
+ const progress=one('.meter i');
+ const pageSize=()=>Math.round(logos.clientWidth/one('li',logos).getBoundingClientRect().width)*2;
+ let paused=reduce.matches;
+ let timer;
+ const count=()=>Math.ceil(logos.children.length/pageSize());
+ const current=()=>Math.round(logos.scrollLeft/logos.clientWidth);
+ function update(){
+  progress.style.width=100/count()+'%';
+  progress.style.transform='translateX('+100*current()+'%)';
  }
- one('#count').textContent=count+(count===1?' servicio':' servicios');
- one('.empty').hidden=!!count;
+ function schedule(){
+   clearTimeout(timer);
+   if(!paused&&!document.hidden)timer=setTimeout(()=>{
+     if(logos.matches(':focus,:hover,:active')||one('.controls').matches(':focus-within,:hover'))return schedule();
+     if(logos.getBoundingClientRect().bottom>0&&logos.getBoundingClientRect().top<innerHeight)move(1,false);
+     schedule();
+   },5100);
+ }
+ function move(delta,manual=true){
+   const next=(current()+delta+count())%count();
+   logos.scrollTo({left:next*logos.clientWidth,behavior:reduce.matches?'instant':'smooth'});
+   if(manual){
+     one('#range').textContent='Grupo '+(next+1)+' de '+count()+'. '+all('img',logos).slice(next*pageSize(),(next+1)*pageSize()).map(img=>img.alt).join(', ');
+     schedule();
+   }
+ }
+ function setPaused(on){
+   paused=on;
+   toggle.classList.toggle('stopped',on);
+   toggle.setAttribute('aria-label',on?'Reproducir carrusel':'Pausar carrusel');
+   schedule();
+ }
+ toggle.onclick=()=>setPaused(!paused);
+ for(const btn of all('[data-move]'))btn.onclick=()=>move(Number(btn.dataset.move));
+ logos.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}};
+ logos.addEventListener('scroll',update,{passive:true});
+ logos.addEventListener('pointerdown',()=>setPaused(true));
+ addEventListener('resize',update);
+ document.addEventListener('visibilitychange',schedule);
+ reduce.addEventListener('change',e=>setPaused(e.matches));
+ setPaused(paused);update();
 }
-if(search){
- search.oninput=filter;
- one('.empty button').onclick=()=>{search.value='';filter();search.focus()};
- filter();
+const goals=all('[data-goal]');
+const form=one('#brief');
+const phones=all('[data-wa]');
+function setGoal(btn,focus=false){
+ for(const b of goals)b.setAttribute('aria-pressed',String(b===btn));
+ for(const a of all('.spot article'))a.hidden=!a.classList.contains(btn?.dataset.goal||'start');
+ const label=btn?one('span',btn).textContent:'';
+ const message=label?'Hola, Power Digital. Mi objetivo es '+label.toLowerCase()+'. ¿Podemos conversar?':'Hola, Power Digital. Me gustaría conversar sobre mi marca.';
+ for(const link of phones){
+   const url=new URL(link.href);url.searchParams.set('text',message);link.href=url.href;
+ }
+ const area=form.elements.PD_CONSULTA;
+ const note=label?'Mi objetivo es '+label.toLowerCase()+'. ':'';
+ if(!area.value.trim()||area.value===area.dataset.suggestion)area.value=note;
+ area.dataset.suggestion=note;
+ if(focus){
+  const spot=one('#respuesta');
+  if(matchMedia('(max-width:800px)').matches||spot.getBoundingClientRect().bottom>innerHeight||spot.getBoundingClientRect().top<80)spot.scrollIntoView({block:'center'});
+  spot.focus({preventScroll:true});
+ }
+}
+goals.forEach(btn=>btn.onclick=()=>setGoal(btn,true));
+all('.again').forEach(btn=>btn.onclick=()=>{
+ const prev=one('[data-goal][aria-pressed=true]');
+ setGoal(null);
+ one('.goals').scrollIntoView({block:'center'});prev?.focus({preventScroll:true});
+});
+setGoal(one('[data-goal][aria-pressed=true]'));
+const links=all('nav a');
+function highlight(){
+ let id=body.matches('.catalog')?'servicios':'inicio';
+ for(const section of ['proyectos','servicios','nosotros','contacto']){
+  if(document.getElementById(section)?.getBoundingClientRect().top<innerHeight*.39)id=section;
+ }
+ links.forEach(a=>{
+  if(a.hash==='#'+id)a.setAttribute('aria-current','location');
+  else a.removeAttribute('aria-current');
+ });
 }
 function route(){
  const hash=location.hash;
- if(!portable && body.classList.contains('home') && (['#catalogo','#servicios-catalogo'].includes(hash)||new URLSearchParams(location.search).get('route')==='servicios'))return location.replace('/servicios/');
- if(portable){
-   const isList=hash.startsWith('#catalogo');
-   body.classList.toggle('show-list',isList);
-   if(isList){
-     active=hash.split('/')[1]||'';
-     if(!all('[data-cat]').some(b=>b.dataset.cat===active))active='';
-     all('[data-cat]').forEach(b=>b.dataset.cat===active?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-     search.value='';filter();
-     scrollTo({top:0,behavior:'instant'});
-   }else if(hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+ if(/^#(catalogo|servicios-catalogo)(\/|$)/.test(hash)||(!hash&&new URLSearchParams(location.search).get('route')==='servicios')){
+   setGoal(goals.find(b=>b.dataset.goal===hash.split('/')[1]));
+   location.replace('#servicios');
  }
  highlight();
-}
-const links=all('nav a');
-function highlight(){
- let id='inicio';
- if(body.matches('.show-list,.catalog'))id='servicios';
- else for(const section of ['servicios','proyectos','nosotros','contacto']){
-    if(document.getElementById(section)?.getBoundingClientRect().top<innerHeight*.39)id=section;
- }
- links.forEach(a=>{
-   if(a.hash==='#'+id)a.setAttribute('aria-current','location');
-   else a.removeAttribute('aria-current');
- });
 }
 addEventListener('hashchange',route);
 addEventListener('scroll',highlight,{passive:true});
 route();
-const form=one('#brief');
-const wa=one('[data-wa]'), email=one('[data-mail]'), phone=wa.href, address=email.href;
-const storageKey='pd:servicios:1';
-let selected=new Map();
-function loadSelection(){
- try{selected=new Map(JSON.parse(sessionStorage.getItem(storageKey)||'[]'))}catch{}
-}
-function refresh(){
- try{sessionStorage.setItem(storageKey,JSON.stringify([...selected]))}catch{}
- for(const card of cards){
-   const on=selected.has(card.dataset.service);
-   const btn=one('button',card);
-   btn.setAttribute('aria-pressed',String(on));
-   btn.setAttribute('aria-label',(on?'Quitar ':'Seleccionar ')+one('h3',card).textContent);
-   one('span',btn).textContent=on?'Quitar':'Seleccionar';
+form.onsubmit=e=>{
+ const data=new FormData(form);
+ if(data.get('email_address_check')||!data.get('PD_NOMBRE').trim()||!data.get('PD_CONSULTA').trim()){
+   e.preventDefault();
+   one('#status').textContent='Completa tu nombre y cuéntanos tu idea.';
+   return;
  }
- const basket=one('.basket');
- if(basket){
-  basket.hidden=!selected.size;
-  one('span',basket).textContent=selected.size+(selected.size===1?' servicio elegido':' servicios elegidos');
- }
- const box=one('#selection');
- box.replaceChildren();
- for(const [code,title] of selected){
-   const b=document.createElement('button');
-   b.type='button';b.textContent=title+'  ×';b.setAttribute('aria-label','Quitar '+title);
-   b.onclick=()=>{selected.delete(code);refresh();(box.firstElementChild||form.elements.nombre).focus()};
-   box.append(b);
- }
- const note=selected.size?'Hola, Power Digital. Me gustaría cotizar '+[...selected.values()].join(', ')+'.':'Hola, Power Digital. Me gustaría conversar sobre mi marca.';
- wa.href=phone+'?text='+encodeURIComponent(note);
- email.href=mailto(note);
-}
-function mailto(message){return address+'?subject=Consulta%20de%20proyecto&body='+encodeURIComponent(message)}
-cards.forEach(card=>one('button',card).onclick=()=>{
- const code=card.dataset.service;
- if(selected.has(code))selected.delete(code);else selected.set(code,one('h3',card).textContent);
- refresh();
-});
-loadSelection();refresh();
-addEventListener('pageshow',e=>{if(e.persisted){loadSelection();refresh()}});
-form.onsubmit=async e=>{
- e.preventDefault();
- const data=Object.fromEntries(new FormData(form));
- data.servicios=[...selected.values()];
- const status=one('#status'), submit=one('[type=submit]',form);
- if(!data.nombre.trim()||!data.idea.trim()){status.textContent='Completa tu nombre y cuéntanos tu idea.';return}
- const summary=['Hola, Power Digital. Soy '+data.nombre+'.',data.correo,data.tipo==='personal'?'Marca personal':'Negocio u organización',data.servicios.join(', '),data.idea].filter(Boolean).join('\n\n');
- if(!form.dataset.endpoint){
-    location.href=mailto(summary);
-    status.textContent='Revisa el mensaje en tu aplicación de correo. Si no se abre, escríbenos por WhatsApp.';
-    return;
- }
- submit.disabled=true;status.textContent='Enviando tu consulta…';
- try {
-    const res=await fetch(form.dataset.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(14000)});
-    if(!res.ok)throw Error();
-    const result=await res.json();
-    if(!result.sent)throw Error();
-    status.textContent='Recibimos tu consulta. Te responderemos por correo.'+(data.news?(result.confirmation?' Revisa también tu correo para confirmar la suscripción.':' La suscripción quedó pendiente.'):'');
-    form.reset();selected.clear();refresh();
- }catch{
-    status.textContent='No pudimos confirmar el envío. ';
-    const link=document.createElement('a');link.href=mailto(summary);link.textContent='Abrir en mi correo';status.append(link);
- }finally{submit.disabled=false}
+ one('#status').textContent='Enviando tu consulta a Brevo…';
+ one('[type=submit]',form).disabled=true;
 };
+addEventListener('pageshow',()=>{one('#status').textContent='';one('[type=submit]',form).disabled=false});
 if('IntersectionObserver'in window){
  const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
   if(e.isIntersecting){e.target.classList.add('inview');observer.unobserve(e.target)}
  }),{threshold:.08});
- all('.section-head,.grid article,.founder figure,.connect>div,.explore').forEach(el=>observer.observe(el));
+ all('.section-head,.founder figure,.connect>div,.explore').forEach(el=>observer.observe(el));
 }

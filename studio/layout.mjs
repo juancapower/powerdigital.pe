@@ -1,8 +1,8 @@
-import {agenda,mail,whatsapp,site,groups,projects,contactEndpoint} from './config.mjs';
+import {agenda,mail,whatsapp,site,groups,logos,brevoForm} from './config.mjs';
 import {readFileSync} from 'node:fs';
 const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
 const media=JSON.parse(read('media.json'));
-export const items=JSON.parse(read('services.json'));
+const social=JSON.parse(read('social.json'));
 export const image=(id,width,more='')=>'https://res.cloudinary.com/ddn6qh7ve/image/upload/f_auto,q_auto,w_'+width+more+'/'+media[id];
 export const logo=image(59,420);
 const paths={
@@ -17,16 +17,15 @@ export const brand=`<a class="brand" href="#inicio" aria-label="Power Digital ·
 const label=t=>`<span class="eyebrow"><i></i>${t}</span>`;
 const nav=`<a class="jump" href="#principal">Ir al contenido</a><header><div class="wrap bar">${brand}
 <nav id="nav" aria-label="Principal">
-<a href="#inicio">Inicio</a><a href="#servicios">Servicios</a><a href="#proyectos">Proyectos</a><a href="#nosotros">Estudio</a></nav>
+<a href="#inicio">Inicio</a><a href="#proyectos">Marcas</a><a href="#servicios">Tu objetivo</a><a href="#nosotros">Estudio</a></nav>
 <a href="#contacto" class="btn outline">Hablemos ${icon('up')}</a>
 <button class="hamb" aria-label="Menú" aria-expanded="false" aria-controls="nav">${icon('menu')}${icon('close')}</button></div></header>`;
-const logos=[[65,'LEVITAS'],[53,'Serna Estate'],[54,'Eversafe Financial'],[68,'Warmi Kapital'],[50,'Host by Dam'],[55,'Heydy Coach']];
 const hero=`<section class="hero wrap" aria-labelledby="claim">
 <div class="intro">
 ${label('Estudio creativo digital')}
 <h1 id="claim">Impulsamos<br>marcas con<br><em>propósito.</em></h1>
-<p>Creamos identidad visual, contenido con IA y páginas web para que tus clientes entiendan qué haces y por qué elegirte.</p>
-<div class="actions"><a class="btn primary" href="#catalogo">Explorar servicios ${icon('up')}</a>
+<p>Damos forma a lo que hace única a tu marca para que tus clientes entiendan qué haces y por qué elegirte.</p>
+<div class="actions"><a class="btn primary" href="#servicios">Definir mi objetivo ${icon('up')}</a>
 <button class="watch" data-reel><span>${icon('play')}</span>Ver reel</button></div>
 </div>
 <div class="visual">
@@ -35,25 +34,35 @@ ${label('Estudio creativo digital')}
 ${['Estrategia','Propósito','IA'].map((title,i)=>`<button data-art aria-pressed="${!i}"><small>0${i+1}</small> ${title}</button>`).join('')}
 <button id="pause" aria-label="Pausar animación">${icon('pause')}${icon('play')}</button></div>
 </div></section>
-<section class="trust" id="marcas" aria-label="Marcas con las que trabajamos">
-<ul class="wrap">${logos.map(([id,name])=>`<li><img src="${image(id,330)}" alt="${name}" width="160" height="56"><b hidden>${name}</b></li>`).join('')}</ul></section>`;
-const services=`<section class="paper pad" id="servicios"><div class="wrap">
-<div class="section-head"><div>${label('Servicios')}<h2>¿Qué necesita<br>tu marca <em>hoy?</em></h2></div>
-<a class="btn ink" href="#catalogo">Ver catálogo completo ${icon('up')}</a></div>
-<div class="explore">
-<div class="goals">${groups.map(([key,title,,goal],i)=>`<button data-goal="${key}" aria-pressed="${!i}"><small>0${i+1}</small>${title}${icon('arrow')}</button>`).join('')}</div>
-<div class="spot">${groups.map(([key,title,,goal,desc],i)=>`<article class="${key}" ${i?'hidden':''}>
-<div class="artwork" aria-hidden="true">${Array.from({length:18},(_,m)=>`<i style="--i:${m}"></i>`).join('')}</div>
-<div><h3>${goal}</h3><p>${desc}</p><a href="#catalogo/${key}">Ver opciones ${icon('up')}</a></div></article>`).join('')}</div>
-</div></div></section>`;
-const work=`<section class="pad work" id="proyectos"><div class="wrap">
-${label('Proyectos seleccionados')}<h2>Marcas en <em>acción.</em></h2>
-<div class="grid">${projects.map(([client,type,headline,body,scope,key,id],i)=>`<article>
-<button class="project p${i}" data-case="${i}" aria-label="Ver caso de ${client}"><span class="stage"><img src="${image(id,i===3?940:540)}" alt="${client}" loading="lazy"><b hidden>${client}</b></span><span class="open">${icon('up')}</span></button>
-<h3>${client}</h3><p>${type}</p></article>`).join('')}</div>
+`;
+const work=`<section class="work" id="proyectos" aria-roledescription="carrusel" aria-label="Marcas que hemos potenciado">
+<div class="wrap">
+<div class="section-head"><h2>Marcas en <em>acción.</em></h2>
+<div class="controls">
+<button data-move="-1" aria-label="Marcas anteriores">${icon('arrow')}</button>
+<button data-rotate aria-label="Pausar carrusel">${icon('pause')}${icon('play')}</button>
+<button data-move="1" aria-label="Marcas siguientes">${icon('arrow')}</button>
+</div></div>
+<div class="window"><ul class="logos" id="marcas" aria-label="Marcas" tabindex="0">${logos.map(([id,name])=>`<li class="l${id}"><img src="${image(id,360)}" loading="lazy" alt="${name}" width="180" height="78"><b hidden>${name}</b></li>`).join('')}</ul></div>
+<div class="meter" aria-hidden="true"><i></i></div>
+<span class="sr" role="status" id="range"></span>
 </div></section>`;
+export function services(active=''){
+ const current=groups.find(g=>g[0]===active);
+ const level=active===null?'h2':'h1';
+ const art=`<div class="artwork" aria-hidden="true">${Array.from({length:18},(_,m)=>`<i style="--i:${m}"></i>`).join('')}</div>`;
+ return `<section class="paper pad" id="servicios"><div class="wrap">
+<div class="section-head"><div>${label(current?.[1]||'Tu objetivo')}<${level}>¿Qué quieres <em>lograr?</em></${level}></div></div>
+<div class="explore">
+<div class="goals" role="group" aria-label="Elige un objetivo">${groups.map(([key,,goal],i)=>`<button data-goal="${key}" aria-controls="respuesta" aria-pressed="${active===key}"><small>0${i+1}</small><span>${goal}</span>${icon('arrow')}</button>`).join('')}</div>
+<div class="spot" id="respuesta" aria-live="polite" tabindex="-1">
+<article class="start" ${current?'hidden':''}>${art}<div><h3>Empecemos por ti.</h3><p>Elige la meta más importante para tu marca hoy. Te proponemos un primer paso y lo conversamos en una reunión.</p></div></article>
+${groups.map(([key,,,title,desc])=>`<article class="${key}" ${active===key?'':'hidden'}>${art}
+<div><h3>${title}</h3><p>${desc}</p><a class="btn" href="${agenda}" target="_blank" rel="noopener">Agendar con JuanCa ${icon('up')}</a><span class="duration">45 min · Google Meet</span><button class="again">Cambiar objetivo</button></div></article>`).join('')}</div>
+</div><noscript><a class="textlink" href="${agenda}">Agenda una reunión con JuanCa</a></noscript></div></section>`;
+}
 const studio=`<section class="paper pad" id="nosotros"><div class="wrap founder">
-<figure><img loading="lazy" src="${image(31,880)}" alt="Juan Carlos Cabrera en el escenario"><figcaption>Juan Carlos Cabrera Díaz <span>Fundador y director estratégico</span></figcaption></figure>
+<figure><img loading="lazy" src="${image(18,1260)}" alt="JuanCa Power en el escenario de Libera tu propósito"><figcaption>JuanCa Power <span>Fundador de Power Digital · Libera tu propósito</span></figcaption></figure>
 <div>${label('El estudio')}<h2>Primero, <em>te escuchamos.</em></h2>
 <p>Somos Power Digital, un estudio creativo en Perú. Trabajamos con empresas, marcas personales y eventos que necesitan expresar con claridad qué hacen y por qué elegirlos.</p>
 <div id="enfoque"><details open><summary>01 &nbsp; Entendemos tu negocio ${icon('plus')}</summary><p>Conversamos sobre tu cliente, tu oferta y lo que hoy cuesta explicar. Elegimos una prioridad para empezar.</p></details>
@@ -64,17 +73,18 @@ const contact=`<section id="contacto" class="pad"><div class="wrap connect">
 <div>${label('Contacto')}<h2>Cuéntanos<br><em>tu idea.</em></h2>
 <a class="direct" href="${whatsapp}" data-wa target="_blank" rel="noopener">${icon('wa')} +51 920 690 260</a>
 <a class="direct" href="mailto:${mail}" data-mail>${mail} ${icon('up')}</a></div>
-<form id="brief" data-endpoint="${contactEndpoint}" method="post">
-<div id="selection"></div>
-<label>Tu nombre<input required name="nombre" autocomplete="name" maxlength="80" placeholder="Nombre y apellido"></label>
-<label>Tu correo<input type="email" required name="correo" autocomplete="email" maxlength="190" placeholder="nombre@empresa.com"></label>
-<label>Tipo de marca<select name="tipo" required><option value="">Elige una opción</option><option value="personal">Marca personal</option><option value="negocio">Negocio u organización</option></select></label>
-<label>¿Qué te gustaría lograr?<textarea name="idea" required rows="3" maxlength="1200" placeholder="Cuéntanos sobre tu marca, tu objetivo o una fecha importante."></textarea></label>
-<input class="trap" name="website" autocomplete="off" tabindex="-1" aria-hidden="true">
-<label class="consent"><input name="permiso" type="checkbox" required><span>Acepto que Power Digital use mis datos para responder esta consulta. <button type="button" data-privacy>Ver privacidad</button></span></label>
-${contactEndpoint?'<label class="consent"><input name="news" type="checkbox"><span>También quiero recibir ideas y novedades por correo.</span></label>':''}
-<button class="btn primary" type="submit">${contactEndpoint?'Enviar consulta':'Preparar correo'} ${icon('up')}</button>
-<p role="status" id="status">${contactEndpoint?'':'Se abrirá tu aplicación de correo para revisar y enviar el mensaje.'}</p>
-</form></div></section>`;
-const footer=`<footer><div class="wrap">${brand}<div><a href="https://www.instagram.com/powerdigital.ai/">Instagram ${icon('up')}</a><a href="https://www.tiktok.com/@powerdigital.ai">TikTok ${icon('up')}</a><button data-privacy>Privacidad</button></div><small>© 2026 Power Digital E.I.R.L.</small></div></footer>`;
-export const sections={nav,hero,services,work,studio,contact,footer};
+<form id="brief" method="post" action="${brevoForm}" accept-charset="UTF-8">
+<label>Tu nombre<input required name="PD_NOMBRE" autocomplete="name" maxlength="80" placeholder="Nombre y apellido"></label>
+<label>Tu correo<input type="email" required name="EMAIL" autocomplete="email" maxlength="190" placeholder="nombre@empresa.com"></label>
+<label>¿Qué te gustaría lograr?<textarea name="PD_CONSULTA" required rows="4" maxlength="500" placeholder="Cuéntanos sobre tu marca, tu objetivo o una fecha importante."></textarea></label>
+<input class="trap" name="email_address_check" autocomplete="off" tabindex="-1" aria-hidden="true">
+<input type="hidden" name="locale" value="es"><input type="hidden" name="html_type" value="simple">
+<div class="consent"><input id="ok" name="PD_RESPUESTA" value="1" type="checkbox" required><div><label for="ok">Autorizo a Power Digital a usar mis datos para responder esta consulta.</label> <button type="button" data-privacy>Ver privacidad</button></div></div>
+<button class="btn primary" type="submit">Enviar consulta ${icon('up')}</button>
+<p role="status" id="status"></p></form></div></section>`;
+const footer=`<footer><div class="wrap">${brand}<div class="social">
+<a href="https://www.instagram.com/powerdigital.ai/" target="_blank" rel="noopener">${social.instagram} Instagram</a>
+<a href="https://www.tiktok.com/@powerdigital.ai" target="_blank" rel="noopener">${social.tiktok} TikTok</a>
+<button data-privacy>Privacidad</button></div><small>© 2026 Power Digital E.I.R.L.</small></div></footer>
+<a class="quick" aria-label="Hablar por WhatsApp con Power Digital" href="${whatsapp}" data-wa target="_blank" rel="noopener">${social.whatsapp}</a>`;
+export const sections={nav,hero,work,studio,contact,footer};

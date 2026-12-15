@@ -1,14 +1,14 @@
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
-import {groups,projects,site,whatsapp,mail} from './config.mjs';
-import {brand,icon,items,image,logo,sections} from './layout.mjs';
+import {groups,site,mail} from './config.mjs';
+import {brand,icon,services,image,logo,sections} from './layout.mjs';
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
 const save=(name,content)=>{
   mkdirSync('dist/'+name.split('/').slice(0,-1).join('/'),{recursive:true});
   writeFileSync('dist/'+name,content);
 };
 const homeTitle='Power Digital | Branding, contenido con IA y diseño web en Perú';
-const summary='Estudio creativo peruano de identidad de marca, producción audiovisual con IA, diseño web y estrategia digital. Explora los servicios y agenda una reunión.';
-const business={'@type':'Organization','@id':site+'/#estudio',name:'Power Digital',url:site+'/',email:mail,telephone:'+51920690260',logo,slogan:'Impulsamos marcas con propósito',areaServed:'Perú',sameAs:['https://www.instagram.com/powerdigital.ai/','https://www.tiktok.com/@powerdigital.ai'],founder:{'@type':'Person',name:'Juan Carlos Cabrera Díaz'}};
+const summary='Estudio creativo peruano de identidad de marca, producción audiovisual con IA, diseño web y estrategia digital. Elige tu objetivo y agenda con JuanCa Power.';
+const business={'@type':'Organization','@id':site+'/#estudio',name:'Power Digital',url:site+'/',email:mail,telephone:'+51920690260',logo,slogan:'Impulsamos marcas con propósito',areaServed:'Perú',sameAs:['https://www.instagram.com/powerdigital.ai/','https://www.tiktok.com/@powerdigital.ai'],founder:{'@type':'Person',name:'JuanCa Power'}};
 const fonts='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=DM+Sans:wght@400;500;600;650;700;750&amp;family=Instrument+Serif:ital@1&amp;display=swap';
 function head(title,desc,route,schema,privatePage=false){
  const url=site+route;
@@ -25,43 +25,19 @@ ${privatePage?'<meta name="referrer" content="no-referrer">':`<link rel="canonic
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${card}">
 <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':[business,...schema]})}</script>`}`;
 }
-const entryGroup=item=>groups.find(g=>g[2].split(' ').includes(item[1]));
 const route=key=>'/servicios/'+(key?key+'/':'');
-const pageUrl=(key,portable)=>portable?'#catalogo'+(key?'/'+key:''):route(key);
-function catalog(active,portable){
- const all=[['','Todos'],...groups];
- const current=groups.find(g=>g[0]===active);
- const entries=items.toSorted((a,b)=>Number(groups.some(g=>g[5]===b[0]))-Number(groups.some(g=>g[5]===a[0])));
- return `<section id="catalogo" class="wrap pad">
-<a class="back" href="${portable?'#servicios':'/#servicios'}">← Volver al estudio</a>
-<h1>${current?current[1]:'Catálogo de <em>servicios.</em>'}</h1>
-<p class="lead">${current?current[4]:'Elige los servicios que te interesan y cuéntanos qué tienes en mente. Te prepararemos una propuesta a medida.'}</p>
-<div class="filters">${all.map(([key,name])=>`<a data-cat="${key}" href="${pageUrl(key,portable)}" ${key===active?'aria-current="page"':''}>${name}</a>`).join('')}</div>
-<div class="searchbar"><label>${icon('search')}<input type="search" placeholder="Buscar en esta categoría" aria-label="Buscar servicios"></label><span id="count" aria-live="polite"></span></div>
-<div class="list">${entries.filter(item=>!active||entryGroup(item)[0]===active).map(item=>{
- const [code,,name,desc]=item;
- const [key,cat]=entryGroup(item);
- return `<article data-service="${code}" data-type="${key}"><small>${cat}</small><h3>${name}</h3><p>${desc}</p><button aria-pressed="false" aria-label="Seleccionar ${name}">${icon('plus')}<span>Seleccionar</span></button></article>`;
- }).join('')}</div>
-<p class="empty" hidden>No encontramos coincidencias. <button>Limpiar búsqueda</button></p>
-<div class="basket" hidden><span></span><a href="#contacto" class="btn primary">Cotizar ${icon('arrow')}</a></div></section>`;
-}
 const dialogs=`<dialog aria-label="Detalle"><button class="close" aria-label="Cerrar">${icon('close')}</button><div class="detail"></div></dialog>
-<template id="privacy"><h2>Privacidad</h2><p>Power Digital E.I.R.L. usa tu nombre, correo y mensaje para responder a tu solicitud. Si eliges recibir novedades, te pediremos confirmar tu suscripción por correo. Puedes darte de baja en cada envío.</p><p>El formulario, cuando está habilitado, utiliza Brevo para gestionar estos correos. Los enlaces de WhatsApp, Calendar y Drive abren servicios externos con sus propias condiciones.</p><p>Guardamos tu selección de servicios en esta pestaña. Para consultar, corregir o solicitar la eliminación de tus datos, escribe a <a href="mailto:${mail}">${mail}</a>.</p></template>
-<template id="film"><video playsinline controls preload="metadata" poster="https://res.cloudinary.com/ddn6qh7ve/video/upload/so_1,w_480,q_auto/${JSON.parse(read('media.json'))[44].replace('.mp4','.jpg')}" src="https://res.cloudinary.com/ddn6qh7ve/video/upload/q_auto/${JSON.parse(read('media.json'))[44]}"></video><p>JuanCa Power · Resumen de evento</p></template>
-${projects.map(([name,type,title,desc,scope,key],i)=>`<template id="case${i}"><small>${name} · ${type}</small><h2>${title}</h2><p>${desc}</p><p>${scope}</p><a class="btn primary" href="#catalogo/${key}">Ver servicios ${icon('up')}</a>${i===3?'<button class="btn" data-reel>Ver reel</button>':''}</template>`).join('')}`;
-const {nav,hero,services,work,studio,contact,footer}=sections;
+<template id="privacy"><h2>Privacidad</h2><p>Power Digital E.I.R.L. usa tu nombre, correo y mensaje para responder a tu solicitud. Brevo procesa la consulta y guarda tus datos en una lista exclusiva para responderte. Esto no te suscribe a publicidad.</p><p>Los enlaces a WhatsApp, Google Calendar y Drive abren servicios externos.</p><p>Para consultar, corregir o solicitar la eliminación de tus datos, escribe a <a href="mailto:${mail}">${mail}</a>.</p></template>
+<template id="film"><video playsinline controls preload="metadata" poster="https://res.cloudinary.com/ddn6qh7ve/video/upload/so_1,w_480,q_auto/${JSON.parse(read('media.json'))[44].replace('.mp4','.jpg')}" src="https://res.cloudinary.com/ddn6qh7ve/video/upload/q_auto/${JSON.parse(read('media.json'))[44]}"></video><p>JuanCa Power · Resumen de evento</p></template>`;
+const {nav,hero,work,studio,contact,footer}=sections;
 function page(key=null,portable=false){
  const onHome=key===null, path=onHome?'/':route(key);
  const group=groups.find(g=>g[0]===key);
- const title=onHome?homeTitle:(group?.[1]||'Catálogo de servicios digitales')+' en Perú | Power Digital';
- const desc=onHome?summary:group?.[4]||'Explora los servicios de identidad, video con IA, contenido, diseño web y publicidad de Power Digital. Selecciona los que necesitas y solicita una propuesta.';
- const schema=onHome?[{'@type':'WebSite',name:'Power Digital',url:site+'/'}]:[{'@type':'ItemList',name:title,itemListElement:items.filter(i=>!key||entryGroup(i)[0]===key).map(([, ,name,description],i)=>({'@type':'ListItem',position:i+1,item:{'@type':'Service',name,description,provider:{'@id':business['@id']}}}))}];
- let body=nav+'<main id="principal">'+(onHome?'<div id="home">'+hero+services+work+studio+'</div>':'')+(!onHome||portable?catalog(key||'',portable):'')+contact+'</main>'+footer+dialogs;
- if(!portable){
-   body=body.replace(/href="#catalogo(?:\/([a-z]+))?"/g,(_,cat)=>'href="'+route(cat)+'"');
-   if(!onHome)body=body.replace(/href="#(inicio|servicios|proyectos|nosotros)"/g,'href="/#$1"');
- }
+ const title=onHome?homeTitle:(group?.[1]||'Estrategia para tu marca')+' en Perú | Power Digital';
+ const desc=onHome?summary:group?.[4]||'¿Qué quieres lograr con tu marca? Elige tu objetivo, descubre por dónde empezar y reserva una cita con JuanCa Power en Google Calendar.';
+ const schema=onHome?[{'@type':'WebSite',name:'Power Digital',url:site+'/'}]:group?[{'@type':'Service',name:group[1],description:desc,url:site+path,provider:{'@id':business['@id']}}]:[{'@type':'WebPage',name:title,description:desc,url:site+path}];
+ let body=nav+'<main id="principal">'+(onHome?hero+work+services(null)+studio:services(key))+contact+'</main>'+footer+dialogs;
+ if(!onHome)body=body.replace(/href="#(inicio|proyectos|nosotros)"/g,'href="/#$1"');
  const css=portable?' <style>'+read('site.css')+'</style>':'<link rel="stylesheet" href="/studio.css">';
  const script=name=>portable?'<script>'+read(name)+'</script>':'<script defer src="/'+name+'"></script>';
  return head(title,desc,path,schema,portable)+css+'</head><body id="inicio" class="'+(portable?'portable':onHome?'home':'catalog')+'">'+body+(onHome?script('sculpture.js'):'')+script('site.js')+'</body></html>';
@@ -84,6 +60,6 @@ Object.entries(deliveries).forEach(([path,{name,id}])=>{
  if(!/^[a-z0-9]+$/.test(path)||!/^[a-zA-Z0-9_-]+$/.test(id)||!name||/[<>]/.test(name))throw Error('Revisa las entregas');
  utilityPage(path+'/index.html',name,'Abriendo tus entregas en Google Drive. Usa la cuenta con la que recibiste acceso.','https://drive.google.com/drive/folders/'+id,'Abrir mi carpeta',3500);
 });
-for(const key of ['catalogo','brochure'])utilityPage(key+'/index.html','Nuestros servicios','Abriendo el catálogo de Power Digital.','/servicios/','Ver catálogo',150);
+for(const key of ['catalogo','brochure'])utilityPage(key+'/index.html','Tu objetivo','Descubre por dónde empezar con tu marca.','/servicios/','Elegir mi objetivo',150);
 utilityPage('gracias/index.html','Gracias por confirmar','Ya puedes recibir nuestras novedades.','/','Volver al estudio');
 utilityPage('404.html','Esta página no existe','Revisa la dirección o vuelve a la página principal.','/','Volver al inicio');

@@ -13,14 +13,6 @@ async function test(){
   mkdirSync('verificacion',{recursive:true});
   for(const [width,height] of [[1440,900],[390,844],[768,1024],[320,700]]){
     const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
-    if(width===1440){
-     const inspect=await browser.newPage({viewport:{width:1152,height:870}});
-     const media=require('./media.json');
-     const assets=[12,13,49,50,51,52,53,54,55,62,63,64,65,66,67,68,69,70,73,83,84,85,86,87,88,89,90,91,92,93,18,29,36,45,34,20];
-     await inspect.setContent('<body style="background:#1f2436;color:white;display:grid;grid-template-columns:repeat(6,1fr);font:18px sans-serif;">'+assets.map(id=>'<figure style="margin:4px"><img style="width:175px;height:109px;object-fit:contain" src="https://res.cloudinary.com/ddn6qh7ve/image/upload/f_auto,q_auto,w_320/'+media[id]+'"><figcaption>'+id+'</figcaption></figure>').join(''));
-     console.log('VistaActivos '+(await inspect.screenshot({type:'jpeg',quality:85})).toString('base64'));
-     await inspect.close();
-    }
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.on('console',m=>{if(m.text().startsWith('WebGL '))errors.push(m.text())});
@@ -28,6 +20,7 @@ async function test(){
     const check=async name=>{
      await page.evaluate(()=>document.fonts.ready);
      await page.screenshot({path:'verificacion/'+name+width+'.jpg',quality:86});
+     if(width===1440&&['marcas','estudio','recomendacion'].includes(name)||width===390&&['inicio','marcas','contacto','recomendacion'].includes(name)){const thumb=await page.screenshot({type:'jpeg',quality:55});console.log('Vista'+name+width+' '+thumb.toString('base64'))}
      const result=await page.evaluate(()=>({
        width:document.documentElement.scrollWidth,
        outside:[...document.querySelectorAll('h1,h2,h3,header a,button,form,input:not(.trap),textarea')].filter(el=>{
@@ -59,38 +52,64 @@ async function test(){
       assert(await page.locator('nav').isVisible());
       await page.keyboard.press('Escape');
     }
-    await page.locator('[data-goal=web]').click();
-    assert(await page.locator('.spot .web').isVisible());
-    await page.locator('.project').first().click();
-    assert(await page.locator('.detail h2').isVisible());
-    await page.keyboard.press('Escape');
+    const go=async selector=>page.locator(selector).evaluate(el=>el.scrollIntoView({block:'start'}));
+    await go('#proyectos');
+    await page.locator('.logos img').evaluateAll(images=>Promise.all(images.map(i=>{i.loading='eager';return i.decode()})));
+    await check('marcas');
+    assert.equal(await page.locator('.logos img').count(),30);
+    await page.locator('[data-move="1"]').click();
+    assert(await page.locator('.logos').evaluate(el=>el.scrollLeft>0));
+    await page.locator('[data-move="-1"]').click();
+    assert.equal(await page.locator('.logos').evaluate(el=>el.scrollLeft),0);
     await page.locator('.intro .btn').click();
-    await page.waitForURL(root+'servicios/');
-    assert.equal(await page.locator('[data-service]').count(),40);
-    await check('catalogo');
-    await page.locator('[type=search]').fill('edicion 60');
-    await page.locator('[data-service=ED60] button').click();
-    await page.locator('[data-cat=web]').click();
-    await page.locator('[data-service=LAND] button').click();
-    await page.locator('.basket a').click();
-    const dest=decodeURIComponent(await page.locator('[data-wa]').getAttribute('href'));
-    assert(dest.includes('Solo Edición 60')&&dest.includes('Landing Power'));
-    await page.locator('#selection button').first().click();
-    assert.equal(await page.locator('#selection button').count(),1);
-    await check('contacto');
-    for(const region of ['.connect']){
-      const {x,width:w}=await page.locator(region).boundingBox();
-      assert(Math.abs(width-w-2*x)<2,region+' debe estar centrado');
+    await page.waitForURL(root+'#servicios');
+    assert.equal(await page.locator('[data-service]').count(),0);
+    await check('objetivos');
+    for(const goal of ['web','estrategia','video','marca','contenido']){
+      await page.locator('[data-goal='+goal+']').click();
+      assert(await page.locator('.spot .'+goal).isVisible());
+      assert.equal(await page.locator('.spot article:visible').count(),1);
+      assert((await page.locator('.spot a:visible').getAttribute('href')).startsWith('https://calendar.app.google/'));
+      if(goal==='web')await check('recomendacion');
+      await page.locator('.again:visible').click();
     }
+    await page.locator('[data-goal=web]').click();
+    await go('#nosotros');
+    await page.locator('.founder img').evaluate(i=>i.decode());
+    await check('estudio');
+    const dest=new URL(await page.locator('.quick').getAttribute('href'));
+    assert(dest.searchParams.get('text').includes('recibir más consultas'));
+    assert.equal(await page.locator('.social .social-icon').count(),2);
+    await go('#contacto');
+    await check('contacto');
+    assert((await page.locator('form textarea').inputValue()).includes('recibir más consultas'));
+    assert(!(await page.locator('form').evaluate(f=>f.checkValidity())));
+    await page.locator('form [data-privacy]').click();
+    assert(await page.locator('dialog[open]').isVisible());
+    await page.keyboard.press('Escape');
+    // Inspect the exact payload in memory. Always cancel before navigation to Brevo.
+    const result=await page.locator('form').evaluate(f=>{
+      const inputs=f.elements;
+      inputs.PD_NOMBRE.value='Prueba';
+      inputs.EMAIL.value='prueba@example.com';
+      inputs.PD_RESPUESTA.checked=true;
+      let result;
+      f.addEventListener('submit',e=>{e.preventDefault();result=[f.action,f.method,Object.fromEntries(new FormData(f))]},{once:true});
+      f.requestSubmit();
+      return result;
+    });
+    assert.equal(result[1],'post');
+    assert(result[0].startsWith('https://a75923b4.sibforms.com/serve/'));
+    assert.equal(result[2].PD_RESPUESTA,'1');
+    assert(!result[2].email_address_check);
+    await page.goto(root+'servicios/web/');
+    assert(await page.locator('.spot .web').isVisible());
     if(width===390){
       await page.goto(require('node:url').pathToFileURL('PowerDigital.html').href);
       await page.locator('.intro .btn').click();
-      await page.locator('[data-cat=video]').click();
-      assert(await page.locator('[data-service=VIA60]').isVisible());
-      await page.locator('[data-service=VIA60] button').click();
-      await page.locator('.basket a').click();
-      assert(await page.locator('#contacto').isVisible());
-      assert((await page.locator('[data-wa]').getAttribute('href')).includes('Video%20IA%2060'));
+      await page.locator('[data-goal=video]').click();
+      assert(await page.locator('.spot .video').isVisible());
+      assert(await page.locator('.quick').isVisible());
     }
     assert.deepEqual(errors,[]);
     await page.close();

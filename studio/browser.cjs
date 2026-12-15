@@ -129,6 +129,19 @@ async function test(){
     assert.deepEqual(errors,[]);
     await page.close();
   }
+  require('node:child_process').execFileSync(process.execPath,['studio/review-spaces.mjs']);
+  const preview=await browser.newPage({viewport:{width:1200,height:820}});
+  await preview.goto(require('node:url').pathToFileURL('Espacios-Power-Digital.html').href);
+  const select=preview.locator('select');
+  const sample=preview.frameLocator('iframe').locator('#target');
+  assert.equal(await select.locator('option').count(),13);
+  assert((await sample.getAttribute('href')).endsWith(require('./deliveries.json').anatoliazapata.id));
+  await preview.locator('#mobile').click();
+  assert.equal((await preview.locator('iframe').boundingBox()).width,390);
+  await select.selectOption({label:'Serna Estate'});
+  await preview.frameLocator('iframe').locator('h1').filter({hasText:'Karla'}).waitFor();
+  assert((await sample.getAttribute('href')).endsWith(require('./deliveries.json').karlaserna.id));
+  await preview.close();
   // Verify static delivery pages with scripts disabled, without visiting Drive or WhatsApp.
   const routes=require('./deliveries.json');
   for(const [width,height] of [[1280,800],[390,844],[320,568],[768,1024]]){

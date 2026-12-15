@@ -20,7 +20,9 @@ async function verify(file,attempt){
  try{
   const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(10000),headers:{'cache-control':'no-cache'}});
   if(!response.ok)return 'HTTP '+response.status;
+  if(file.endsWith('.jpg')&&!response.headers.get('content-type')?.startsWith('image/jpeg'))return 'tipo JPEG incorrecto';
   if(!expected.equals(Buffer.from(await response.arrayBuffer())))return 'contenido diferente';
+  if(file.startsWith('social/'))console.log('Portada verificada',site+route,expected.length,'bytes');
   pending.delete(file);
  }catch(err){return err.cause?.code||err.name}
 }

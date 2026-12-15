@@ -34,6 +34,16 @@ async function test(){
     };
     await page.locator('.brand img').first().evaluate(img=>img.decode().catch(()=>{}));
     await check('inicio');
+    if(width===1440){
+      const card=await page.locator('meta[property="og:image"]').getAttribute('content');
+      const preview=await page.evaluate(async path=>{
+        const img=new Image();
+        img.src=path;
+        await img.decode();
+        return [img.naturalWidth,img.naturalHeight];
+      },new URL(card).pathname);
+      assert.deepEqual(preview,[1200,630]);
+    }
     const founder=await page.locator('.founder').boundingBox();
     assert(Math.abs(width-founder.width-2*founder.x)<2);
     await page.locator('[data-art]').last().click();

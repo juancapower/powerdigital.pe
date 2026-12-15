@@ -53,6 +53,24 @@ test('Las siete páginas públicas incluyen metadatos y rutas válidas',()=>{
  }
  assert.equal(titles.size,7);
 });
+test('Portada para compartir en WhatsApp y redes',()=>{
+ const home=read('index.html');
+ assert(home.includes('property="og:title" content="Power Digital | Growth Partner Digital"'));
+ const card=home.match(/property="og:image" content="([^"]+)"/)[1];
+ assert.equal(new URL(card).origin,'https://powerdigital.pe');
+ assert.match(new URL(card).pathname,/^\/social\/power-digital-[a-f0-9]{10}\.jpg$/);
+ const bytes=readFileSync('dist'+new URL(card).pathname);
+ assert(bytes.length>0&&bytes.length<300000);
+ assert.equal(bytes.readUInt16BE(0),0xffd8);
+ for(const path of ['','servicios/',...groups.map(([key])=>'servicios/'+key+'/')]){
+  const html=read(path+'index.html');
+  assert.equal(html.match(/property="og:image"/g)?.length,1);
+  for(const [tag,value] of Object.entries({'og:image':card,'og:image:secure_url':card,'og:image:type':'image/jpeg','og:image:width':1200,'og:image:height':630,'twitter:image':card})){
+   assert(html.includes('"'+tag+'" content="'+value+'"'),path+tag);
+  }
+  assert(html.includes('property="og:image:alt" content="Power Digital · Growth Partner. Impulsamos marcas con propósito."'));
+ }
+});
 test('Las direcciones anteriores de entrega se conservan fuera del sitemap',()=>{
  const map=JSON.parse(readFileSync('studio/deliveries.json','utf8'));
  assert.equal(Object.keys(map).length,14);
@@ -60,7 +78,7 @@ test('Las direcciones anteriores de entrega se conservan fuera del sitemap',()=>
   const html=read(path+'/index.html');
   assert(html.includes('noindex,nofollow,noarchive,noimageindex,nosnippet'));
   assert(html.includes('name="referrer" content="no-referrer"'));
-  assert(!/http-equiv|<script|canonical|og:|<nav|setTimeout/i.test(html));
+  assert(!/http-equiv|<script|canonical|twitter:|og:|<nav|setTimeout/i.test(html));
   assert.equal(html.match(/https:\/\/drive.google.com/g).length,1);
   assert.equal(html.match(/<a /g).length,2);
   assert(html.includes('Ir a mi espacio'));

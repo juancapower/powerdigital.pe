@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {demo} from './demo.mjs';
+test('La vista local aísla el Libro y solo permite variaciones ficticias',async t=>{
+  const server=await demo();
+  t.after(()=>server.close());
+  const origin='http://127.0.0.1:'+server.address().port;
+  const html=await (await fetch(origin)).text();
+  assert(html.includes('/local.js')&&html.includes('connect-src'));
+  const data={requestId:crypto.randomUUID(),kind:'Queja',currency:'PEN',item:'Servicio'};
+  const post=(body,from=origin)=>fetch(origin+'/simulate',{method:'POST',headers:{Origin:from,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  assert.equal((await post(data,'https://example.invalid')).status,403);
+  assert.equal((await post({...data,email:'otra@example.invalid'})).status,400);
+  const row=await (await post(data)).json();
+  assert.equal(row.number,'PD-WEB-00000001');
+  assert.equal(row.consumer,'failed');
+  assert(row.receipt.includes('prueba@example.invalid'));
+  assert.equal((await (await post(data)).json()).number,row.number);
+  assert.equal((await fetch(origin+'/schema.sql')).status,404);
+});

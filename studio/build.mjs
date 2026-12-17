@@ -1,4 +1,6 @@
 import {createHash} from 'node:crypto';
+import {pages,legalPage,privacySummary,company} from './legal.mjs';
+import {protect} from './security.mjs';
 import {delivery} from './space.mjs';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import {booking,missing} from './appointments.mjs';
@@ -7,7 +9,7 @@ import {brand,icon,services,image,logo,sections} from './layout.mjs';
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
 const save=(name,content)=>{
   mkdirSync('dist/'+name.split('/').slice(0,-1).join('/'),{recursive:true});
-  writeFileSync('dist/'+name,content);
+  writeFileSync('dist/'+name,name.endsWith('.html')?protect(content):content);
 };
 // Ship a fixed JPEG. Only the artwork changes its URL, independently of the page cache.
 const artwork=readFileSync(new URL('social/portada.jpg',import.meta.url));
@@ -17,7 +19,7 @@ const card=site+'/'+cardPath;
 const cardAlt='Power Digital · Growth Partner. Impulsamos marcas con propósito.';
 const homeTitle='Power Digital | Branding, contenido con IA y diseño web en Perú';
 const summary='Estudio creativo peruano de identidad de marca, producción audiovisual con IA, diseño web y estrategia digital. Elige tu objetivo y agenda con JuanCa Power.';
-const business={'@type':'Organization','@id':site+'/#estudio',name:'Power Digital',url:site+'/',email:mail,telephone:'+51920690260',logo,slogan:'Impulsamos marcas con propósito',areaServed:'Perú',sameAs:['https://www.instagram.com/powerdigital.ai/','https://www.tiktok.com/@powerdigital.ai'],founder:{'@type':'Person',name:'JuanCa Power'}};
+const business={'@type':'Organization','@id':site+'/#estudio',name:'Power Digital',legalName:company,url:site+'/',email:mail,telephone:'+51920690260',logo,slogan:'Impulsamos marcas con propósito',areaServed:'Perú',sameAs:['https://www.instagram.com/powerdigital.ai/','https://www.tiktok.com/@powerdigital.ai'],founder:{'@type':'Person',name:'JuanCa Power'}};
 const fonts='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=DM+Sans:wght@400;500;600;650;700;750&amp;family=Instrument+Serif:ital@1&amp;display=swap';
 function head(title,desc,route,schema,privatePage=false){
  const url=site+route;
@@ -43,7 +45,7 @@ const reel=JSON.parse(read('media.json')).reel;
 const captions=read('reel.vtt');
 save('reel.vtt',captions);
 const dialogs=portable=>`<dialog aria-label="Detalle"><button class="close" aria-label="Cerrar">${icon('close')}</button><div class="detail"></div></dialog>
-<template id="privacy"><h2>Privacidad</h2><p>Power Digital E.I.R.L. usa tu nombre, correo y mensaje para responder a tu solicitud. Brevo procesa la consulta y guarda tus datos en una lista exclusiva para responderte. Esto no te suscribe a publicidad.</p><p>Los enlaces a WhatsApp, Google Calendar y Drive abren servicios externos.</p><p>Para consultar, corregir o solicitar la eliminación de tus datos, escribe a <a href="mailto:${mail}">${mail}</a>.</p></template>
+<template id="privacy">${privacySummary}</template>
 <template id="film"><video playsinline controls preload="metadata" crossorigin="anonymous" width="1920" height="1080" aria-label="Power Digital · Impulsamos marcas con propósito" poster="https://res.cloudinary.com/ddn6qh7ve/video/upload/so_42.9,w_1280,q_auto/${reel.replace('.mp4','.jpg')}" src="https://res.cloudinary.com/ddn6qh7ve/video/upload/${reel}"><track kind="captions" label="Español" srclang="es" src="${portable?'data:text/vtt;charset=utf-8,'+encodeURIComponent(captions):'/reel.vtt'}"></video><p>Power Digital · Impulsamos marcas con propósito</p></template>`;
 const {nav,hero,work,studio,contact,footer}=sections;
 const styles=read('site.css')+'\n'+read('interactions.css');
@@ -52,9 +54,9 @@ function page(key=null,portable=false){
  const group=groups.find(g=>g[0]===key);
  const title=onHome?homeTitle:(group?.[1]||'Estrategia para tu marca')+' en Perú | Power Digital';
  const desc=onHome?summary:group?.[4]||'¿Qué quieres lograr con tu marca? Elige tu objetivo, descubre por dónde empezar y reserva una cita con JuanCa Power en Google Calendar.';
- const schema=onHome?[{'@type':'WebSite',name:'Power Digital',url:site+'/'}]:group?[{'@type':'Service',name:group[1],description:desc,url:site+path,provider:{'@id':business['@id']}}]:[{'@type':'WebPage',name:title,description:desc,url:site+path}];
+ const schema=onHome?[{'@type':'WebSite',name:'Power Digital',legalName:company,url:site+'/'}]:group?[{'@type':'Service',name:group[1],description:desc,url:site+path,provider:{'@id':business['@id']}}]:[{'@type':'WebPage',name:title,description:desc,url:site+path}];
  let body=nav+'<main id="principal">'+(onHome?hero+work+services(null)+studio:services(key))+contact+'</main>'+footer+dialogs(portable);
- if(portable)body=body.replaceAll('href="'+agenda+'"','href="'+site+agenda+'"');
+ if(portable)body=body.replace(/href="\/(?=privacidad|cookies|aviso-legal|terminos|libro-de-reclamaciones)/g,'href="'+site+'/').replaceAll('href="'+agenda+'"','href="'+site+agenda+'"');
  if(!onHome)body=body.replace(/href="#(inicio|proyectos|nosotros)"/g,'href="/#$1"');
  const css=portable?' <style>'+styles+'</style>':'<link rel="stylesheet" href="/studio.css">';
  const script=name=>portable?'<script>'+read(name)+'</script>':'<script defer src="/'+name+'"></script>';
@@ -82,9 +84,24 @@ for(const mark of ['raiz','juanca','levitas','quiebre']){
 for(const [path,client] of Object.entries(deliveries))save(path+'/index.html',delivery(path,client));
 for(const key of ['catalogo','brochure'])utilityPage(key+'/index.html','Tu objetivo','Descubre por dónde empezar con tu marca.','/servicios/','Elegir mi objetivo',150);
 utilityPage('gracias/index.html','Gracias por confirmar','Ya puedes recibir nuestras novedades.','/','Volver al estudio');
+save('brand.js',read('brand.js'));
 save('appointments.css',read('appointments.css'));
-const visit=(kind,content)=>`<link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/appointments.css"></head><body class="visit ${kind}">${content}</body></html>`;
+const visit=(kind,content)=>`<link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/appointments.css"><script defer src="/brand.js"></script></head><body class="visit ${kind}">${content}</body></html>`;
 const bookingTitle='Agenda tu cita con JuanCa Power | Power Digital';
 const bookingDesc='Elige un horario para conversar con JuanCa Power sobre tu marca y los próximos pasos de tu proyecto en Google Meet.';
 save('agenda/index.html',head(bookingTitle,bookingDesc,agenda,[{'@type':'ContactPage',name:bookingTitle,url:site+agenda,about:{'@id':business['@id']}}])+visit('appointment',booking));
 save('404.html',head('404 · Página no encontrada | Power Digital','Esta página se quedó sin dirección. Vuelve al inicio o agenda una cita.','/404.html',[],true)+visit('off-course',missing));
+
+save('legal.css',read('legal.css'));
+const book = {
+ title:'Libro de Reclamaciones',
+ intro:'Este es un borrador de revisión. El registro de hojas todavía está deshabilitado.',
+ sections:[
+   ['Atención al consumidor',`Puedes contactar a Power Digital en <a href="mailto:${mail}">${mail}</a> para solicitar asistencia. Este enlace no genera una hoja de reclamación ni un número de registro.`],
+   ['Sobre el Libro','El reclamo se refiere al producto o servicio. La queja expresa disconformidad con la atención u otro asunto ajeno al producto o servicio. El plazo máximo para responder es de 15 días hábiles, sin prórroga. Presentar la hoja no impide usar otras vías de solución.']
+ ]
+};
+for(const [key, doc] of Object.entries({...pages, 'libro-de-reclamaciones':book})){
+ const path = '/'+key+'/';
+ save(key+'/index.html',head(doc.title+' | Power Digital',doc.intro,path,[],true)+legalPage(doc,brand));
+}

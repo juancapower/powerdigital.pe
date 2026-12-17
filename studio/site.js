@@ -21,7 +21,7 @@ function show(id){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,a');
   if(b?.matches('[data-reel]'))return show('film');
-  if(b?.matches('[data-privacy]'))return show('privacy');
+  if(b?.matches('[data-privacy]') && dialog.showModal){e.preventDefault();return show('privacy')}
   if(dialog.open&&(e.target===dialog||b?.matches('a,.close')))dialog.close();
 });
 dialog.addEventListener('close',()=>panel.replaceChildren());

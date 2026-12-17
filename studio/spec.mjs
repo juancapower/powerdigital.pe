@@ -78,9 +78,10 @@ test('Las direcciones anteriores de entrega se conservan fuera del sitemap',()=>
   const html=read(path+'/index.html');
   assert(html.includes('noindex,nofollow,noarchive,noimageindex,nosnippet'));
   assert(html.includes('name="referrer" content="no-referrer"'));
-  assert(!/http-equiv|<script|canonical|twitter:|og:|<nav|setTimeout/i.test(html));
+  assert(!/http-equiv="refresh"|<script|canonical|twitter:|og:|<nav|setTimeout/i.test(html));
   assert.equal(html.match(/https:\/\/drive.google.com/g).length,1);
-  assert.equal(html.match(/<a /g).length,2);
+  assert.equal(html.match(/<a /g).length,3);
+  assert(html.includes('href="/privacidad/" rel="noreferrer"'));
   assert(html.includes('Ir a mi espacio'));
   assert(html.includes('https://wa.me/51920690260'));
   assert(!read('index.html').includes('href="/'+path+'/'));

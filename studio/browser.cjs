@@ -15,7 +15,7 @@ async function test(){
     const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
-    page.on('console',m=>{if(m.text().startsWith('WebGL '))errors.push(m.text())});
+    page.on('console',m=>{if(m.text().startsWith('WebGL ')||/violates.*content security policy/i.test(m.text()))errors.push(m.text())});
     await page.goto(root,{waitUntil:'domcontentloaded'});
     const check=async name=>{
      await page.evaluate(()=>document.fonts.ready);

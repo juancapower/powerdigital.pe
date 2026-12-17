@@ -6,6 +6,17 @@ coverage/
 *.log
 .env*
 !.env.example
+.dev.vars*
+.wrangler/
+*.key
+*.pem
+*.p12
+*.sqlite*
+*.db
+*.db-*
+*.sql.gz
+*.backup
+*.har
 /PowerDigital.html
 /verificacion/
 /Espacios-Power-Digital.html

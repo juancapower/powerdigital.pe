@@ -1,0 +1,38 @@
+import {createHash} from 'node:crypto';
+import {brevoForm, calendar} from './config.mjs';
+
+// Aplicar a las páginas servidas. La copia HTML local es independiente.
+export function protect(html) {
+  if (/\son[a-z]+\s*=|javascript:/i.test(html)) throw Error('Manejador en línea inesperado');
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+  const sources = new Set();
+  for (const [, attrs, code] of scripts) {
+    if (attrs.includes('src=')) {
+      if (!/src="\/(?:site|sculpture|brand)\.js"/.test(attrs)) throw Error('Script externo inesperado');
+      sources.add("'self'");
+    } else {
+      if (!attrs.includes('application/ld+json') && !code.startsWith('const timer=setTimeout(')) {
+        throw Error('Script en línea sin revisar');
+      }
+      const hash = createHash('sha256').update(code.replace(/\r\n?/g, '\n')).digest('base64');
+      sources.add("'sha256-" + hash + "'");
+    }
+  }
+  const noReferrer = html.includes('name="referrer"');
+  const policy = [
+    "default-src 'none'", "base-uri 'none'", "object-src 'none'",
+    'script-src ' + ([...sources].join(' ') || "'none'"), "script-src-attr 'none'",
+    "style-src 'self' https://fonts.googleapis.com",
+    "style-src-attr " + (html.includes(' style=') ? "'unsafe-inline'" : "'none'"),
+    "font-src https://fonts.gstatic.com", "img-src 'self' data: https://res.cloudinary.com",
+    "media-src 'self' https://res.cloudinary.com",
+    'frame-src ' + (html.includes('<iframe') ? new URL(calendar).origin : "'none'"),
+    'form-action ' + (html.includes('id="brief"') ? new URL(brevoForm).origin : "'none'"),
+    'upgrade-insecure-requests'
+  ].join('; ');
+  // Meta debe ir antes de cualquier recurso. HSTS y frame-ancestors exigen una cabecera HTTP.
+  if (!html.includes('<head>')) throw Error('Página sin cabecera');
+  return html.replace(/<head>(\s*<meta charset="utf-8">)?/, head => head +
+    '<meta http-equiv="Content-Security-Policy" content="' + policy + '">' +
+    (noReferrer ? '' : '<meta name="referrer" content="strict-origin-when-cross-origin">'));
+}

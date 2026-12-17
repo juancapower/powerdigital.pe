@@ -9,7 +9,9 @@ const clients=Object.keys(routes).filter(k=>k!=='anataoliazapata');
 const pages=clients.map(k=>{
  const page=read(k+'/index.html');
  assert(page.includes('drive/folders/'+routes[k].id));
- return page.replace('<link rel="stylesheet" href="../space.css">','<style>'+css+'</style>')
+ return page.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/,'')
+  .replace('href="/privacidad/"','href="https://powerdigital.pe/privacidad/"')
+  .replace('<link rel="stylesheet" href="../space.css">','<style>'+css+'</style>')
   .replace(/\.\.\/marks\/[a-z]+\.png/g,p=>'data:image/png;base64,'+readFileSync('dist/'+p.slice(3)).toString('base64'))
   .replace('id="target"','id="target" target="_blank"');
 });

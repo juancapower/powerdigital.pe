@@ -1,7 +1,8 @@
+import {legalLinks} from './legal.mjs';
 import {agenda,calendar,whatsapp} from './config.mjs';
 import {brand,icon} from './layout.mjs';
 
-const home=brand.replace('#inicio','/').replace('<img ', '<img onerror="this.hidden=true;this.nextElementSibling.hidden=false" ');
+const home=brand.replace('#inicio','/');
 const top=link=>`<div class="wrap bar">${home}${link}</div>`;
 const external=`href="${calendar}?hl=es" target="_blank" rel="noopener"`;
 
@@ -12,13 +13,14 @@ ${top(`<a class="assist" href="${whatsapp}" target="_blank" rel="noopener">${ico
     <div>
       <h1>Agenda <em>tu cita.</em></h1>
       <p>Elige un horario para conversar con JuanCa Power sobre tu marca.</p>
+      <small>Google Calendar muestra los horarios y gestiona la reserva. <a href="/privacidad/">Ver privacidad</a></small>
     </div>
     <a class="direct-book" ${external}>Abrir en Google Calendar ${icon('up')}</a>
   </div>
   <div class="planner">
     <iframe title="Horarios disponibles para tu cita con JuanCa Power" src="${calendar}?gv=true&amp;hl=es" referrerpolicy="strict-origin-when-cross-origin"></iframe>
   </div>
-</main>`;
+</main><footer><div class="wrap"><div class="legal-links">${legalLinks}</div></div></footer>`;
 
 // The compass replaces the zero and settles facing north-east.
 const compass=`<svg viewBox="0 0 160 160" fill="none" aria-hidden="true">
@@ -46,4 +48,4 @@ ${top('')}
     <a class="btn primary" href="/">Volver al inicio ${icon('arrow')}</a>
     <a class="btn outline" href="${agenda}">Agendar una cita ${icon('up')}</a>
   </div>
-</main>`;
+</main><footer><div class="wrap"><div class="legal-links">${legalLinks}</div></div></footer>`;

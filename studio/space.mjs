@@ -73,7 +73,7 @@ export function delivery(path,{id}){
   <a class="enter" id="target" href="https://drive.google.com/drive/folders/${id}" rel="nofollow noreferrer" aria-describedby="hint">Ir a mi espacio ${icon('up')}</a>
   <p id="hint">${lock}<span>Usa la cuenta de Google con la que recibiste acceso a la carpeta.</span></p>
  </section>
- <footer><a rel="nofollow noopener noreferrer" href="${help}" target="_blank">${icon('wa')} WhatsApp</a><a href="/privacidad/" rel="noreferrer">Privacidad</a></footer>
+ <footer><span>¿Necesitas ayuda?</span><a aria-label="WhatsApp" rel="nofollow noopener noreferrer" href="${help}" target="_blank">${icon('wa')} <b>WhatsApp</b></a><a href="/privacidad/" rel="noreferrer">Privacidad</a></footer>
 </div>
 </main>
 </body></html>`;

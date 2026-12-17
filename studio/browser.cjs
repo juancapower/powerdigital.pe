@@ -211,7 +211,8 @@ async function test(){
       }));
       assert.equal(page.url(),url);
       assert.deepEqual(result.broken,[],path);
-      assert.equal(result.links[0],'https://drive.google.com/drive/folders/'+id);
+      assert(result.links[0]==='https://drive.google.com/drive/folders/'+id,'Destino de entrega inesperado');
+      assert.equal(result.links[2],root+'privacidad/');
       assert.equal(new URL(result.links[1]).hostname,'wa.me');
       assert(result.width<=width&&result.target<=height&&!result.overlap,path+' '+width+' '+result.width+' '+result.height+' '+result.target);
       assert(result.height<=height+1,path+' at '+width+'px scrolls to '+result.height);

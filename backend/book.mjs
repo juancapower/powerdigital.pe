@@ -10,7 +10,7 @@ const unhex = s => Uint8Array.from(s.match(/../g), x=>parseInt(x,16));
 const folio = id => 'PD-WEB-'+String(id).padStart(8,'0');
 function clean(input) {
   if (!input || Object.getPrototypeOf(input)!==Object.prototype ||
-      !uuid.test(input.requestId) || typeof input.minor !== 'boolean' ||
+      typeof input.requestId!=='string' || !uuid.test(input.requestId) || typeof input.minor !== 'boolean' ||
       Object.keys(input).some(k=>![...fields,'requestId','minor'].includes(k))) throw Error('INVALID');
   const p = {minor:input.minor};
   for (const key of fields) {
@@ -92,6 +92,7 @@ export async function book({db, encryptionKey, fingerprintKey, notify, now=()=>n
         id,fingerprint,created,sealed,id).run();
       const row=await lookup(id);
       if(row.fingerprint!==fingerprint)throw Error('CONFLICT');
+      if(insert.meta.changes===0)return this.recover(id);
       if(insert.meta.changes===1){
         await Promise.allSettled(['consumer','operator'].map(role=>send(row,p,role)));
       }

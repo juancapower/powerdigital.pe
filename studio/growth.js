@@ -16,125 +16,138 @@
    else signal('solution_select',b.textContent);
   };
  }
- const quiz=one('.quiz'),question=one('#question'),answers=one('#answers'),advice=one('#advice');
- function navigate(){
-  const hash=location.hash.slice(1);
-  const i=labels.findIndex(name=>name.toLowerCase()===hash);
-  if(i>=0){
-   activate(plans[i]);
-   one('#planes').scrollIntoView();
-   signal('plan_view',labels[i]);
+ function diagnosis(){
+  const quiz=one('.quiz'),question=one('#question'),answers=one('#answers'),advice=one('#advice');
+  function navigate(){
+   const hash=location.hash.slice(1);
+   const i=labels.findIndex(name=>name.toLowerCase()===hash);
+   if(i>=0){
+    activate(plans[i]);
+    one('#planes').scrollIntoView();
+    signal('plan_view',labels[i]);
+   }
+   if(hash==='comparar')one('.compare').open=true;
+   if(hash==='diagnostico'){
+    quiz.scrollIntoView();
+    one('div:not([hidden]) > h2',quiz).focus({preventScroll:true});
+   }
   }
-  if(hash==='comparar')one('.compare').open=true;
-  if(hash==='diagnostico'){
-   quiz.hidden=false;
-   quiz.scrollIntoView();
-   one('div:not([hidden]) > h2',quiz).focus({preventScroll:true});
-  }
- }
- addEventListener('hashchange',navigate);
- all('a[href="#diagnostico"]').forEach(a=>a.onclick=()=>{if(location.hash===a.hash)navigate()});
- navigate();
- const prompts=[
-  [one('h2',question).innerHTML,answers.innerHTML],
-  ['¿Qué tipo de marca tienes?',['Marca personal','Empresa o equipo']],
-  ['¿Qué tienes en marcha?',['Una idea por desarrollar','Identidad y perfiles','Contenido frecuente','Campañas y seguimiento']],
-  ['¿Qué priorizas en los próximos 90 días?',['Definir mi propuesta','Publicar con constancia','Generar consultas','Delegar la operación']]
- ];
- const focusAreas=[
-  ['dar forma a tu idea','Identifica el problema que resuelves y para quién.','Descubrimiento de propósito'],
-  ['posicionarte','Haz visible tu experiencia con casos de tu trabajo.','Estrategia de posicionamiento de autoridad'],
-  ['crear contenido','Convierte tus preguntas frecuentes en una serie de videos.','Guiones estratégicos'],
-  ['atraer clientes','Revisa el camino que va de tu publicación a la primera cita.','Landing comercial'],
-  ['recuperar tiempo','Automatiza la bienvenida y el seguimiento de las consultas.','Automation'],
-  ['delegar tu marketing','Define qué decisiones quieres conservar y qué puede ejecutar tu equipo.','Strategy']
- ];
- const resources=['estás dando forma a la idea','ya tienes identidad y perfiles','ya publicas con frecuencia','ya haces campañas y seguimiento'];
- const goals=['definir tu propuesta','publicar con constancia','generar consultas','delegar la operación'];
- const responses=[];
- function recommend(){
-  const [need,type,base,target]=responses;
-  const [priority,action,complement]=focusAreas[need];
-  const plan=base===0||target===0?0:
-    target===3||need===5?3:target===2||need===1||need===3?2:1;
-  const automation=need===4&&base>0&&target!==0;
-  const name=labels[plan];
-  const title=one('h2',advice);
-  title.textContent='Tu punto de partida ';
-  const em=document.createElement('em');
-  em.textContent=automation?'Automation':name;
-  title.append(em);
-  const [diagnosis,opportunity]=all('p',advice);
-  diagnosis.textContent=`En tu ${type?'empresa':'marca personal'} ${resources[base]} y buscas ${priority}. Tu prioridad en 90 días es ${goals[target]}.`;
-  const nextSteps=[
-   'Empecemos por tu propósito, una identidad base y dos perfiles claros.',
-   'Planifiquemos un calendario de piezas que puedas sostener cada mes.',
-   'Unamos contenido de autoridad y un embudo básico para recibir consultas.',
-   'Coordinemos contenido, campañas y correo bajo una sola dirección.'
+  addEventListener('hashchange',navigate);
+  all('a[href="#diagnostico"]').forEach(a=>a.onclick=()=>{if(location.hash===a.hash)navigate()});
+  navigate();
+  const prompts=[
+   [one('h2',question).innerHTML,answers.innerHTML],
+   ['¿Qué tipo de marca tienes?',['Marca personal','Empresa o equipo']],
+   ['¿Qué tienes en marcha?',['Una idea por desarrollar','Identidad y perfiles','Contenido frecuente','Campañas y seguimiento']],
+   ['¿Qué priorizas en los próximos 90 días?',['Definir mi propuesta','Publicar con constancia','Generar consultas','Delegar la operación']]
   ];
-  opportunity.textContent=action+' '+(automation?'Empieza por la tarea manual que más repites cada semana.':nextSteps[plan]);
-  const suggested=automation?'Mantenimiento de CRM y Email Marketing':complement;
-  one('strong',advice).textContent='Para complementar · '+suggested;
-  one('[data-draft]',advice).dataset.draft=`${em.textContent}. Mi prioridad es ${goals[target]}`;
-  const link=one('.textlink',advice);
-  link.href=automation?'#automation':'#planes';
-  link.onclick=()=>{
-   if(automation)one('#automation').open=true;
-   else activate(plans[plan]);
-  };
-  activate(plans[plan]);
-  signal('diagnostic_complete');
-  signal(automation?'solution_recommended':'plan_recommended',em.textContent);
- }
- function render(){
-  const i=responses.length,done=i===prompts.length;
-  one('#step').textContent=done?'Tu diagnóstico':`Pregunta ${i+1} de 4`;
-  one('#previous').hidden=i===0;
-  question.hidden=done;
-  advice.hidden=!done;
-  if(done)recommend();
-  else{
-   // Only static markup from the first question is reused here.
-   one('h2',question).innerHTML=prompts[i][0];
-   if(!i)answers.innerHTML=prompts[0][1];
-   else answers.replaceChildren(...prompts[i][1].map(text=>{
-    const b=document.createElement('button');
-    b.textContent=text;
-    b.append(one('.plans .i-arrow').cloneNode(true));
-    return b;
-   }));
+  const focusAreas=[
+   ['dar forma a tu idea','Identifica el problema que resuelves y para quién.','Descubrimiento de propósito'],
+   ['posicionarte','Haz visible tu experiencia con casos de tu trabajo.','Estrategia de posicionamiento de autoridad'],
+   ['crear contenido','Convierte tus preguntas frecuentes en una serie de videos.','Guiones estratégicos'],
+   ['atraer clientes','Revisa el camino que va de tu publicación a la primera cita.','Landing comercial'],
+   ['recuperar tiempo','Automatiza la bienvenida y el seguimiento de las consultas.','Automation'],
+   ['delegar tu marketing','Define qué decisiones quieres conservar y qué puede ejecutar tu equipo.','Strategy']
+  ];
+  const resources=['estás dando forma a la idea','ya tienes identidad y perfiles','ya publicas con frecuencia','ya haces campañas y seguimiento'];
+  const goals=['definir tu propuesta','publicar con constancia','generar consultas','delegar la operación'];
+  const responses=[];
+  function recommend(){
+   const [need,type,base,target]=responses;
+   const [priority,action,complement]=focusAreas[need];
+   const plan=base===0||target===0?0:
+     target===3||need===5?3:target===2||need===1||need===3?2:1;
+   const automation=need===4&&base>0&&target!==0;
+   const name=labels[plan];
+   const title=one('h2',advice);
+   title.textContent='Tu punto de partida ';
+   const em=document.createElement('em');
+   em.textContent=automation?'Automation':name;
+   title.append(em);
+   const [diagnosis,opportunity]=all('p',advice);
+   diagnosis.textContent=`En tu ${type?'empresa':'marca personal'} ${resources[base]} y buscas ${priority}. Tu prioridad en 90 días es ${goals[target]}.`;
+   const nextSteps=[
+    'Empecemos por tu propósito, una identidad base y dos perfiles claros.',
+    'Planifiquemos un calendario de piezas que puedas sostener cada mes.',
+    'Unamos contenido de autoridad y un embudo básico para recibir consultas.',
+    'Coordinemos contenido, campañas y correo bajo una sola dirección.'
+   ];
+   opportunity.textContent=action+' '+(automation?'Empieza por la tarea manual que más repites cada semana.':nextSteps[plan]);
+   const suggested=automation?'Mantenimiento de CRM y Email Marketing':complement;
+   one('strong',advice).textContent='Para complementar · '+suggested;
+   one('[data-draft]',advice).dataset.draft=`${em.textContent}. Mi prioridad es ${goals[target]}`;
+   const link=one('.textlink',advice);
+   link.href=automation?link.dataset.automation:'#planes';
+   link.onclick=()=>{
+    if(!automation)activate(plans[plan]);
+   };
+   activate(plans[plan]);
+   signal('diagnostic_complete');
+   signal(automation?'solution_recommended':'plan_recommended',em.textContent);
   }
-  one('h2',done?advice:question).focus({preventScroll:true});
-  quiz.scrollIntoView();
+  function render(){
+   const i=responses.length,done=i===prompts.length;
+   one('#step').textContent=done?'Tu diagnóstico':`Pregunta ${i+1} de 4`;
+   one('#previous').hidden=i===0;
+   question.hidden=done;
+   advice.hidden=!done;
+   if(done)recommend();
+   else{
+    // Only static markup from the first question is reused here.
+    one('h2',question).innerHTML=prompts[i][0];
+    if(!i)answers.innerHTML=prompts[0][1];
+    else answers.replaceChildren(...prompts[i][1].map(text=>{
+     const b=document.createElement('button');
+     b.textContent=text;
+     b.append(one('.plans .i-arrow').cloneNode(true));
+     return b;
+    }));
+   }
+   one('h2',done?advice:question).focus({preventScroll:true});
+   quiz.scrollIntoView();
+  }
+  answers.onclick=e=>{
+   const i=all('button',answers).indexOf(e.target.closest('button'));
+   if(i<0)return;
+   if(!responses.length)signal('diagnostic_start');
+   responses.push(i);
+   render();
+  };
+  one('#previous').onclick=()=>{responses.pop();render()};
+  one('#again').onclick=()=>{responses.length=0;render()};
  }
- answers.onclick=e=>{
-  const i=all('button',answers).indexOf(e.target.closest('button'));
-  if(i<0)return;
-  if(!responses.length)signal('diagnostic_start');
-  responses.push(i);
-  render();
- };
- one('#previous').onclick=()=>{responses.pop();render()};
- one('#again').onclick=()=>{responses.length=0;render()};
- const pick=one('.selection'),bar=one('aside',pick),area=one('#brief textarea');
+ if(one('.quiz'))diagnosis();
+ const pick=one('.selection'),area=one('#brief textarea');
  const selected=()=>all('input:checked',pick);
- function refresh(){
-  const count=selected().length;
-  bar.hidden=!count;
-  one('strong',bar).textContent=count===1?'1 opción elegida':count+' opciones elegidas';
+ if(pick){
+  const bar=one('aside',pick);
+  function reveal(){
+   if(location.hash==='#automation'){
+    const target=one('#automation');
+    target.open=true;
+    target.scrollIntoView();
+   }
+  }
+  addEventListener('hashchange',reveal);
+  reveal();
+  function refresh(){
+   const count=selected().length;
+   bar.hidden=!count;
+   one('strong',bar).textContent=count===1?'1 opción elegida':count+' opciones elegidas';
+  }
+  pick.onchange=e=>{
+   one('.limit',bar)?.remove();
+   refresh();
+   if(e.target.checked)signal('solution_select',one('summary',e.target.closest('details')).textContent.trim());
+  };
+  one('#clear').onclick=()=>{
+   const first=selected()[0];
+   first?.closest('details').querySelector('summary').focus();
+   selected().forEach(input=>input.checked=false);
+   refresh();
+  };
+  refresh();
  }
- pick.onchange=e=>{
-  one('.limit',bar)?.remove();
-  refresh();
-  if(e.target.checked)signal('solution_select',one('summary',e.target.closest('details')).textContent.trim());
- };
- one('#clear').onclick=()=>{
-  const first=selected()[0];
-  first?.closest('details').querySelector('summary').focus();
-  selected().forEach(input=>input.checked=false);
-  refresh();
- };
- refresh();
  for(const b of all('[data-draft]')){
   b.onclick=()=>{
    const items=b.dataset.draft||selected().map(input=>input.value).join(', ');
@@ -160,7 +173,7 @@
   };
  }
  const stages=all('.journey li');
- if('IntersectionObserver' in window&&!reduce.matches){
+ if(stages.length&&'IntersectionObserver' in window&&!reduce.matches){
   one('.journey').classList.add('animate');
   const observer=new IntersectionObserver(entries=>{
    for(const entry of entries)if(entry.isIntersecting){
@@ -174,7 +187,9 @@
 
 // A pleated titanium loop. Draw once in depth order, animate the finished layer.
 (()=>{
- const canvas=one('#ribbon'),ctx=canvas.getContext('2d'),motion=one('#motion');
+ const canvas=one('#ribbon');
+ if(!canvas)return;
+ const ctx=canvas.getContext('2d'),motion=one('#motion');
  if(!ctx){motion.hidden=true;return}
  const {sin,cos,PI}=Math;
  const faces=[];

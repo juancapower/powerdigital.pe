@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs';
-import {image,icon} from './layout.mjs';
+import {image,icon,inquiry,carousel} from './layout.mjs';
 import {agenda,whatsapp} from './config.mjs';
 
 const data=JSON.parse(readFileSync(new URL('offer.json',import.meta.url),'utf8'));
@@ -14,12 +14,12 @@ ${groups.map((g,i)=>`<button aria-controls="${id}-${i}" aria-pressed="${i===sele
 ${groups.map((g,i)=>`<article id="${id}-${i}" ${i===selected?'':'hidden'}>${panel(g,i)}</article>`).join('')}
 </div>`;
 const starting=['Estoy comenzando','Quiero posicionarme','Necesito contenido','Quiero conseguir clientes','Quiero recuperar tiempo','Quiero delegar mi marketing'];
-const quiz=`<section class="quiz wrap" hidden id="diagnostico" aria-label="Diagnóstico de marca">
-<div class="steps"><small id="step">Pregunta 1 de 4</small><button id="previous" hidden>← Volver</button></div>
+const quiz=`<section class="quiz" aria-label="Diagnóstico de marca">
+${label("Diagnóstico de marca")}<div class="steps"><small id="step">Pregunta 1 de 4</small><button id="previous" hidden>← Volver</button></div>
 <div id="question"><h2 tabindex="-1">¿En qué momento se encuentra <em>tu marca?</em></h2>
 <div id="answers">${starting.map(option=>`<button>${option} ${icon('arrow')}</button>`).join('')}</div></div>
 <div id="advice" hidden><h2 tabindex="-1"></h2><p></p><p></p><strong></strong>
-<div class="paths">${schedule()}<a href="#planes" class="textlink">Ver recomendación ${icon('down')}</a>
+<div class="paths">${schedule()}<a href="#planes" class="textlink" data-automation="/servicios/catalogo/#automation">Ver recomendación ${icon('down')}</a>
 <button data-draft>Incluir recomendación en mi consulta</button><button id="again">Reiniciar</button></div></div>
 <p class="fine">Sin registro. Tú decides si incluyes la recomendación en tu consulta.</p>
 <noscript>El diagnóstico requiere JavaScript. Puedes comparar los planes más abajo.</noscript></section>`;
@@ -43,7 +43,26 @@ const banner=`<div class="monthly wrap" id="servicios"><div>${label('Acompañami
 <p>Desde tus primeras publicaciones hasta la dirección de marketing. Elige cuánto quieres delegar y qué quieres construir con nuestro equipo.</p></div>
 <div>${plans.map(p=>`<a href="/servicios/#${p.name.toLowerCase()}"><strong>${p.name}</strong><span>${p.title}</span>${icon('up')}</a>`).join('')}
 <a class="textlink" href="/servicios/#comparar">Comparar planes ${icon('arrow')}</a></div></div>`;
-const growth=reel=>`<div class="growth" id="servicios">
+const catalogue=reel=>`<div class="growth" id="servicios">
+<section class="catalogue wrap">
+<a class="textlink" href="/servicios/#planes">← Volver a los planes</a>
+<h1>Servicios para <em>tu marca.</em></h1>
+<p>Amplía tu plan mensual o empieza con un proyecto puntual. Elige lo que necesitas y prepara tu consulta.</p>
+<div class="paths"><a class="btn primary" href="#extras">Power Ups ${icon('down')}</a>
+<a class="textlink" href="#puntuales">Servicios individuales ${icon('down')}</a></div>
+</section>
+<section class="paper pad" id="extras"><div class="wrap selection">
+<div>${label('Power Ups')}<h2>Potencia tu plan <em>cuando lo necesites.</em></h2>
+<p>Elige los complementos que te interesan. Puedes incluir servicios puntuales en la misma consulta.</p></div><div>${categories(extras,'extra')}</div>
+<div id="puntuales">${label('Servicios individuales')}<h2>¿Necesitas algo <em>puntual?</em></h2>
+<p>También trabajamos por proyecto. Elige lo que necesitas y cuéntanos tu idea.</p></div><div>${categories(individual,'single')}</div>
+<aside hidden><div><strong aria-live="polite"></strong><button id="clear">Limpiar selección</button></div>
+<button class="btn ink" data-draft>Preparar mi consulta ${icon('arrow')}</button></aside>
+</div></section>
+
+<section id="soluciones" class="wrap pad">${label('Soluciones especializadas')}<h2>Proyectos <em>en acción.</em></h2>
+${portfolio(reel)}</section></div>`;
+const growth=`<div class="growth" id="servicios">
 <section class="opening wrap">
 <div>${label('Growth Partner Digital')}
 <h1>Tu marca tiene<br>un propósito.<br><em>Hagámosla crecer.</em></h1>
@@ -53,30 +72,24 @@ const growth=reel=>`<div class="growth" id="servicios">
 <div class="orbit"><canvas id="ribbon" aria-hidden="true" width="960" height="960"></canvas>
 ${play}<button id="motion" aria-label="Pausar animación">${icon('pause')}${icon('play')}</button></div>
 </section>
-<div class="index wrap"><a href="#planes">Planes mensuales</a><a href="#soluciones">Proyectos</a><a href="#extras">Power Ups</a><a href="#puntuales">Servicios puntuales</a></div>
+<section class="assessment pad" id="diagnostico"><div class="wrap connect">
 ${quiz}
+<div id="contacto">${inquiry.replace('<label>Tu nombre','<h2>Cuéntanos <em>tu idea.</em></h2><label>Tu nombre')}</div>
+</div></section>
 <section id="planes" class="paper pad"><div class="wrap">
 ${label('Planes POWER · Acompañamiento mensual')}<h2>Un equipo para cada etapa<br> de <em>tu crecimiento.</em></h2>
 ${planList}${compare}
 <p class="fine">Tú aportas las grabaciones. La inversión publicitaria se paga aparte.</p>
+<a class="textlink" href="/servicios/catalogo/">Ver Power Ups y servicios individuales ${icon('arrow')}</a>
 </div></section>
-<section class="journey wrap pad">${label('Estrategia · Propósito · IA')}<h2>¿Por dónde <em>empezamos?</em></h2>
-<ol>${stages.map(([title,copy],i)=>`<li><small>0${i+1}</small><h3>${title}</h3><p>${copy}</p></li>`).join('')}</ol>
+<section class="journey wrap pad">${label('Método POWER')}<h2>¿Por dónde <em>empezamos?</em></h2>
+<ol>${stages.map(([title,copy])=>`<li><span aria-hidden="true">${title[0]}</span><h3>${title}</h3><p>${copy}</p></li>`).join('')}</ol>
 <a href="#diagnostico" class="textlink">Descubrir mi siguiente paso ${icon('up')}</a></section>
-<section id="soluciones" class="wrap pad">${label('Soluciones especializadas')}<h2>Marcas que estamos <em>impulsando.</em></h2>
-${portfolio(reel)}</section>
-<section class="paper pad" id="extras"><div class="wrap selection">
-<div>${label('Power Ups')}<h2>Potencia tu plan <em>cuando lo necesites.</em></h2>
-<p>Elige los complementos que te interesan. Puedes incluir servicios puntuales en la misma consulta.</p></div><div>${categories(extras,'extra')}</div>
-<div id="puntuales">${label('Servicios individuales')}<h2>¿Necesitas algo <em>puntual?</em></h2>
-<p>También trabajamos por proyecto. Elige lo que necesitas y cuéntanos tu idea.</p></div><div>${categories(individual,'single')}</div>
-<aside hidden><div><strong aria-live="polite"></strong><button id="clear">Limpiar selección</button></div>
-<button class="btn ink" data-draft>Preparar mi consulta ${icon('arrow')}</button></aside>
-</div></section>
+${carousel('soluciones','Marcas que estamos <em>impulsando.</em>')}
 <section class="closing wrap pad"><figure><img loading="lazy" src="${image(18,900)}" width="900" height="800" alt="JuanCa Power en una conferencia">
 <figcaption>JuanCa Power <span>Fundador y Growth Partner Digital</span></figcaption></figure>
 <div>${label('Hablemos')}<h2>Hablemos del futuro de <em>tu marca.</em></h2>
 <p>Cada negocio tiene una historia, un propósito y un desafío diferente. Conversemos sobre el tuyo y descubramos juntos cuál es el siguiente paso.</p>
 <div class="paths">${schedule()}<a class="textlink" data-wa href="${whatsapp}" target="_blank" rel="noopener">${icon('wa')} Conversar por WhatsApp</a></div></div></section>
 </div>`;
-export {growth,banner};
+export {growth,banner,catalogue};

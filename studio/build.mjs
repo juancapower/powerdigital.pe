@@ -1,4 +1,4 @@
-import {growth,banner} from './growth.mjs';
+import {growth,banner,catalogue} from './growth.mjs';
 import {createHash} from 'node:crypto';
 import {bookPage,bookRelease} from '../backend/integration.mjs';
 import {attention,sheet} from './attention.mjs';
@@ -56,24 +56,28 @@ const styles=read('site.css')+'\n'+read('interactions.css');
 function page(key=null,portable=false){
  const onHome=key===null, path=onHome?'/':route(key);
  const group=groups.find(g=>g[0]===key);
- const title=onHome?homeTitle:key===''?'Planes de marketing digital y servicios en Perú | Power Digital':(group?.[1]||'Estrategia para tu marca')+' en Perú | Power Digital';
- const desc=onHome?summary:group?.[4]||'Descubre qué necesita tu marca y compara planes mensuales de estrategia, contenido, publicidad y automatización en Perú. Agenda una sesión gratuita.';
+ const catalog=key==='catalogo', commercial=catalog||key==='';
+ const title=onHome?homeTitle:catalog?'Catálogo de servicios y Power Ups en Perú | Power Digital':key===''?'Planes de marketing digital y servicios en Perú | Power Digital':(group?.[1]||'Estrategia para tu marca')+' en Perú | Power Digital';
+ const desc=onHome?summary:catalog?'Explora servicios individuales, proyectos de marca y complementos para tu plan mensual de contenido, publicidad, web y automatización.':group?.[4]||'Descubre qué necesita tu marca y compara planes mensuales de estrategia, contenido, publicidad y automatización en Perú. Agenda una sesión gratuita.';
  const schema=onHome?[{'@type':'WebSite',name:'Power Digital',legalName:company,url:site+'/'}]:group?[{'@type':'Service',name:group[1],description:desc,url:site+path,provider:{'@id':business['@id']}}]:[{'@type':'WebPage',name:title,description:desc,url:site+path}];
- let body=nav+'<main id="principal">'+(onHome?hero+work+banner+services(null)+studio:key===''?growth(reel):services(key))+contact+'</main>'+footer+dialogs(portable);
- body=body.replace('id="brief"', 'id="brief" data-source="'+path+'" data-topic="'+(key||'general')+'"');
+ const content=onHome?hero+work+banner+services(null)+studio:catalog?catalogue(reel):key===''?growth:services(key);
+ let body=nav+'<main id="principal">'+content+(key===''?'':contact)+'</main>'+footer+dialogs(portable);
+ // El catálogo forma parte del mismo canal de consultas aprobado para Servicios.
+ const source=catalog?route(''):path;
+ body=body.replace('id="brief"', 'id="brief" data-source="'+source+'" data-topic="'+(group?.[0]||'general')+'"');
  if(portable)body=body.replaceAll('href="/servicios/','href="'+site+'/servicios/').replace(/href="\/(?=privacidad|cookies|aviso-legal|terminos|libro-de-reclamaciones)/g,'href="'+site+'/').replaceAll('href="'+agenda+'"','href="'+site+agenda+'"');
  if(!onHome)body=body.replace(/href="#(inicio|proyectos|nosotros)"/g,'href="/#$1"');
- const css=portable?' <style>'+styles+'</style>':'<link rel="stylesheet" href="/studio.css">'+(key===''?'<link rel="stylesheet" href="/growth.css">':'');
+ const css=portable?' <style>'+styles+'</style>':'<link rel="stylesheet" href="/studio.css">'+(commercial?'<link rel="stylesheet" href="/growth.css">':'');
  const script=name=>portable?'<script>'+read(name)+'</script>':'<script defer src="/'+name+'"></script>';
- const html=head(title,desc,path,schema,portable)+css+'</head><body id="inicio" class="'+(portable?'portable':onHome?'home':'catalog')+'">'+body+(onHome?script('sculpture.js'):'')+script('site.js')+(key===''?script('growth.js'):'')+'</body></html>';
+ const html=head(title,desc,path,schema,portable)+css+'</head><body id="inicio" class="'+(portable?'portable':onHome?'home':'catalog')+'">'+body+(onHome?script('sculpture.js'):'')+script('site.js')+(commercial?script('growth.js'):'')+'</body></html>';
  return portable?html:integrate(html);
 }
 for(const f of ['site.css','site.js','sculpture.js','growth.js','growth.css'])save(f==='site.css'?'studio.css':f,f==='site.css'?styles:read(f));
 if(release)save('leads.js',read('../leads/client.js'));
 save('index.html',page());
 writeFileSync('PowerDigital.html',page(null,true));
-for(const key of ['',...groups.map(g=>g[0])])save(route(key).slice(1)+'index.html',page(key));
-const urls=['/',agenda,'/servicios/',...groups.map(g=>route(g[0]))];
+for(const key of ['','catalogo',...groups.map(g=>g[0])])save(route(key).slice(1)+'index.html',page(key));
+const urls=['/',agenda,'/servicios/','/servicios/catalogo/',...groups.map(g=>route(g[0]))];
 save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'  <url><loc>'+site+u+'</loc></url>').join('\n')+'\n</urlset>\n');
 save('robots.txt','User-agent: *\nAllow: /\nSitemap: '+site+'/sitemap.xml\n');
 

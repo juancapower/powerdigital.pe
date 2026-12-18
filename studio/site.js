@@ -142,7 +142,7 @@ all('.again').forEach(btn=>btn.onclick=()=>{
 setGoal(one('[data-goal][aria-pressed=true]'));
 // Keep the floating shortcut off the form and interactive rows on narrow screens.
 const quick=one('.quick');
-const zones=all('.sheets,.goals,.spot,#enfoque,.controls,.artnav,.growth h2,.index,.quiz,.browse,.compare,.selection,.closing,.monthly');
+const zones=all('.sheets,.goals,.spot,#enfoque,.controls,.artnav,.growth h2,.journey,.quiz,.browse,.compare,.selection,.closing,.monthly');
 function clearance(){
  const bubble={left:quick.offsetLeft,top:quick.offsetTop,bottom:quick.offsetTop+quick.offsetHeight};
  quick.classList.toggle('clearance',zones.some(el=>{

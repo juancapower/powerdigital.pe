@@ -126,19 +126,26 @@ async function test(){
     assert.equal(await page.locator('#answers button').count(),6);
     for(const i of [4,1,2,3])await page.locator('#answers button').nth(i).click();
     assert.equal(await page.locator('#advice em').textContent(),'Automation');
-    await page.locator('#advice .textlink').click();
-    assert(await page.locator('#automation[open]').isVisible());
+    assert(!(await page.evaluate(()=>JSON.stringify(window.signals))).includes('Mi texto'));
+    assert.equal(await page.locator('#advice .textlink').getAttribute('href'),'/servicios/catalogo/#automation');
+    assert.equal(await page.locator('#marcas li:not([aria-hidden])').count(),32);
     await page.locator('#planes').evaluate(el=>el.scrollIntoView());
     await check('planes');
+    await page.locator('#comparar summary').click();
+    assert.equal(await page.locator('#comparar section:visible').count(),4);
     for(const section of ['plans','cases']){
+      if(section==='cases'){
+        await page.locator('#advice .textlink').click();
+        await page.waitForURL(root+'servicios/catalogo/#automation');
+        assert(await page.locator('#automation[open]').isVisible());
+        await check('catalogo');
+      }
       for(const button of await page.locator('.'+section+' .choices button').all()){
         await button.click();
         assert(await page.locator('#'+await button.getAttribute('aria-controls')).isVisible());
         assert.equal(await page.locator('.'+section+' article:visible').count(),1);
       }
     }
-    await page.locator('#comparar summary').click();
-    assert.equal(await page.locator('#comparar section:visible').count(),4);
     for(const name of ['extra','single']){
       const group=page.locator('details[name='+name+']').first();
       await group.locator('summary').click();
@@ -147,7 +154,6 @@ async function test(){
     await page.locator('aside [data-draft]').click();
     assert((await area.inputValue()).includes('Post adicional, Optimización de perfiles'));
     assert(!await page.locator('[name=PD_RESPUESTA]').isChecked());
-    assert(!(await page.evaluate(()=>JSON.stringify(window.signals))).includes('Mi texto'));
     await page.locator('#clear').click();
     assert.equal(await page.locator('.selection input:checked').count(),0);
     await page.goto(root+'servicios/#elite');

@@ -50,7 +50,7 @@ El [carrusel continuo](https://21st.dev/@ddoemonn/components/logo-marquee) inspi
 
 ## Recorrido comercial
 
-La portada presenta el estudio. La página `/servicios/` permite entrar directamente por `#diagnostico`, `#planes`, `#comparar`, `#soluciones`, `#extras` o `#puntuales`. Las páginas por objetivo y la ruta de agenda se mantienen.
+La portada presenta el estudio. La página `/servicios/` permite entrar directamente por `#diagnostico`, `#planes`, `#comparar` o `#soluciones`. El catálogo en `/servicios/catalogo/` reúne los complementos (`#extras`), los servicios individuales (`#puntuales`) y los proyectos (`#soluciones`). Sus consultas se identifican con el canal `/servicios/`. Las páginas por objetivo y la ruta de agenda se mantienen.
 
 Edita únicamente información pública en `studio/offer.json`. El mismo alcance alimenta la ficha y el comparador. Los fotogramas de proyectos se extraen por tiempo del reel del estudio. Revisa los encuadres si cambia la edición.
 

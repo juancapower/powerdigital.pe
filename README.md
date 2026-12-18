@@ -47,3 +47,15 @@ La dirección de arte toma como referencias de 21st.dev la [portada con video](h
 
 
 El [carrusel continuo](https://21st.dev/@ddoemonn/components/logo-marquee) inspira una implementación propia con dos filas, pausa, flechas, arrastre y movimiento reducido. Las tarjetas de objetivo usan cinco imágenes generadas en Higgsfield y alojadas en Cloudinary. El sonido del botón flotante se sintetiza al hacer clic con Web Audio. Los estilos de estas secciones se integran desde `interactions.css`. Los iconos de [Instagram](https://svgl.app/library/instagram-icon.svg), [TikTok](https://svgl.app/library/tiktok-icon-light.svg) y [WhatsApp](https://svgl.app/library/whatsapp-icon.svg) proceden de SVGL vía 21st.dev y se adaptan al fondo del sitio.
+
+## Recorrido comercial
+
+La portada presenta el estudio. La página `/servicios/` permite entrar directamente por `#diagnostico`, `#planes`, `#comparar`, `#soluciones`, `#extras` o `#puntuales`. Las páginas por objetivo y la ruta de agenda se mantienen.
+
+Edita únicamente información pública en `studio/offer.json`. El mismo alcance alimenta la ficha y el comparador. Los fotogramas de proyectos se extraen por tiempo del reel del estudio. Revisa los encuadres si cambia la edición.
+
+El diagnóstico se calcula en memoria. Solo una acción explícita añade texto editable a la consulta. El visitante conserva el control del consentimiento y del envío. Los eventos `power:journey` viven en el documento y describen acciones, planes o familias. No se envían a terceros. El inicio de una consulta o una reserva no acredita una conversión.
+
+### Siguiente etapa para aliados
+
+Reservar `/partners/` para agencias, consultores y profesionales independientes. «Tu marca al frente. Nuestro equipo detrás». Presentar capacidades complementarias, coordinación, confidencialidad y una invitación a conversar. Mantener esta propuesta separada de la oferta directa hasta tener casos y autorización de publicación.

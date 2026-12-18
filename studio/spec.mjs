@@ -9,9 +9,11 @@ const read=path=>readFileSync('dist/'+path,'utf8');
 test('El objetivo lleva a una sola recomendación y a la agenda',()=>{
  for(const html of [read('index.html'),read('servicios/index.html'),readFileSync('PowerDigital.html','utf8')]){
   assert(!/data-service=|data-cat=|class="basket"|Preparar correo|Juan Carlos Cabrera/.test(html));
-  assert.equal(html.match(/data-goal=/g).length,5);
+  const discovery=html.includes('id="diagnostico"');
+  if(discovery)assert.equal(html.match(/id="answers">([\s\S]*?)<\/div>/)[1].match(/<button>/g).length,6);
+  else assert.equal(html.match(/data-goal=/g).length,5);
   for(const [key,,goal,title] of groups){
-   assert(html.includes(goal)&&html.includes(title));
+   if(!discovery)assert(html.includes(goal)&&html.includes(title));
    const page=read('servicios/'+key+'/index.html');
    assert(page.includes('data-goal="'+key+'" aria-controls="respuesta" aria-pressed="true"'));
    assert(page.includes(agenda));
@@ -166,4 +168,22 @@ test('Todas las reservas pasan por /agenda/ y solo allí se carga Google Calenda
  const error=read('404.html');
  assert(error.includes('noindex') && error.includes('href="/agenda/"') && error.includes('href="/"'));
  assert(!read('sitemap.xml').includes('404'));
+});
+
+
+test('Catálogo público y aislamiento del diagnóstico',()=>{
+ const catalog=JSON.parse(readFileSync('studio/offer.json','utf8'));
+ assert.deepEqual(catalog.plans.map(x=>x.name),['Starter','Flex','Growth','Elite']);
+ assert.equal(catalog.stages.length,6);
+ for(const family of [catalog.extras,catalog.individual]){
+  assert.equal(family.length,8);
+  assert(family.every(f=>f.items.length>0));
+ }
+ const page=read('servicios/index.html');
+ assert(page.includes('id="comparar"')&&page.includes('id="soluciones"'));
+ for(const {name} of [...catalog.plans,...catalog.cases])assert(page.includes(name));
+ for(const output of [page,read('index.html'),read('growth.js'),JSON.stringify(catalog)]){
+  assert(!/docs\.google\.com\/spreadsheets|white\s*label|S\/\s*\d|USD\s*\d|\$\s*\d|\/partners\//i.test(output));
+ }
+ assert(!/fetch\(|localStorage|sessionStorage|sendBeacon|\.submit\(|\.requestSubmit\(|gtag\(/.test(read('growth.js')));
 });

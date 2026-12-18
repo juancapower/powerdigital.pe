@@ -90,3 +90,14 @@
  #brief{padding:clamp(19px,5vw,36px);border-radius:19px}
  .quick{width:49px}
 }
+
+
+.monthly{display:grid;grid-template-columns:1fr 1fr;gap:7%;padding-block:clamp(65px,7.5vw,144px);align-items:center}
+.monthly h2{max-width:9ch}
+.monthly p{margin:24px 0;max-width:42ch}
+.monthly a:not(.textlink){display:grid;grid-template-columns:24% 1fr auto;gap:10px;border-top:1px solid var(--line);align-items:center;padding:22px 0}
+.monthly a:hover{color:var(--accent)}
+.monthly strong{font:600 clamp(22px,2vw,36px) var(--heading);letter-spacing:-.04em}
+.monthly a span{font-size:14px;color:#c4cadd}
+@media(max-width:920px){.monthly{grid-template-columns:1fr;gap:16px}.monthly h2{max-width:none}}
+@media(max-width:560px){.monthly a:not(.textlink){grid-template-columns:1fr auto;gap:3px;padding:14px 0}.monthly span{grid-row:2}.monthly svg{grid-column:2;grid-row:1/3}}

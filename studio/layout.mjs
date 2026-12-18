@@ -18,15 +18,15 @@ export const brand=`<a class="brand" href="#inicio" aria-label="Power Digital ·
 const label=t=>`<span class="eyebrow"><i></i>${t}</span>`;
 const nav=`<a class="jump" href="#principal">Ir al contenido</a><header><div class="wrap bar">${brand}
 <nav id="nav" aria-label="Principal">
-<a href="#inicio">Inicio</a><a href="#proyectos">Marcas</a><a href="#servicios">Tu objetivo</a><a href="#nosotros">Estudio</a></nav>
+<a href="#inicio">Inicio</a><a href="#proyectos">Marcas</a><a href="/servicios/#servicios">Servicios</a><a href="#nosotros">Estudio</a></nav>
 <a href="#contacto" class="btn outline">Hablemos ${icon('up')}</a>
 <button class="hamb" aria-label="Menú" aria-expanded="false" aria-controls="nav">${icon('menu')}${icon('close')}</button></div></header>`;
 const hero=`<section class="hero wrap" aria-labelledby="claim">
 <div class="intro">
-${label('Estudio creativo digital')}
+${label('Growth Partner Digital')}
 <h1 id="claim">Impulsamos<br>marcas con<br><em>propósito.</em></h1>
-<p>Damos forma a lo que hace única a tu marca para que tus clientes entiendan qué haces y por qué elegirte.</p>
-<div class="actions"><a class="btn primary" href="#servicios">Definir mi objetivo ${icon('up')}</a>
+<p>Unimos estrategia, creatividad e inteligencia artificial para acompañar el crecimiento de tu marca mes a mes.</p>
+<div class="actions"><a class="btn primary" href="/servicios/#diagnostico">Descubrir mi plan ${icon('up')}</a>
 <button class="watch" data-reel><span>${icon('play')}</span>Ver reel</button></div>
 </div>
 <div class="visual">
@@ -46,11 +46,12 @@ const work=`<section class="work" id="proyectos" aria-roledescription="carrusel"
 </div></div>
 <div class="window"><ul class="logos" id="marcas" aria-label="Marcas" tabindex="0">${logos.map(([id,name])=>`<li class="l${id}"><img src="${image(id,420)}" loading="lazy" alt="${name}" width="180" height="78"><b hidden>${name}</b></li>`).join('')}</ul></div>
 <span class="sr" role="status" id="range"></span>
+<a href="/servicios/#soluciones" class="textlink">Explorar proyectos ${icon('up')}</a>
 </div></section>`;
 export function services(active=''){
  const current=groups.find(g=>g[0]===active);
  const level=active===null?'h2':'h1';
- return `<section class="paper pad" id="servicios"><div class="wrap">
+ return `<section class="paper pad" id="${active===null?'objetivos':'servicios'}"><div class="wrap">
 <div class="section-head"><div>${label(current?.[1]||'Tu objetivo')}<${level}>¿Qué quieres <em>lograr?</em></${level}></div></div>
 <p class="mission">Combinamos la programación neurolingüística y la inteligencia artificial con <strong>tu propósito</strong> para lograr el resultado que buscas.</p>
 <div class="explore">

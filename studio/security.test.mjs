@@ -41,7 +41,14 @@ test('Los avisos y el formulario separan la atención de la publicidad',()=>{
     assert(html.includes(company)&&html.includes(ruc));
     assert(html.includes('<a href="/privacidad/" data-privacy>'));
     assert(!html.match(/<input[^>]+type="checkbox"[^>]+checked/));
-    assert.equal(html.match(/type="checkbox"/g)?.length,1);
+    const form=html.match(/<form id="brief"[\s\S]+?<\/form>/)[0];
+    assert.equal(form.match(/type="checkbox"/g)?.length,1);
+    assert(form.includes('name="PD_RESPUESTA" value="1" type="checkbox" required'));
+    // The catalog's anonymous options are never form fields.
+    for(const [input] of html.replace(form,'').matchAll(/<input[^>]+type="checkbox"[^>]*>/g)){
+      assert.equal(file,'servicios/index.html');
+      assert(!/\s(name|form|required|checked)\b/.test(input));
+    }
     for(const key of [...Object.keys(pages),'libro-de-reclamaciones'])assert(html.includes('href="/'+key+'/"'));
   }
   const policy=read('privacidad/index.html');

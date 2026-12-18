@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {groups} from './config.mjs';
+import {release} from '../leads/integration.mjs';
 import {logos,agenda,calendar,brevoForm} from './config.mjs';
 import './build.mjs';
 const read=path=>readFileSync('dist/'+path,'utf8');
@@ -15,7 +16,10 @@ test('El objetivo lleva a una sola recomendación y a la agenda',()=>{
    assert(page.includes('data-goal="'+key+'" aria-controls="respuesta" aria-pressed="true"'));
    assert(page.includes(agenda));
   }
-  assert(html.includes('action="'+brevoForm+'"'));
+  if(release&&html!==readFileSync('PowerDigital.html','utf8')){
+    assert(html.includes('data-worker="'+release.origin+'"')&&html.includes('action="/#contacto"'));
+    assert(!html.includes(brevoForm));
+  }else assert(html.includes('action="'+brevoForm+'"'));
   assert.equal(new URL(brevoForm).hostname,'a75923b4.sibforms.com');
   for(const field of ['PD_NOMBRE','EMAIL','PD_CONSULTA','PD_RESPUESTA','email_address_check','locale','html_type'])assert(html.includes('name="'+field+'"'));
   assert(!html.includes('OPT_IN'));

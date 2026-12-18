@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readdirSync,readFileSync} from 'node:fs';
+import {release} from '../leads/integration.mjs';
 import {protect} from './security.mjs';
 import {company,ruc,version,pages} from './legal.mjs';
 
@@ -12,9 +13,19 @@ test('CSP temprana y recursos con orígenes limitados en todas las páginas',()=
     const policy=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
     assert(policy && html.indexOf(policy)<html.indexOf('<link'));
     assert(policy.includes("default-src 'none'") && policy.includes("base-uri 'none'"));
-    assert(!/script-src [^;]*(unsafe-|https:|\*)/.test(policy));
+    const active=!!release&&html.includes('id="brief"');
+    const allowed=active?'https://challenges.cloudflare.com':null;
+    const scripts=policy.split('; ').find(v=>v.startsWith('script-src '));
+    assert(scripts);
+    assert(!/unsafe-|https?:|\*/.test(active?scripts.replace(allowed,''):scripts));
+    if(active){
+      assert(scripts.includes(allowed));
+      assert(policy.includes('connect-src '+release.origin+' '+allowed));
+      assert(policy.includes("form-action 'none'"));
+      assert(!html.includes('sibforms.com'));
+    }else assert(!policy.includes('challenges.cloudflare.com'));
     assert.equal(policy.includes('https://calendar.google.com'),file==='agenda/index.html');
-    assert.equal(policy.includes('sibforms.com'),html.includes('id="brief"'));
+    assert.equal(policy.includes('sibforms.com'),!release&&html.includes('id="brief"'));
     assert(!/\b(src|href|action)="http:\/\//i.test(html));
     assert(html.includes('name="referrer"'));
   }

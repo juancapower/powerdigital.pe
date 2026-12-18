@@ -1,5 +1,5 @@
 // Solo se configura la URL y la clave pública del widget tras comprobar el servicio.
-export const release=null;
+export const release={origin:'https://powerdigital-leads.juan-cabrera-1db.workers.dev',sitekey:'0x4AAAAAAG1IcDvgzAxbuHwx'};
 export function integrate(html,settings=release){
   if (!settings || !html.includes('id="brief"'))return html;
   const {origin,sitekey}=settings;

@@ -25,7 +25,7 @@ async function read(request){
 }
 async function notify(env,send,{role,number,to,text}){
   const r=await send('https://api.brevo.com/v3/smtp/email',{
-    method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),
+    method:'POST',redirect:'manual',signal:AbortSignal.timeout(8000),
     headers:{'api-key':env.BREVO_API_KEY,'Content-Type':'application/json',accept:'application/json'},
     body:JSON.stringify({sender:{name:'Power Digital',email:mail},to:[{email:role==='consumer'?to:mail}],
       replyTo:{email:mail},subject:'Power Digital · Hoja '+number,textContent:text})
@@ -53,7 +53,7 @@ export async function handle(request,env,send=fetch) {
     const input=await read(request);
     if(!input||input.website!==''||typeof input.token!=='string'||!input.token||input.token.length>2048)return fail(400);
     const check=await send('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
-      method:'POST',redirect:'error',signal:AbortSignal.timeout(7000),
+      method:'POST',redirect:'manual',signal:AbortSignal.timeout(7000),
       body:new URLSearchParams({secret:env.TURNSTILE_SECRET,response:input.token,remoteip:ip})});
     if(!check.ok)return fail(503);
     const result=await check.json();

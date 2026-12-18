@@ -9,9 +9,11 @@ const read=path=>readFileSync('dist/'+path,'utf8');
 test('El objetivo lleva a una sola recomendación y a la agenda',()=>{
  for(const html of [read('index.html'),read('servicios/index.html'),readFileSync('PowerDigital.html','utf8')]){
   assert(!/data-service=|data-cat=|class="basket"|Preparar correo|Juan Carlos Cabrera/.test(html));
-  assert.equal(html.match(/data-goal=/g).length,5);
+  const discovery=html.includes('id="diagnostico"');
+  if(discovery)assert.equal(html.match(/id="answers">([\s\S]*?)<\/div>/)[1].match(/<button>/g).length,6);
+  else assert.equal(html.match(/data-goal=/g).length,5);
   for(const [key,,goal,title] of groups){
-   assert(html.includes(goal)&&html.includes(title));
+   if(!discovery)assert(html.includes(goal)&&html.includes(title));
    const page=read('servicios/'+key+'/index.html');
    assert(page.includes('data-goal="'+key+'" aria-controls="respuesta" aria-pressed="true"'));
    assert(page.includes(agenda));
@@ -40,10 +42,10 @@ test('32 marcas sin repeticiones, fundador, redes y WhatsApp',()=>{
  assert(html.includes('class="quick"'));
  assert.equal(html.match(/class="social-icon"/g).length,3);
 });
-test('Las ocho páginas públicas incluyen metadatos y rutas válidas',()=>{
+test('Las nueve páginas públicas incluyen metadatos y rutas válidas',()=>{
  const sitemap=read('sitemap.xml');
  const urls=Array.from(sitemap.matchAll(/<loc>https:\/\/powerdigital\.pe\/([^<]*)<\/loc>/g),m=>m[1]);
- assert.equal(urls.length,8);
+ assert.equal(urls.length,9);
  const titles=new Set();
  for(const path of urls){
    const html=read(path+'index.html');
@@ -55,7 +57,7 @@ test('Las ocho páginas públicas incluyen metadatos y rutas válidas',()=>{
    JSON.parse(html.match(/ld\+json">(.*?)<\/script>/)[1]);
    for(const [,href] of html.matchAll(/href="\/([^"#?]*)/g))read(href+(href.endsWith('/')||!href?'index.html':''));
  }
- assert.equal(titles.size,8);
+ assert.equal(titles.size,9);
 });
 test('Portada para compartir en WhatsApp y redes',()=>{
  const home=read('index.html');
@@ -66,7 +68,7 @@ test('Portada para compartir en WhatsApp y redes',()=>{
  const bytes=readFileSync('dist'+new URL(card).pathname);
  assert(bytes.length>0&&bytes.length<300000);
  assert.equal(bytes.readUInt16BE(0),0xffd8);
- for(const path of ['','agenda/','servicios/',...groups.map(([key])=>'servicios/'+key+'/')]){
+ for(const path of ['','agenda/','servicios/','servicios/catalogo/',...groups.map(([key])=>'servicios/'+key+'/')]){
   const html=read(path+'index.html');
   assert.equal(html.match(/property="og:image"/g)?.length,1);
   for(const [tag,value] of Object.entries({'og:image':card,'og:image:secure_url':card,'og:image:type':'image/jpeg','og:image:width':1200,'og:image:height':630,'twitter:image':card})){
@@ -151,11 +153,11 @@ test('Ver reel abre la película horizontal con subtítulos en español',()=>{
 
 test('Todas las reservas pasan por /agenda/ y solo allí se carga Google Calendar',()=>{
  assert.equal(agenda,'/agenda/');
- for(const path of ['','servicios/',...groups.map(([key])=>'servicios/'+key+'/')]){
+ for(const path of ['','servicios/','servicios/catalogo/',...groups.map(([key])=>'servicios/'+key+'/')]){
    const html=read(path+'index.html');
    assert(!/calendar\.(google\.com|app\.google)/.test(html));
-   const links=[...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>Agenda/g)];
-   assert.equal(links.length,groups.length+(path?1:2));
+   const links=[...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(?:Agenda|Reservar una cita)/g)];
+   assert.equal(links.length,path==='servicios/catalogo/'?1:groups.length+(path?2:3));
    assert(links.every(([,url])=>url===agenda));
  }
  const page=read('agenda/index.html');
@@ -166,4 +168,29 @@ test('Todas las reservas pasan por /agenda/ y solo allí se carga Google Calenda
  const error=read('404.html');
  assert(error.includes('noindex') && error.includes('href="/agenda/"') && error.includes('href="/"'));
  assert(!read('sitemap.xml').includes('404'));
+});
+
+
+test('Catálogo público y aislamiento del diagnóstico',()=>{
+ const catalog=JSON.parse(readFileSync('studio/offer.json','utf8'));
+ assert.deepEqual(catalog.plans.map(x=>x.name),['Starter','Flex','Growth','Elite']);
+ assert.equal(catalog.stages.map(([name])=>name[0]).join(''),'POWER');
+ for(const family of [catalog.extras,catalog.individual]){
+  assert.equal(family.length,8);
+  assert(family.every(f=>f.items.length>0));
+ }
+ const page=read('servicios/index.html');
+ assert(page.includes('id="comparar"')&&page.includes('id="soluciones"'));
+ const detail=read('servicios/catalogo/index.html');
+ assert(!page.includes('class="index wrap"')&&!page.includes('class="wrap selection"'));
+ assert(page.indexOf('id="brief"')<page.indexOf('id="planes"'));
+ assert.equal(page.match(/id="brief"/g).length,1);
+ assert(page.includes('id="marcas"')&&page.includes('Marcas que estamos'));
+ assert(detail.includes('data-source="/servicios/" data-topic="general"'));
+ for(const {name} of catalog.plans)assert(page.includes(name));
+ for(const {name} of catalog.cases)assert(detail.includes(name));
+ for(const output of [page,detail,read('index.html'),read('growth.js'),JSON.stringify(catalog)]){
+  assert(!/docs\.google\.com\/spreadsheets|white\s*label|S\/\s*\d|USD\s*\d|\$\s*\d|\/partners\//i.test(output));
+ }
+ assert(!/fetch\(|localStorage|sessionStorage|sendBeacon|\.submit\(|\.requestSubmit\(|gtag\(/.test(read('growth.js')));
 });

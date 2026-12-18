@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {resolve, extname, sep} from 'node:path';
 const root = resolve('dist');
 const port = Number(process.env.PORT || 4376);
-const types={'.jpg':'image/jpeg','.png':'image/png','.html':'text/html','.xml':'application/xml','.txt':'text/plain','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml'};
+const types={'.vtt':'text/vtt','.jpg':'image/jpeg','.png':'image/png','.html':'text/html','.xml':'application/xml','.txt':'text/plain','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml'};
 createServer(async (req,res)=>{
   try {
     const path = decodeURIComponent(new URL(req.url,'http://localhost').pathname);

@@ -1,3 +1,4 @@
+import {growth,banner,catalogue} from './growth.mjs';
 import {createHash} from 'node:crypto';
 import {bookPage,bookRelease} from '../backend/integration.mjs';
 import {attention,sheet} from './attention.mjs';
@@ -21,7 +22,7 @@ save(cardPath,artwork);
 const card=site+'/'+cardPath;
 const cardAlt='Power Digital · Growth Partner. Impulsamos marcas con propósito.';
 const homeTitle='Power Digital | Branding, contenido con IA y diseño web en Perú';
-const summary='Estudio creativo peruano de identidad de marca, producción audiovisual con IA, diseño web y estrategia digital. Elige tu objetivo y agenda con JuanCa Power.';
+const summary='Growth Partner Digital en Perú. Acompañamos tu marca cada mes con estrategia, identidad, video, diseño web e inteligencia artificial. Descubre tu plan.';
 const business={'@type':'Organization','@id':site+'/#estudio',name:'Power Digital',legalName:company,url:site+'/',email:mail,telephone:'+51920690260',logo,slogan:'Impulsamos marcas con propósito',areaServed:'Perú',sameAs:['https://www.instagram.com/powerdigital.ai/','https://www.tiktok.com/@powerdigital.ai'],founder:{'@type':'Person',name:'JuanCa Power'}};
 const fonts='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=DM+Sans:wght@400;500;600;650;700;750&amp;family=Instrument+Serif:ital@1&amp;display=swap';
 function head(title,desc,route,schema,privatePage=false){
@@ -55,24 +56,28 @@ const styles=read('site.css')+'\n'+read('interactions.css');
 function page(key=null,portable=false){
  const onHome=key===null, path=onHome?'/':route(key);
  const group=groups.find(g=>g[0]===key);
- const title=onHome?homeTitle:(group?.[1]||'Estrategia para tu marca')+' en Perú | Power Digital';
- const desc=onHome?summary:group?.[4]||'¿Qué quieres lograr con tu marca? Elige tu objetivo, descubre por dónde empezar y reserva una cita con JuanCa Power en Google Calendar.';
+ const catalog=key==='catalogo', commercial=catalog||key==='';
+ const title=onHome?homeTitle:catalog?'Catálogo de servicios y Power Ups en Perú | Power Digital':key===''?'Planes de marketing digital y servicios en Perú | Power Digital':(group?.[1]||'Estrategia para tu marca')+' en Perú | Power Digital';
+ const desc=onHome?summary:catalog?'Explora servicios individuales, proyectos de marca y complementos para tu plan mensual de contenido, publicidad, web y automatización.':group?.[4]||'Descubre qué necesita tu marca y compara planes mensuales de estrategia, contenido, publicidad y automatización en Perú. Agenda una sesión gratuita.';
  const schema=onHome?[{'@type':'WebSite',name:'Power Digital',legalName:company,url:site+'/'}]:group?[{'@type':'Service',name:group[1],description:desc,url:site+path,provider:{'@id':business['@id']}}]:[{'@type':'WebPage',name:title,description:desc,url:site+path}];
- let body=nav+'<main id="principal">'+(onHome?hero+work+services(null)+studio:services(key))+contact+'</main>'+footer+dialogs(portable);
- body=body.replace('id="brief"', 'id="brief" data-source="'+path+'" data-topic="'+(key||'general')+'"');
- if(portable)body=body.replace(/href="\/(?=privacidad|cookies|aviso-legal|terminos|libro-de-reclamaciones)/g,'href="'+site+'/').replaceAll('href="'+agenda+'"','href="'+site+agenda+'"');
+ const content=onHome?hero+work+banner+services(null)+studio:catalog?catalogue(reel):key===''?growth:services(key);
+ let body=nav+'<main id="principal">'+content+(key===''?'':contact)+'</main>'+footer+dialogs(portable);
+ // El catálogo forma parte del mismo canal de consultas aprobado para Servicios.
+ const source=catalog?route(''):path;
+ body=body.replace('id="brief"', 'id="brief" data-source="'+source+'" data-topic="'+(group?.[0]||'general')+'"');
+ if(portable)body=body.replaceAll('href="/servicios/','href="'+site+'/servicios/').replace(/href="\/(?=privacidad|cookies|aviso-legal|terminos|libro-de-reclamaciones)/g,'href="'+site+'/').replaceAll('href="'+agenda+'"','href="'+site+agenda+'"');
  if(!onHome)body=body.replace(/href="#(inicio|proyectos|nosotros)"/g,'href="/#$1"');
- const css=portable?' <style>'+styles+'</style>':'<link rel="stylesheet" href="/studio.css">';
+ const css=portable?' <style>'+styles+'</style>':'<link rel="stylesheet" href="/studio.css">'+(commercial?'<link rel="stylesheet" href="/growth.css">':'');
  const script=name=>portable?'<script>'+read(name)+'</script>':'<script defer src="/'+name+'"></script>';
- const html=head(title,desc,path,schema,portable)+css+'</head><body id="inicio" class="'+(portable?'portable':onHome?'home':'catalog')+'">'+body+(onHome?script('sculpture.js'):'')+script('site.js')+'</body></html>';
+ const html=head(title,desc,path,schema,portable)+css+'</head><body id="inicio" class="'+(portable?'portable':onHome?'home':'catalog')+'">'+body+(onHome?script('sculpture.js'):'')+script('site.js')+(commercial?script('growth.js'):'')+'</body></html>';
  return portable?html:integrate(html);
 }
-for(const f of ['site.css','site.js','sculpture.js'])save(f==='site.css'?'studio.css':f,f==='site.css'?styles:read(f));
+for(const f of ['site.css','site.js','sculpture.js','growth.js','growth.css'])save(f==='site.css'?'studio.css':f,f==='site.css'?styles:read(f));
 if(release)save('leads.js',read('../leads/client.js'));
 save('index.html',page());
 writeFileSync('PowerDigital.html',page(null,true));
-for(const key of ['',...groups.map(g=>g[0])])save(route(key).slice(1)+'index.html',page(key));
-const urls=['/',agenda,'/servicios/',...groups.map(g=>route(g[0]))];
+for(const key of ['','catalogo',...groups.map(g=>g[0])])save(route(key).slice(1)+'index.html',page(key));
+const urls=['/',agenda,'/servicios/','/servicios/catalogo/',...groups.map(g=>route(g[0]))];
 save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'  <url><loc>'+site+u+'</loc></url>').join('\n')+'\n</urlset>\n');
 save('robots.txt','User-agent: *\nAllow: /\nSitemap: '+site+'/sitemap.xml\n');
 

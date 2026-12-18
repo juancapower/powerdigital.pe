@@ -142,7 +142,7 @@ all('.again').forEach(btn=>btn.onclick=()=>{
 setGoal(one('[data-goal][aria-pressed=true]'));
 // Keep the floating shortcut off the form and interactive rows on narrow screens.
 const quick=one('.quick');
-const zones=all('.sheets,.goals,.spot,#enfoque,.controls,.artnav');
+const zones=all('.sheets,.goals,.spot,#enfoque,.controls,.artnav,.growth h2,.journey,.quiz,.browse,.compare,.selection,.closing,.monthly');
 function clearance(){
  const bubble={left:quick.offsetLeft,top:quick.offsetTop,bottom:quick.offsetTop+quick.offsetHeight};
  quick.classList.toggle('clearance',zones.some(el=>{
@@ -168,7 +168,7 @@ function route(){
  const hash=location.hash;
  if(/^#(catalogo|servicios-catalogo)(\/|$)/.test(hash)||(!hash&&new URLSearchParams(location.search).get('route')==='servicios')){
    setGoal(goals.find(b=>b.dataset.goal===hash.split('/')[1]));
-   location.replace('#servicios');
+   location.replace(body.matches('.home,.portable')?'#objetivos':'#servicios');
  }
  highlight();
 }
@@ -219,3 +219,15 @@ if('IntersectionObserver'in window){
  }),{threshold:.08});
  all('.section-head,.founder figure,.connect>div,.explore').forEach(el=>observer.observe(el));
 }
+
+
+
+// Solo señales locales enumeradas. Nunca reenviar respuestas, mensajes, URL ni datos de contacto.
+function signal(event,item){
+ document.dispatchEvent(new CustomEvent('power:journey',{detail:item?{event,item}:{event}}));
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a');
+ if(a?.matches('[data-wa],.quick'))signal('whatsapp_click');
+ if(a?.getAttribute('href')==='/agenda/')signal('booking_start');
+});

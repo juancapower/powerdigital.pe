@@ -104,7 +104,61 @@ async function test(){
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
     assert.equal(await pos(),stopped);
     await page.locator('.intro .btn').click();
-    await page.waitForURL(root+'#servicios');
+    await page.waitForURL(root+'servicios/#diagnostico');
+    await page.waitForSelector('#diagnostico:visible');
+    await check('diagnostico');
+    await page.evaluate(()=>{
+      window.signals=[];
+      document.addEventListener('power:journey',e=>window.signals.push(e.detail));
+    });
+    for(const i of [2,0,2,1])await page.locator('#answers button').nth(i).click();
+    assert.equal(await page.locator('#advice em').textContent(),'Flex');
+    await page.locator('#previous').click();
+    await page.locator('#answers button').nth(2).click();
+    assert.equal(await page.locator('#advice em').textContent(),'Growth');
+    const area=page.locator('#brief textarea');
+    assert.equal(await area.inputValue(),'');
+    await area.fill('Mi texto.');
+    await page.locator('#advice [data-draft]').click();
+    assert((await area.inputValue()).startsWith('Mi texto.\nMe interesa Growth'));
+    assert(!await page.locator('[name=PD_RESPUESTA]').isChecked());
+    await page.locator('#again').click();
+    assert.equal(await page.locator('#answers button').count(),6);
+    for(const i of [4,1,2,3])await page.locator('#answers button').nth(i).click();
+    assert.equal(await page.locator('#advice em').textContent(),'Automation');
+    assert(!(await page.evaluate(()=>JSON.stringify(window.signals))).includes('Mi texto'));
+    assert.equal(await page.locator('#advice .textlink').getAttribute('href'),'/servicios/catalogo/#automation');
+    assert.equal(await page.locator('#marcas li:not([aria-hidden])').count(),32);
+    await page.locator('#planes').evaluate(el=>el.scrollIntoView());
+    await check('planes');
+    await page.locator('#comparar summary').click();
+    assert.equal(await page.locator('#comparar section:visible').count(),4);
+    for(const section of ['plans','cases']){
+      if(section==='cases'){
+        await page.locator('#advice .textlink').click();
+        await page.waitForURL(root+'servicios/catalogo/#automation');
+        assert(await page.locator('#automation[open]').isVisible());
+        await check('catalogo');
+      }
+      for(const button of await page.locator('.'+section+' .choices button').all()){
+        await button.click();
+        assert(await page.locator('#'+await button.getAttribute('aria-controls')).isVisible());
+        assert.equal(await page.locator('.'+section+' article:visible').count(),1);
+      }
+    }
+    for(const name of ['extra','single']){
+      const group=page.locator('details[name='+name+']').first();
+      await group.locator('summary').click();
+      await group.locator('input').first().check();
+    }
+    await page.locator('aside [data-draft]').click();
+    assert((await area.inputValue()).includes('Post adicional, Optimización de perfiles'));
+    assert(!await page.locator('[name=PD_RESPUESTA]').isChecked());
+    await page.locator('#clear').click();
+    assert.equal(await page.locator('.selection input:checked').count(),0);
+    await page.goto(root+'servicios/#elite');
+    assert(await page.locator('#plans-3').isVisible());
+    await page.goto(root+'#objetivos');
     assert.equal(await page.locator('[data-service]').count(),0);
     assert.equal(await page.locator('.goals img').count(),5);
     await page.locator('.goals img').evaluateAll(imgs=>Promise.all(imgs.map(i=>{i.loading='eager';return i.decode()})));
@@ -176,7 +230,7 @@ async function test(){
     assert.equal(page.url(),root+'agenda/');
     if(width===390){
       await page.goto(require('node:url').pathToFileURL('PowerDigital.html').href);
-      await page.locator('.intro .btn').click();
+      assert.equal(await page.locator('.intro .btn').getAttribute('href'),'https://powerdigital.pe/servicios/#diagnostico');
       await page.locator('[data-goal=video]').click();
       assert(await page.locator('.spot .video').isVisible());
       assert(await page.locator('.quick').isVisible());

@@ -10,7 +10,7 @@ async function check(){
  const {protect}=await import('../studio/security.mjs');
  const {integrate,release}=await import('./integration.mjs');
  const {groups}=await import('../studio/config.mjs');
- const paths=['/','/servicios/',...groups.map(([key])=>'/servicios/'+key+'/')];
+ const paths=['/','/servicios/','/servicios/catalogo/',...groups.map(([key])=>'/servicios/'+key+'/')];
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
  try{
   for(const width of [360,390,768,1024,1440]){
@@ -57,8 +57,9 @@ async function check(){
    }
    for(const path of paths){
     await page.goto(site+path);
-    assert.equal(await form.getAttribute('data-source'),path);
-    assert.equal(await form.getAttribute('data-topic'),path.split('/')[2]||'general');
+    const source=path==='/servicios/catalogo/'?'/servicios/':path;
+    assert.equal(await form.getAttribute('data-source'),source);
+    assert.equal(await form.getAttribute('data-topic'),source.split('/')[2]||'general');
     assert.equal(await form.locator('#ok').evaluate(x=>x.checked),false);
     assert.equal(await form.locator('.other-contact a').count(),2);
     const pos=await form.boundingBox();
@@ -88,7 +89,7 @@ async function check(){
    assert.equal(attempts.length,3);assert.equal(statusCalls,1);
    assert.deepEqual(errors,[]);
    await ctx.close();
-   console.log('Siete rutas, recepción simulada, reintento y desconexión',width);
+   console.log('Ocho rutas, recepción simulada, reintento y desconexión',width);
   }
  }finally{await browser.close();}
 }

@@ -13,7 +13,7 @@ export function protect(html) {
   for (const [, attrs, code] of scripts) {
     if (attrs.includes('src=')) {
       if (book&&attrs.trim()==='defer src="/libro.js"'){sources.add("'self'");continue;}
-      if (!/src="\/(?:site|sculpture|brand|leads)\.js"/.test(attrs)) throw Error('Script externo inesperado');
+      if (!/src="\/(?:site|growth|sculpture|brand|leads)\.js"/.test(attrs)) throw Error('Script externo inesperado');
       sources.add("'self'");
     } else {
       if (!attrs.includes('application/ld+json') && !code.startsWith('const timer=setTimeout(')) {

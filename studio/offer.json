@@ -1,0 +1,294 @@
+{
+  "plans": [
+    {
+      "name": "Starter",
+      "title": "Construye tu marca",
+      "why": "Estás empezando y te cuesta explicar qué te hace diferente. Definimos tu propósito y le damos una identidad reconocible.",
+      "scope": [
+        "Primer mes con identidad base, dos perfiles y un post.",
+        "Desde el segundo mes, 4 piezas con hasta 2 reels editados.",
+        "Preparamos textos y calendario. Tú publicas."
+      ]
+    },
+    {
+      "name": "Flex",
+      "title": "Comunica con constancia",
+      "why": "Tu marca ya tiene una voz, pero hay semanas en las que se queda en silencio. Organizamos un calendario que se adapta a tus prioridades.",
+      "scope": [
+        "Posts, carruseles, reels o soporte según el mes.",
+        "Acordamos el volumen cada mes. Incluye textos, planificación y métricas.",
+        "Una sesión de 30 minutos y gestión con Metricool para 2 redes."
+      ]
+    },
+    {
+      "name": "Growth",
+      "title": "Potencia tu posicionamiento",
+      "why": "Ya publicas y quieres que te reconozcan por lo que sabes. Convertimos tu experiencia en contenido de autoridad y creamos un camino hacia la consulta.",
+      "scope": [
+        "12 piezas al mes. 6 reels, 4 carruseles y 2 posts.",
+        "4 secuencias de historias, estrategia de autoridad y embudo básico.",
+        "Una sesión de 60 minutos, 1 hora de optimización y Metricool para 3 redes."
+      ]
+    },
+    {
+      "name": "Elite",
+      "title": "Escala con dirección estratégica",
+      "why": "Tu equipo coordina varios canales y necesita una dirección común. Conectamos contenido, publicidad y correo en un plan de marketing.",
+      "scope": [
+        "20 piezas al mes, con hasta 10 reels y 4 videos mixtos o con IA.",
+        "2 campañas de pauta y 2 de correo.",
+        "Dirección de marketing, 2 reuniones, hasta 8 horas técnicas y Metricool para 4 redes."
+      ]
+    }
+  ],
+  "stages": [
+    [
+      "Propósito",
+      "Descubrimos qué mueve a tu marca y por qué tus clientes te eligen."
+    ],
+    [
+      "Objetivos",
+      "Elegimos a quién queremos llegar y qué queremos lograr en 90 días."
+    ],
+    [
+      "Web",
+      "Unimos tu identidad, tu web y tus redes para que sea fácil contactarte."
+    ],
+    [
+      "Expansión",
+      "Llevamos tu mensaje a más personas con videos, contenido y campañas."
+    ],
+    [
+      "Resultados",
+      "Medimos las consultas y afinamos el seguimiento con IA y automatización."
+    ]
+  ],
+  "cases": [
+    {
+      "name": "Speaker Power",
+      "brand": "JuanCa Power",
+      "still": "17.95",
+      "challenge": "¿Cómo llevar la energía de una conferencia fuera de la sala?",
+      "strategy": "Elegimos el momento que mejor expresa la idea central y lo editamos para verlo en vertical.",
+      "work": "Extractos de la conferencia Libera tu Propósito.",
+      "pitch": "Podemos convertir tu grabación en un resumen cinematográfico horizontal y dos reels con narrativa, sonido e identidad visual."
+    },
+    {
+      "name": "Personal Brand Power",
+      "brand": "RAÍZ · Anatolia Zapata",
+      "still": "20.66",
+      "challenge": "¿Cómo explicar un método personal desde la primera visita?",
+      "strategy": "Dimos protagonismo a la idea de raíz y conectamos la identidad visual con el relato de la web.",
+      "work": "Identidad, web y contenido para redes.",
+      "pitch": "Definimos qué te distingue y lo llevamos a tu identidad, tu web y tus contenidos."
+    },
+    {
+      "name": "Event Power",
+      "brand": "Punto de Quiebre",
+      "still": "16.70",
+      "challenge": "¿Cómo contar un evento antes y después del escenario?",
+      "strategy": "Unimos la comunicación previa y los momentos del encuentro bajo una misma identidad.",
+      "work": "Flyers, brochure, tráiler y reels del evento.",
+      "pitch": "Creamos la identidad del evento, sus piezas de difusión y el relato audiovisual de lo que se vivió."
+    },
+    {
+      "name": "Real Estate Power",
+      "brand": "Serna Estate",
+      "still": "17.32",
+      "challenge": "¿Cómo hacer que el público reconozca a la asesora detrás de cada propiedad?",
+      "strategy": "Pusimos a Karla Serna al frente de los videos y combinamos su explicación con imágenes de apoyo.",
+      "work": "Serie de videos inmobiliarios para redes.",
+      "pitch": "Damos continuidad a tu presencia inmobiliaria con videos y piezas digitales para tus propiedades."
+    }
+  ],
+  "extras": [
+    {
+      "name": "Content Studio",
+      "items": [
+        "Post adicional",
+        "Carrusel adicional",
+        "5 historias diseñadas",
+        "Reel editado adicional",
+        "4 reels editados",
+        "8 guiones estratégicos",
+        "Calendario mensual de historias",
+        "Adaptación bilingüe de 4 contenidos",
+        "Cobertura digital de lanzamiento",
+        "Video corporativo",
+        "Producción cinematográfica"
+      ]
+    },
+    {
+      "name": "AI Studio",
+      "items": [
+        "Microreel IA",
+        "Video mixto de 30 s",
+        "Video mixto de 60 s",
+        "Video IA de 30 s",
+        "Video IA de 60 s",
+        "Avatar visual de marca",
+        "Sesión fotográfica virtual de 5 imágenes",
+        "Locución IA de hasta 60 s"
+      ]
+    },
+    {
+      "name": "Power Ads",
+      "items": [
+        "Promoción individual en TikTok o Meta",
+        "4 promociones simples · mensual",
+        "8 promociones simples · mensual",
+        "Configuración de cuenta publicitaria",
+        "Gestión de 1 campaña · mensual",
+        "Gestión de hasta 3 campañas · mensual",
+        "Instalación básica de píxel",
+        "Configuración de conversiones"
+      ]
+    },
+    {
+      "name": "Web Care",
+      "items": [
+        "Soporte de hasta 45 min · mensual",
+        "Soporte de hasta 2 h · mensual",
+        "Soporte de hasta 4 h · mensual",
+        "Integración de agenda",
+        "Integración de WhatsApp",
+        "Mini landing",
+        "Landing comercial",
+        "Integración de pagos",
+        "Optimización SEO inicial",
+        "Configuración de GA4"
+      ]
+    },
+    {
+      "name": "Automation",
+      "items": [
+        "Bienvenida automática",
+        "Formulario conectado con Brevo",
+        "Secuencia de 5 correos",
+        "Recordatorios automáticos",
+        "Embudo de captación",
+        "Automatización de procesos",
+        "Asistente virtual IA",
+        "Supervisión de automatizaciones · mensual",
+        "Mantenimiento de CRM · mensual"
+      ]
+    },
+    {
+      "name": "Email Marketing",
+      "items": [
+        "Configuración inicial de Brevo",
+        "Plantilla de correo",
+        "Newsletter individual",
+        "2 newsletters · mensual",
+        "4 newsletters · mensual",
+        "Segmentación de contactos"
+      ]
+    },
+    {
+      "name": "Authority",
+      "items": [
+        "Diagnóstico de marca personal",
+        "Descubrimiento de propósito",
+        "Definición de nicho y cliente ideal",
+        "Propuesta de valor",
+        "Optimización de LinkedIn",
+        "Estrategia de posicionamiento de autoridad",
+        "Recurso gratuito para captar prospectos",
+        "Diseño de masterclass",
+        "Presentación para conferencias"
+      ]
+    },
+    {
+      "name": "Strategy",
+      "items": [
+        "Estrategia de lanzamiento digital",
+        "Mentoría estratégica de 2 sesiones · mensual"
+      ]
+    }
+  ],
+  "individual": [
+    {
+      "name": "Branding e identidad",
+      "items": [
+        "Optimización de perfiles",
+        "Identidad visual base",
+        "Identidad visual Power"
+      ]
+    },
+    {
+      "name": "Diseño gráfico",
+      "items": [
+        "Post estático",
+        "Carrusel de hasta 5 láminas",
+        "Flyer premium",
+        "Plantilla de PowerPoint",
+        "Brochure",
+        "Catálogo PDF"
+      ]
+    },
+    {
+      "name": "Producción audiovisual",
+      "items": [
+        "Edición de reel hasta 60 s",
+        "Video mixto de 30 s",
+        "Video mixto de 60 s",
+        "Video corporativo de 30 s",
+        "Video corporativo de 60 s"
+      ]
+    },
+    {
+      "name": "Desarrollo web",
+      "items": [
+        "Mini landing",
+        "Landing comercial",
+        "Catálogo web",
+        "Web de presencia",
+        "Web interactiva premium",
+        "Web con integraciones",
+        "Mantenimiento puntual",
+        "Soporte básico · mensual",
+        "Soporte avanzado · mensual"
+      ]
+    },
+    {
+      "name": "Inteligencia artificial",
+      "items": [
+        "Avatar visual IA",
+        "Microreel IA de 10 s",
+        "Video IA de 30 s",
+        "Video IA de 60 s",
+        "Locución IA de hasta 60 s",
+        "Producción cinematográfica IA",
+        "Locución IA de más de 1 a 3 min"
+      ]
+    },
+    {
+      "name": "Publicidad digital",
+      "items": [
+        "Configuración de Meta Ads",
+        "Lanzamiento de Meta Ads",
+        "Gestión de pauta · mensual"
+      ]
+    },
+    {
+      "name": "Automatización",
+      "items": [
+        "Configuración de Brevo",
+        "Bienvenida automática",
+        "Integración de agenda",
+        "Integración de pagos",
+        "Secuencia de 5 correos",
+        "Embudo automatizado",
+        "Automatización de procesos"
+      ]
+    },
+    {
+      "name": "Consultoría estratégica",
+      "items": [
+        "Sesión Growth",
+        "Auditoría digital",
+        "Estrategia digital de marca"
+      ]
+    }
+  ]
+}

@@ -18,15 +18,15 @@ export const brand=`<a class="brand" href="#inicio" aria-label="Power Digital ·
 const label=t=>`<span class="eyebrow"><i></i>${t}</span>`;
 const nav=`<a class="jump" href="#principal">Ir al contenido</a><header><div class="wrap bar">${brand}
 <nav id="nav" aria-label="Principal">
-<a href="#inicio">Inicio</a><a href="#proyectos">Marcas</a><a href="#servicios">Tu objetivo</a><a href="#nosotros">Estudio</a></nav>
+<a href="#inicio">Inicio</a><a href="#proyectos">Marcas</a><a href="/servicios/#servicios">Servicios</a><a href="#nosotros">Estudio</a></nav>
 <a href="#contacto" class="btn outline">Hablemos ${icon('up')}</a>
 <button class="hamb" aria-label="Menú" aria-expanded="false" aria-controls="nav">${icon('menu')}${icon('close')}</button></div></header>`;
 const hero=`<section class="hero wrap" aria-labelledby="claim">
 <div class="intro">
-${label('Estudio creativo digital')}
+${label('Growth Partner Digital')}
 <h1 id="claim">Impulsamos<br>marcas con<br><em>propósito.</em></h1>
-<p>Damos forma a lo que hace única a tu marca para que tus clientes entiendan qué haces y por qué elegirte.</p>
-<div class="actions"><a class="btn primary" href="#servicios">Definir mi objetivo ${icon('up')}</a>
+<p>Unimos estrategia, creatividad e inteligencia artificial para acompañar el crecimiento de tu marca mes a mes.</p>
+<div class="actions"><a class="btn primary" href="/servicios/#diagnostico">Descubrir mi plan ${icon('up')}</a>
 <button class="watch" data-reel><span>${icon('play')}</span>Ver reel</button></div>
 </div>
 <div class="visual">
@@ -36,9 +36,9 @@ ${['Estrategia','Propósito','IA'].map((title,i)=>`<button data-art aria-pressed
 <button id="pause" aria-label="Pausar animación">${icon('pause')}${icon('play')}</button></div>
 </div></section>
 `;
-const work=`<section class="work" id="proyectos" aria-roledescription="carrusel" aria-label="Marcas que hemos potenciado">
+export const carousel=(id,title)=>`<section class="work" id="${id}" aria-roledescription="carrusel" aria-label="Marcas que hemos potenciado">
 <div class="wrap">
-<div class="section-head"><h2>Marcas en <em>acción.</em></h2>
+<div class="section-head"><h2>${title}</h2>
 <div class="controls">
 <button data-move="-1" aria-label="Marcas anteriores">${icon('arrow')}</button>
 <button data-rotate aria-label="Pausar carrusel">${icon('pause')}${icon('play')}</button>
@@ -46,11 +46,13 @@ const work=`<section class="work" id="proyectos" aria-roledescription="carrusel"
 </div></div>
 <div class="window"><ul class="logos" id="marcas" aria-label="Marcas" tabindex="0">${logos.map(([id,name])=>`<li class="l${id}"><img src="${image(id,420)}" loading="lazy" alt="${name}" width="180" height="78"><b hidden>${name}</b></li>`).join('')}</ul></div>
 <span class="sr" role="status" id="range"></span>
+<a href="/servicios/catalogo/#soluciones" class="textlink">Explorar proyectos ${icon('up')}</a>
 </div></section>`;
+const work=carousel('proyectos','Marcas en <em>acción.</em>');
 export function services(active=''){
  const current=groups.find(g=>g[0]===active);
  const level=active===null?'h2':'h1';
- return `<section class="paper pad" id="servicios"><div class="wrap">
+ return `<section class="paper pad" id="${active===null?'objetivos':'servicios'}"><div class="wrap">
 <div class="section-head"><div>${label(current?.[1]||'Tu objetivo')}<${level}>¿Qué quieres <em>lograr?</em></${level}></div></div>
 <p class="mission">Combinamos la programación neurolingüística y la inteligencia artificial con <strong>tu propósito</strong> para lograr el resultado que buscas.</p>
 <div class="explore">
@@ -68,11 +70,7 @@ const studio=`<section class="paper pad" id="nosotros"><div class="wrap founder"
 <details><summary>02 &nbsp; Diseñamos contigo ${icon('plus')}</summary><p>Te mostramos una dirección visual y una pieza de muestra. Tu opinión guía los ajustes antes de producir el resto.</p></details>
 <details><summary>03 &nbsp; Entregamos y acompañamos ${icon('plus')}</summary><p>Recibes los materiales acordados en tu carpeta de Drive. Revisamos cómo usarlos y definimos juntos el siguiente paso.</p></details></div>
 <a class="textlink" href="${agenda}">Agendar una reunión ${icon('up')}</a></div></div></section>`;
-const contact=`<section id="contacto" class="pad"><div class="wrap connect">
-<div>${label('Contacto')}<h2>Cuéntanos<br><em>tu idea.</em></h2>
-<a class="direct" href="${whatsapp}" data-wa target="_blank" rel="noopener">${icon('wa')} +51 920 690 260</a>
-<a class="direct" href="mailto:${mail}" data-mail>${mail} ${icon('up')}</a></div>
-<div class="sheets"><form id="brief" data-version="${version}" method="post" action="${brevoForm}" accept-charset="UTF-8">
+export const inquiry=`<div class="sheets"><form id="brief" data-version="${version}" method="post" action="${brevoForm}" accept-charset="UTF-8">
 <label>Tu nombre<input required name="PD_NOMBRE" autocomplete="name" maxlength="80" placeholder="Nombre y apellido"></label>
 <label>Tu correo<input type="email" required name="EMAIL" autocomplete="email" maxlength="190" placeholder="nombre@empresa.com"></label>
 <label>¿Qué te gustaría lograr?<textarea name="PD_CONSULTA" required rows="4" maxlength="500" placeholder="Cuéntanos sobre tu marca, tu objetivo o una fecha importante."></textarea></label>
@@ -82,7 +80,12 @@ const contact=`<section id="contacto" class="pad"><div class="wrap connect">
 <button class="btn primary" type="submit">Enviar consulta ${icon('up')}</button>
 <p role="status" id="status" aria-live="polite" tabindex="-1"></p>
 <div class="other-contact"><span>¿Prefieres conversar?</span>
-<a href="${agenda}">Reservar una cita</a><a href="${whatsapp}" target="_blank" rel="noopener" data-wa>WhatsApp</a></div></form></div></div></section>`;
+<a href="${agenda}">Reservar una cita</a><a href="${whatsapp}" target="_blank" rel="noopener" data-wa>WhatsApp</a></div></form></div>`;
+const contact=`<section id="contacto" class="pad"><div class="wrap connect">
+<div>${label('Contacto')}<h2>Cuéntanos<br><em>tu idea.</em></h2>
+<a class="direct" href="${whatsapp}" data-wa target="_blank" rel="noopener">${icon('wa')} +51 920 690 260</a>
+<a class="direct" href="mailto:${mail}" data-mail>${mail} ${icon('up')}</a></div>
+${inquiry}</div></section>`;
 const footer=`<footer><div class="wrap">${brand}<div class="social">
 <a href="https://www.instagram.com/powerdigital.ai/" target="_blank" rel="noopener">${social.instagram} Instagram</a>
 <a href="https://www.tiktok.com/@powerdigital.ai" target="_blank" rel="noopener">${social.tiktok} TikTok</a>

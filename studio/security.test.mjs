@@ -37,7 +37,7 @@ test('Los avisos y el formulario separan la atención de la publicidad',()=>{
   assert(policy.includes(version)&&policy.includes('id="arco"')&&policy.includes('PJ-2026-7093'));
   assert(read('agenda/index.html').indexOf('/privacidad/') < read('agenda/index.html').indexOf('<iframe'));
   const book=read('libro-de-reclamaciones/index.html');
-  assert(book.includes('deshabilitado') && !book.includes('<form') && !book.includes('sibforms'));
+  assert(book.includes('registro automático de hojas aún no está disponible') && book.includes('solicitud-de-atencion.txt') && read('solicitud-de-atencion.txt').includes(ruc) && !book.includes('<form') && !book.includes('sibforms'));
   assert(!files.some(x=>/\.sql$|\.mjs$|\.env|\.sqlite|backend|Espacios-Power/i.test(x)));
 });
 test('El despliegue sigue en main y las acciones quedan fijadas a un commit',()=>{

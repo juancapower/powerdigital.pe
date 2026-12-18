@@ -182,7 +182,7 @@ form.onsubmit=e=>{
    one('#status').textContent='Completa tu nombre y cuéntanos tu idea.';
    return;
  }
- one('#status').textContent='Enviando tu consulta a Brevo…';
+ one('#status').textContent='Enviando tu consulta…';
  one('[type=submit]',form).disabled=true;
 };
 addEventListener('pageshow',()=>{one('#status').textContent='';one('[type=submit]',form).disabled=false});

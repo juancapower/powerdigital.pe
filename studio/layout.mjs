@@ -78,7 +78,7 @@ const contact=`<section id="contacto" class="pad"><div class="wrap connect">
 <label>¿Qué te gustaría lograr?<textarea name="PD_CONSULTA" required rows="4" maxlength="500" placeholder="Cuéntanos sobre tu marca, tu objetivo o una fecha importante."></textarea></label>
 <input class="trap" name="email_address_check" autocomplete="off" tabindex="-1" aria-hidden="true">
 <input type="hidden" name="locale" value="es"><input type="hidden" name="html_type" value="simple">
-<div class="consent"><input id="ok" name="PD_RESPUESTA" value="1" type="checkbox" required><div><label for="ok">Autorizo a Power Digital a usar mi nombre, correo y mensaje para atender esta consulta y darle seguimiento.</label> <a href="/privacidad/" data-privacy>Ver privacidad</a></div></div>
+<div class="consent"><input id="ok" name="PD_RESPUESTA" value="1" type="checkbox" required><div><label for="ok">Autorizo a Power Digital a usar mis datos para responder mi consulta y darle seguimiento.</label> <a href="/privacidad/" data-privacy>Ver privacidad</a></div></div>
 <button class="btn primary" type="submit">Enviar consulta ${icon('up')}</button>
 <p role="status" id="status"></p></form></div></div></section>`;
 const footer=`<footer><div class="wrap">${brand}<div class="social">

@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {attention,sheet} from './attention.mjs';
 import {pages,legalPage,privacySummary,company} from './legal.mjs';
 import {protect} from './security.mjs';
 import {delivery} from './space.mjs';
@@ -93,15 +94,8 @@ save('agenda/index.html',head(bookingTitle,bookingDesc,agenda,[{'@type':'Contact
 save('404.html',head('404 · Página no encontrada | Power Digital','Esta página se quedó sin dirección. Vuelve al inicio o agenda una cita.','/404.html',[],true)+visit('off-course',missing));
 
 save('legal.css',read('legal.css'));
-const book = {
- title:'Libro de Reclamaciones',
- intro:'Este es un borrador de revisión. El registro de hojas todavía está deshabilitado.',
- sections:[
-   ['Atención al consumidor',`Puedes contactar a Power Digital en <a href="mailto:${mail}">${mail}</a> para solicitar asistencia. Este enlace no genera una hoja de reclamación ni un número de registro.`],
-   ['Sobre el Libro','El reclamo se refiere al producto o servicio. La queja expresa disconformidad con la atención u otro asunto ajeno al producto o servicio. El plazo máximo para responder es de 15 días hábiles, sin prórroga. Presentar la hoja no impide usar otras vías de solución.']
- ]
-};
-for(const [key, doc] of Object.entries({...pages, 'libro-de-reclamaciones':book})){
+save('solicitud-de-atencion.txt','\ufeff'+sheet);
+for(const [key, doc] of Object.entries({...pages, 'libro-de-reclamaciones':attention})){
  const path = '/'+key+'/';
  save(key+'/index.html',head(doc.title+' | Power Digital',doc.intro,path,[],true)+legalPage(doc,brand));
 }

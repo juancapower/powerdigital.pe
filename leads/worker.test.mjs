@@ -114,3 +114,31 @@ test('Solo reintenta el correo rechazado. No sobreescribe ni reactiva un contact
   assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM requests').get().n,2);
   sql.close();
 });
+
+test('La referencia vence exactamente a los siete días y la limpieza conserva las posteriores',async t=>{
+  const {env,sql}=setup(),client=channel(),input=mock(),time=Date.parse('2026-12-18T12:00:00Z');
+  t.after(()=>sql.close());
+  const config=JSON.parse(readFileSync(new URL('wrangler.jsonc',import.meta.url),'utf8'));
+  assert.equal(config.vars.RECEIPT_SECONDS,'604800');
+  assert.deepEqual(config.triggers.crons,['*/5 * * * *']);
+  env.RECEIPT_SECONDS=config.vars.RECEIPT_SECONDS;
+  const expiry=time+604800000;
+  const first=await submit(env,client,input,{time});
+  assert.equal(first.status,200);
+  const status={requestId:input.requestId,proof:input.proof};
+  const later=mock();
+  assert.equal((await submit(env,client,later,{time:time+10000})).status,200);
+  const stored=sql.prepare('SELECT * FROM requests WHERE id=?').get(input.requestId);
+  assert.equal(stored.expires,expiry);
+  for (const v of [input.name,input.message,input.email,input.token,input.proof])assert(!JSON.stringify(stored).includes(v));
+  await cleanup(env,expiry-1);
+  assert.equal((await submit(env,client,status,{path:'status',time:expiry-1})).status,200);
+  assert.equal((await submit(env,client,status,{path:'status',time:expiry})).status,404);
+  await cleanup(env,expiry);
+  await cleanup(env,expiry);
+  assert.deepEqual(sql.prepare('SELECT id FROM requests').all().map(x=>x.id),[later.requestId]);
+  await cleanup(env,expiry+120001);
+  assert.equal(sql.prepare('SELECT count(*) AS n FROM requests').get().n,0);
+  assert.equal(sql.prepare('SELECT count(*) AS n FROM limits').get().n,0);
+  assert.equal(client.calls.length,4);
+});

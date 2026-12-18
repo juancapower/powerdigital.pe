@@ -10,6 +10,6 @@
     "ACCEPT_LEADS":"off",
     "SEND_EMAIL":"off",
     "SYNC_CONTACTS":"off",
-    "RECEIPT_SECONDS":"0"
+    "RECEIPT_SECONDS":"604800"
   }
 }

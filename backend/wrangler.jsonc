@@ -5,6 +5,6 @@
   "workers_dev": false,
   "preview_urls": false,
   "observability": {"enabled":false},
-  "vars":{"BOOK_ENABLED":"off","APPROVED_SERIES":"","MAIL_ENABLED":"off"},
+  "vars":{"BOOK_ENABLED":"off","APPROVED_SERIES":"PD-WEB","MAIL_ENABLED":"off"},
   "ratelimits":[{"name":"BOOK_LIMITER","namespace_id":"90217","simple":{"limit":10,"period":60}}]
 }

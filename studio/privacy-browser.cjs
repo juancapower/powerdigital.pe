@@ -86,4 +86,4 @@ async function test(){
     }
   }finally{await browser.close();}
 }
-test().catch(e=>{console.error(e);process.exitCode=1});
+test().then(()=>require('../backend/browser.cjs')()).catch(e=>{console.error(e);process.exitCode=1});

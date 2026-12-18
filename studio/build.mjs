@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {bookPage,bookRelease} from '../backend/integration.mjs';
 import {attention,sheet} from './attention.mjs';
 import {pages,legalPage,privacySummary,company} from './legal.mjs';
 import {integrate,release} from '../leads/integration.mjs';
@@ -98,8 +99,14 @@ save('agenda/index.html',head(bookingTitle,bookingDesc,agenda,[{'@type':'Contact
 save('404.html',head('404 · Página no encontrada | Power Digital','Esta página se quedó sin dirección. Vuelve al inicio o agenda una cita.','/404.html',[],true)+visit('off-course',missing));
 
 save('legal.css',read('legal.css'));
+if(bookRelease){
+ save('libro.js',read('../backend/client.js'));
+ save('libro.css',read('../backend/client.css'));
+}
 save('solicitud-de-atencion.txt','\ufeff'+sheet);
 for(const [key, doc] of Object.entries({...pages, 'libro-de-reclamaciones':attention})){
  const path = '/'+key+'/';
- save(key+'/index.html',head(doc.title+' | Power Digital',doc.intro,path,[],true)+legalPage(doc,brand));
+ const isBook=key==='libro-de-reclamaciones';
+ const intro=isBook&&bookRelease?'Registra un reclamo o una queja y descarga tu constancia.':doc.intro;
+ save(key+'/index.html',head(doc.title+' | Power Digital',intro,path,[],true)+(isBook?bookPage(brand):legalPage(doc,brand)));
 }

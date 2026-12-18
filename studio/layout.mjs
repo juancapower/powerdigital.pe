@@ -1,4 +1,4 @@
-import {legalLinks,company,ruc} from './legal.mjs';
+import {legalLinks,company,ruc,version} from './legal.mjs';
 import {agenda,mail,whatsapp,site,groups,logos,brevoForm} from './config.mjs';
 import {readFileSync} from 'node:fs';
 const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
@@ -72,7 +72,7 @@ const contact=`<section id="contacto" class="pad"><div class="wrap connect">
 <div>${label('Contacto')}<h2>Cuéntanos<br><em>tu idea.</em></h2>
 <a class="direct" href="${whatsapp}" data-wa target="_blank" rel="noopener">${icon('wa')} +51 920 690 260</a>
 <a class="direct" href="mailto:${mail}" data-mail>${mail} ${icon('up')}</a></div>
-<div class="sheets"><form id="brief" method="post" action="${brevoForm}" accept-charset="UTF-8">
+<div class="sheets"><form id="brief" data-version="${version}" method="post" action="${brevoForm}" accept-charset="UTF-8">
 <label>Tu nombre<input required name="PD_NOMBRE" autocomplete="name" maxlength="80" placeholder="Nombre y apellido"></label>
 <label>Tu correo<input type="email" required name="EMAIL" autocomplete="email" maxlength="190" placeholder="nombre@empresa.com"></label>
 <label>¿Qué te gustaría lograr?<textarea name="PD_CONSULTA" required rows="4" maxlength="500" placeholder="Cuéntanos sobre tu marca, tu objetivo o una fecha importante."></textarea></label>
@@ -80,7 +80,9 @@ const contact=`<section id="contacto" class="pad"><div class="wrap connect">
 <input type="hidden" name="locale" value="es"><input type="hidden" name="html_type" value="simple">
 <div class="consent"><input id="ok" name="PD_RESPUESTA" value="1" type="checkbox" required><div><label for="ok">Autorizo a Power Digital a usar mis datos para responder mi consulta y darle seguimiento.</label> <a href="/privacidad/" data-privacy>Ver privacidad</a></div></div>
 <button class="btn primary" type="submit">Enviar consulta ${icon('up')}</button>
-<p role="status" id="status"></p></form></div></div></section>`;
+<p role="status" id="status" aria-live="polite" tabindex="-1"></p>
+<div class="other-contact"><span>¿Prefieres conversar?</span>
+<a href="${agenda}">Reservar una cita</a><a href="${whatsapp}" target="_blank" rel="noopener" data-wa>WhatsApp</a></div></form></div></div></section>`;
 const footer=`<footer><div class="wrap">${brand}<div class="social">
 <a href="https://www.instagram.com/powerdigital.ai/" target="_blank" rel="noopener">${social.instagram} Instagram</a>
 <a href="https://www.tiktok.com/@powerdigital.ai" target="_blank" rel="noopener">${social.tiktok} TikTok</a>

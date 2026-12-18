@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 import {attention,sheet} from './attention.mjs';
 import {pages,legalPage,privacySummary,company} from './legal.mjs';
+import {integrate,release} from '../leads/integration.mjs';
 import {protect} from './security.mjs';
 import {delivery} from './space.mjs';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
@@ -57,13 +58,16 @@ function page(key=null,portable=false){
  const desc=onHome?summary:group?.[4]||'¿Qué quieres lograr con tu marca? Elige tu objetivo, descubre por dónde empezar y reserva una cita con JuanCa Power en Google Calendar.';
  const schema=onHome?[{'@type':'WebSite',name:'Power Digital',legalName:company,url:site+'/'}]:group?[{'@type':'Service',name:group[1],description:desc,url:site+path,provider:{'@id':business['@id']}}]:[{'@type':'WebPage',name:title,description:desc,url:site+path}];
  let body=nav+'<main id="principal">'+(onHome?hero+work+services(null)+studio:services(key))+contact+'</main>'+footer+dialogs(portable);
+ body=body.replace('id="brief"', 'id="brief" data-source="'+path+'" data-topic="'+(key||'general')+'"');
  if(portable)body=body.replace(/href="\/(?=privacidad|cookies|aviso-legal|terminos|libro-de-reclamaciones)/g,'href="'+site+'/').replaceAll('href="'+agenda+'"','href="'+site+agenda+'"');
  if(!onHome)body=body.replace(/href="#(inicio|proyectos|nosotros)"/g,'href="/#$1"');
  const css=portable?' <style>'+styles+'</style>':'<link rel="stylesheet" href="/studio.css">';
  const script=name=>portable?'<script>'+read(name)+'</script>':'<script defer src="/'+name+'"></script>';
- return head(title,desc,path,schema,portable)+css+'</head><body id="inicio" class="'+(portable?'portable':onHome?'home':'catalog')+'">'+body+(onHome?script('sculpture.js'):'')+script('site.js')+'</body></html>';
+ const html=head(title,desc,path,schema,portable)+css+'</head><body id="inicio" class="'+(portable?'portable':onHome?'home':'catalog')+'">'+body+(onHome?script('sculpture.js'):'')+script('site.js')+'</body></html>';
+ return portable?html:integrate(html);
 }
 for(const f of ['site.css','site.js','sculpture.js'])save(f==='site.css'?'studio.css':f,f==='site.css'?styles:read(f));
+if(release)save('leads.js',read('../leads/client.js'));
 save('index.html',page());
 writeFileSync('PowerDigital.html',page(null,true));
 for(const key of ['',...groups.map(g=>g[0])])save(route(key).slice(1)+'index.html',page(key));

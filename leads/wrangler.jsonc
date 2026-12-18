@@ -1,0 +1,15 @@
+{
+  "name":"powerdigital-leads",
+  "main":"worker.mjs",
+  "compatibility_date":"2026-08-01",
+  "workers_dev":false,
+  "preview_urls":false,
+  "observability":{"enabled":false},
+  "triggers":{"crons":["*/5 * * * *"]},
+  "vars":{
+    "ACCEPT_LEADS":"off",
+    "SEND_EMAIL":"off",
+    "SYNC_CONTACTS":"off",
+    "RECEIPT_SECONDS":"0"
+  }
+}

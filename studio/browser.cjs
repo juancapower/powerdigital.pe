@@ -8,6 +8,7 @@ const server=spawn(process.execPath,['studio/dev.mjs']);
 const root='http://127.0.0.1:4376/';
 async function test(){
  await once(server.stdout,'data');
+ const {release}=await import('../leads/integration.mjs');
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
  try{
   mkdirSync('verificacion',{recursive:true});
@@ -16,6 +17,8 @@ async function test(){
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.on('console',m=>{if(m.text().startsWith('WebGL ')||/violates.*content security policy/i.test(m.text()))errors.push(m.text())});
+    await page.route('https://challenges.cloudflare.com/**',r=>r.fulfill({contentType:'text/javascript',body:"window.turnstile={render:()=>1}"}));
+    await page.route('https://*.workers.dev/**',r=>{errors.push('Conexión real de prueba');return r.abort();});
     await page.goto(root,{waitUntil:'domcontentloaded'});
     const check=async name=>{
      await page.evaluate(()=>document.fonts.ready);
@@ -154,7 +157,8 @@ async function test(){
       return result;
     });
     assert.equal(result[1],'post');
-    assert(result[0].startsWith('https://a75923b4.sibforms.com/serve/'));
+    if(release)assert.equal(result[0],root+'#contacto');
+    else assert(result[0].startsWith('https://a75923b4.sibforms.com/serve/'));
     assert.equal(result[2].PD_RESPUESTA,'1');
     assert(!result[2].email_address_check);
     await page.goto(root+'servicios/web/');

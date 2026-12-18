@@ -1,6 +1,6 @@
 import {email} from './email.mjs';
 const site='https://powerdigital.pe';
-const version='PD-2026-12-17.2';
+const version='PD-2026-12-18.1';
 const services={marca:'Identidad de marca',estrategia:'Estrategia digital',video:'Producción audiovisual',web:'Diseño web',contenido:'Contenido de marca'};
 const paths=new Set(['/','/servicios/',...Object.keys(services).map(k=>'/servicios/'+k+'/')]);
 const topics=new Set(['general',...Object.keys(services)]);

@@ -8,7 +8,7 @@ const origin='https://powerdigital-leads.example.workers.dev';
 const file=p=>fs.readFileSync(p,'utf8');
 async function check(){
  const {protect}=await import('../studio/security.mjs');
- const {integrate}=await import('./integration.mjs');
+ const {integrate,release}=await import('./integration.mjs');
  const {groups}=await import('../studio/config.mjs');
  const paths=['/','/servicios/',...groups.map(([key])=>'/servicios/'+key+'/')];
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
@@ -18,7 +18,7 @@ async function check(){
    let mode='legacy',attempts=[],statusCalls=0,errors=[];
    await ctx.route('**/*',async r=>{
     const req=r.request(),url=new URL(req.url());
-    if(url.origin===origin){
+    if(url.origin===(release?.origin||origin)){
       const headers={'Access-Control-Allow-Origin':site,'Access-Control-Allow-Methods':'POST, OPTIONS',
         'Access-Control-Allow-Headers':'Content-Type'};
       if(req.method()==='OPTIONS')return r.fulfill({status:204,headers});
@@ -36,7 +36,7 @@ async function check(){
     if(url.pathname==='/leads.js')return r.fulfill({path:'leads/client.js'});
     if(url.pathname.endsWith('/')){
       let html=file(join('dist',url.pathname,'index.html'));
-      if(mode!=='legacy'){
+      if(mode!=='legacy'&&!release){
         html=html.replace(/<meta http-equiv="Content-Security-Policy"[^>]+>/,'');
         html=protect(integrate(html,{origin,sitekey:'exampleonlytest123456'}));
       }
@@ -68,6 +68,7 @@ async function check(){
     assert(await form.evaluate(f=>f.scrollWidth<=f.clientWidth+1));
    }
    await fill();
+   await form.locator('button[type=submit]:enabled').waitFor();
    await ctx.setOffline(true);
    await form.locator('button[type=submit]').press('Enter');
    await form.locator('#status').filter({hasText:'conexión'}).waitFor();

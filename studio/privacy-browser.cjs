@@ -18,6 +18,7 @@ async function test(){
         const req=route.request();
         const u=new URL(req.url());
         if(req.method()!=='GET'||/metricool|facebook|sibforms|drive\.google/.test(u.hostname))errors.push('unexpected '+req.method()+' '+u.hostname);
+        if(u.origin==='https://challenges.cloudflare.com')return route.fulfill({contentType:'text/javascript',body:"window.turnstile={render:()=>1}"});
         if(u.origin!==base)return route.abort();
         const demo=['/preview.html','/preview.js','/preview.css'].includes(u.pathname);
         const file=path.join(demo?'backend':'dist',u.pathname,u.pathname.endsWith('/')?'index.html':'');

@@ -15,7 +15,7 @@
   script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
   script.onerror=()=>note('No se pudo abrir la verificación. Recarga la página o usa el correo o WhatsApp.');
   script.onload=()=>{
-    widget=window.turnstile.render('#pd-check',{sitekey:form.dataset.sitekey,action:'pd_contact',language:'es',size:'flexible',
+    widget=window.turnstile.render('#pd-check',{sitekey:form.dataset.sitekey,action:'pd_contact',language:'es',size:one('#pd-check').clientWidth<300?'compact':'flexible',
       callback:t=>{token=t;if(!busy&&!done)button.disabled=false;},
       'expired-callback':()=>{if(!busy&&!done)recover();},
       'error-callback':()=>{token='';button.disabled=true;note('No se pudo verificar el envío. Usa el correo o WhatsApp.');return true;}
@@ -33,6 +33,7 @@
   form.onsubmit=async e=>{
     e.preventDefault();
     if(busy||done||!token)return;
+    if(!navigator.onLine)return note('Revisa tu conexión y vuelve a intentarlo. Tu mensaje sigue aquí.',true);
     const data=new FormData(form);
     const payload={name:data.get('PD_NOMBRE').trim(),message:data.get('PD_CONSULTA').trim(),email:data.get('EMAIL').trim(),
       consent:data.get('PD_RESPUESTA')==='1',website:data.get('email_address_check'),version:form.dataset.version,

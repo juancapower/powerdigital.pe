@@ -1,0 +1,75 @@
+import {mail} from './config.mjs';
+
+export const company = 'JC ESTRATEGIA Y DISEÑO INTEGRAL E.I.R.L.';
+export const ruc = '20615315525';
+export const address = 'Calle Marcabalito, Mz. I, lote 24, Urb. Santa Teresa de Ávila, Trujillo, La Libertad, Perú';
+export const version = 'PD-2026-12-17.2';
+const contact = `<a href="mailto:${mail}">${mail}</a>`;
+export const privacySummary = `<h2>Tu consulta</h2>
+<p>Power Digital es la marca de ${company} Usamos tu nombre, correo y mensaje para responderte y dar seguimiento a lo que pediste. Tu autorización se limita a esa consulta.</p>
+<p>Para ejercer tus derechos o retirar tu autorización, escribe a ${contact}.</p>
+<p><a href="/privacidad/">Ver la política completa</a></p>`;
+
+export const pages = {
+  privacidad: {
+    title:'Política de privacidad',
+    intro:'Tú decides qué compartir. Aquí puedes ver quién recibe tus datos, para qué los usa y cómo pedir cambios.',
+    sections:[
+      ['Responsable',`Power Digital es la marca de ${company} RUC ${ruc}. Nos encuentras en ${address}. Nuestro canal de atención es ${contact}.`],
+      ['Consultas y citas',`Al marcar la casilla autorizas el uso de tu nombre, correo y mensaje para responder y dar seguimiento a tu solicitud. Los tres campos son necesarios para enviar el formulario. Evita incluir información sensible. Puedes navegar sin completarlo o escribirnos directamente.`],
+      ['Dónde se registran',`El banco «Usuarios de la página web» tiene el código PJ-2026-7093. Incluye la atención de consultas y la coordinación de citas. Si agendas una reunión, Google Calendar solicita los datos de contacto necesarios para reservar el horario y enviarte la invitación. Ninguna de estas acciones te suscribe a publicidad.`],
+      ['Proveedores y transferencias',`Brevo SAS (Francia) procesa el formulario y Google LLC (Estados Unidos) proporciona servicios de correo, calendario y acceso a entregas. El tratamiento puede incluir transferencias internacionales. Al entrar a una carpeta, Google comprueba los permisos de tu cuenta.`],
+      ['Al navegar',`GitHub Pages aloja el sitio. Cloudinary sirve imágenes y video, y Google proporciona las fuentes y el calendario de la agenda. Al cargar estos recursos, los proveedores pueden recibir tu dirección IP, datos del navegador y la hora de la solicitud. El procesamiento puede producirse fuera de Perú. Conoce <a href="/cookies/">cómo funcionan estos servicios</a>.`],
+      ['Reclamos y quejas',`Usamos tus datos de identificación y contacto y la información del caso para atenderlo y documentar la respuesta. Las hojas de reclamación se conservan durante dos años desde su registro, sin perjuicio de las obligaciones aplicables a una controversia. La atención es independiente de cualquier uso comercial. Para estas solicitudes, escribe a ${contact}.`,'reclamos'],
+      ['Conservación',`El uso de la consulta se limita a su atención y seguimiento. Al terminar, corresponde eliminar o anonimizar los datos que ya no sean necesarios. Si existe un deber legal de conservarlos o una controversia, el acceso debe limitarse a ese fin durante el plazo aplicable.`],
+      ['Tus derechos y cómo ejercerlos',`Puedes pedir información, acceso, rectificación, cancelación u oposición (ARCO) y retirar tu consentimiento sin costo. Escribe a ${contact} o presenta tu solicitud en nuestro domicilio. Indica tu nombre, qué pides, a qué solicitud te refieres y dónde responderte. Te indicaremos cómo acreditar tu identidad o representación de forma segura. Evita enviar contraseñas o documentos sensibles por correo abierto.`,'arco'],
+      ['Plazos de respuesta',`Los plazos ordinarios se cuentan desde el día siguiente a la presentación. Son 8 días hábiles para información, 20 para acceso y 10 para rectificación, cancelación u oposición. Si corresponde subsanar, aportar información adicional o ampliar un plazo, te lo comunicaremos. Puedes acudir a la <a href="https://www.gob.pe/9251" rel="noreferrer">Autoridad Nacional de Protección de Datos Personales</a> si tu solicitud queda sin atender o es denegada.`]
+    ]
+  },
+  cookies: {
+    title:'Política de cookies',
+    intro:'Puedes recorrer la web y conocer nuestros servicios sin aceptar publicidad.',
+    sections:[
+      ['Qué utiliza esta web','Esta versión del sitio no instala cookies propias de análisis o publicidad ni carga píxeles publicitarios. La selección de objetivos del catálogo funciona en la página actual.'],
+      ['Contenido externo',`Al abrir la agenda se carga Google Calendar. Según tu cuenta y navegador, Google puede leer o guardar cookies para mostrar horarios e identificar tu sesión. Las fuentes, imágenes y videos requieren conexiones con sus proveedores. Revisa la <a href="/privacidad/">política de privacidad</a> para saber qué datos reciben.`],
+      ['Enlaces y formularios','Al enviar una consulta, el formulario se dirige a Brevo. Si abres WhatsApp, Instagram, TikTok o Drive, visitas otro servicio con sus propias condiciones.'],
+      ['Cómo elegir',`Puedes bloquear cookies de terceros o borrar cookies desde los ajustes del navegador. Si no ves los horarios, usa el enlace directo de la <a href="/agenda/">agenda</a> o escríbenos a ${contact}.`]
+    ]
+  },
+  'aviso-legal': {
+    title:'Aviso legal',
+    intro:'Estos son los datos de la empresa que opera powerdigital.pe.',
+    sections:[
+      ['Identificación',`Power Digital es una marca de ${company} RUC ${ruc}, Perú. Consulta nuestro <a href="/privacidad/">domicilio y canales de atención</a>.`],
+      ['Contacto',`Escríbenos a ${contact} o al <a href="https://wa.me/51920690260" rel="noreferrer">+51 920 690 260</a>. Para ejercer tus derechos sobre datos personales, revisa la <a href="/privacidad/#arco">guía de solicitudes ARCO</a>.`],
+      ['Contenidos y marcas','Las marcas, imágenes y piezas del portafolio pertenecen a sus respectivos titulares. Su presentación en la web no concede una licencia de reproducción o explotación.']
+    ]
+  },
+  terminos: {
+    title:'Términos y condiciones',
+    intro:'Conoce cómo trabajamos desde la primera conversación hasta la entrega.',
+    sections:[
+      ['Consultas y reservas','Explorar servicios, enviar una idea o reservar una conversación no genera una compra ni una obligación de pago. La recomendación del catálogo es orientativa.'],
+      ['Propuesta y alcance','Antes de contratar, revisa los entregables, los plazos, el precio, los impuestos, las revisiones y las condiciones de uso de las piezas en la propuesta que acuerdes con el estudio.'],
+      ['Acceso a entregas','Para entrar a tu carpeta, usa la cuenta de Google autorizada. Si cambiaste de correo, solicita que verifiquemos el acceso. Evita compartir enlaces de proyecto con terceros.'],
+      ['Atención al cliente',`Si tienes una consulta sobre una entrega, escribe a ${contact}. Se mantienen tus derechos como consumidor y las vías de atención previstas por la normativa peruana.`]
+    ]
+  }
+};
+export const legalLinks = Object.entries(pages).map(([key, doc]) =>
+  `<a href="/${key}/">${({privacidad:'Privacidad',cookies:'Cookies',terminos:'Términos'})[key] || doc.title}</a>`
+).join('') + '<a href="/libro-de-reclamaciones/">Libro de Reclamaciones</a>';
+
+export function legalPage(doc, brand) {
+  const sections = doc.sections.map(([title, text, id], index) =>
+    `<section id="${id || 'tema-'+index}"><h2>${title}</h2><p>${text}</p></section>`
+  ).join('');
+  return `<link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/legal.css">
+<script defer src="/brand.js"></script></head><body class="legal">
+<div class="wrap bar">${brand.replace('#inicio','/')}<a href="/">Volver al inicio</a></div>
+<main class="wrap">
+  <div class="lead"><span>Power Digital &nbsp; / &nbsp; 17 dic 2026</span><h1>${doc.title}</h1><p>${doc.intro}</p></div>
+  <div class="reader">${sections}<small>Versión ${version}</small></div>
+</main><footer><div class="wrap"><div class="legal-links">${legalLinks}</div></div></footer>
+</body></html>`;
+}

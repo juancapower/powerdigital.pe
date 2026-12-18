@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es-PE"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; form-action 'none'; base-uri 'none'; style-src 'self'; script-src 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulación local · Libro de Reclamaciones</title>
+<link rel="stylesheet" href="/preview.css"><script src="/preview.js" defer></script></head>
+<body><main>
+<div class="bar">Power Digital <span>Simulación local</span></div>
+<h1>Libro de Reclamaciones</h1>
+<p>Solo datos ficticios. Esta prueba no genera un reclamo real ni envía correos.</p>
+<div id="provider"></div>
+<form autocomplete="off">
+<fieldset disabled>
+  <legend>01 &nbsp; Tus datos</legend>
+  <label class="wide">Nombres y apellidos<input name="name" maxlength="120" required></label>
+  <label>Documento<select name="documentType"><option>DNI</option><option>CE</option><option>Pasaporte</option><option>Otro</option></select></label>
+  <label>Número de documento<input name="documentNumber" maxlength="24" required></label>
+  <label class="wide">Domicilio<input name="address" maxlength="300" required></label>
+  <label>Correo electrónico<input type="email" name="email" maxlength="254" required></label>
+  <label>Teléfono<input type="tel" name="phone" maxlength="25" required></label>
+  <label class="wide"><input name="minor" type="checkbox"> Soy menor de edad</label>
+  <label class="wide" hidden>Nombre del padre, madre o representante<input name="guardian" maxlength="200"></label>
+</fieldset>
+<fieldset disabled>
+  <legend>02 &nbsp; Tu compra</legend>
+  <label>Tipo<select name="item"><option>Servicio</option><option>Producto</option></select></label>
+  <label>Descripción<input name="service" maxlength="300" required></label>
+  <label>Moneda<select name="currency"><option>PEN</option><option>USD</option></select></label>
+  <label>Monto reclamado<input name="amount" inputmode="decimal" type="number" step="0.01" min="0" max="999999999.99" required></label>
+</fieldset>
+<fieldset disabled>
+  <legend>03 &nbsp; Tu solicitud</legend>
+  <label class="wide">Tipo de solicitud<select name="kind"><option value="Reclamo">Reclamo por el producto o servicio</option><option value="Queja">Queja por la atención u otro motivo</option></select></label>
+  <label class="wide">¿Qué ocurrió?<textarea name="detail" maxlength="2500" required></textarea></label>
+  <label class="wide">¿Qué solución solicitas?<textarea name="request" maxlength="2500" required></textarea></label>
+</fieldset>
+<p>La información se utiliza para tramitar la solicitud y responderte. El plazo máximo de atención es de 15 días hábiles improrrogables. Esta hoja no inicia un procedimiento sancionador ni limita otras vías de solución.</p>
+<button disabled>Simular registro</button>
+</form>
+<div role="status" tabindex="-1"></div>
+<section hidden><pre></pre><a download="hoja-simulada.txt">Descargar constancia</a> <button type="button">Imprimir</button></section>
+</main></body></html>

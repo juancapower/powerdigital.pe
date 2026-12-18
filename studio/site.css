@@ -267,3 +267,11 @@ form :is(input,textarea){scroll-margin-block:90px}
 body:has(form:focus-within) .quick{visibility:hidden}
 }
 @media(max-width:380px){.artnav{gap:9px;padding-right:22px}}
+
+.consent a,.invitation small a{text-decoration:underline;text-underline-offset:3px}
+.invitation small{display:block;margin-top:12px;line-height:1.6;color:#c2c8db}
+footer .wrap>.legal-links{display:flex;flex-wrap:wrap;gap:4px 22px;flex-basis:100%}
+footer .legal-links a{min-height:40px;color:#c6cbdc}
+footer .legal-links a:last-child{color:#a7b7ff}
+footer .legal-links a:hover{color:white;text-decoration:underline}
+footer .wrap small{font-size:12px;line-height:1.6}

@@ -1,3 +1,4 @@
+import {legalLinks,company,ruc} from './legal.mjs';
 import {agenda,mail,whatsapp,site,groups,logos,brevoForm} from './config.mjs';
 import {readFileSync} from 'node:fs';
 const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
@@ -77,12 +78,12 @@ const contact=`<section id="contacto" class="pad"><div class="wrap connect">
 <label>¿Qué te gustaría lograr?<textarea name="PD_CONSULTA" required rows="4" maxlength="500" placeholder="Cuéntanos sobre tu marca, tu objetivo o una fecha importante."></textarea></label>
 <input class="trap" name="email_address_check" autocomplete="off" tabindex="-1" aria-hidden="true">
 <input type="hidden" name="locale" value="es"><input type="hidden" name="html_type" value="simple">
-<div class="consent"><input id="ok" name="PD_RESPUESTA" value="1" type="checkbox" required><div><label for="ok">Autorizo a Power Digital a usar mis datos para responder esta consulta.</label> <button type="button" data-privacy>Ver privacidad</button></div></div>
+<div class="consent"><input id="ok" name="PD_RESPUESTA" value="1" type="checkbox" required><div><label for="ok">Autorizo a Power Digital a usar mis datos para responder mi consulta y darle seguimiento.</label> <a href="/privacidad/" data-privacy>Ver privacidad</a></div></div>
 <button class="btn primary" type="submit">Enviar consulta ${icon('up')}</button>
 <p role="status" id="status"></p></form></div></div></section>`;
 const footer=`<footer><div class="wrap">${brand}<div class="social">
 <a href="https://www.instagram.com/powerdigital.ai/" target="_blank" rel="noopener">${social.instagram} Instagram</a>
 <a href="https://www.tiktok.com/@powerdigital.ai" target="_blank" rel="noopener">${social.tiktok} TikTok</a>
-<button data-privacy>Privacidad</button></div><small>© 2026 Power Digital E.I.R.L.</small></div></footer>
+</div><div class="legal-links">${legalLinks}</div><small>© 2026 Power Digital · ${company} · RUC ${ruc}</small></div></footer>
 <a class="quick" aria-label="Hablar por WhatsApp con Power Digital" href="${whatsapp}" data-wa target="_blank" rel="noopener">${social.whatsapp}<span>¿Hablamos?</span></a>`;
 export const sections={nav,hero,work,studio,contact,footer};

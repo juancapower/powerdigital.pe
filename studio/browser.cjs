@@ -15,7 +15,7 @@ async function test(){
     const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
-    page.on('console',m=>{if(m.text().startsWith('WebGL '))errors.push(m.text())});
+    page.on('console',m=>{if(m.text().startsWith('WebGL ')||/violates.*content security policy/i.test(m.text()))errors.push(m.text())});
     await page.goto(root,{waitUntil:'domcontentloaded'});
     const check=async name=>{
      await page.evaluate(()=>document.fonts.ready);
@@ -211,7 +211,8 @@ async function test(){
       }));
       assert.equal(page.url(),url);
       assert.deepEqual(result.broken,[],path);
-      assert.equal(result.links[0],'https://drive.google.com/drive/folders/'+id);
+      assert(result.links[0]==='https://drive.google.com/drive/folders/'+id,'Destino de entrega inesperado');
+      assert.equal(result.links[2],root+'privacidad/');
       assert.equal(new URL(result.links[1]).hostname,'wa.me');
       assert(result.width<=width&&result.target<=height&&!result.overlap,path+' '+width+' '+result.width+' '+result.height+' '+result.target);
       assert(result.height<=height+1,path+' at '+width+'px scrolls to '+result.height);

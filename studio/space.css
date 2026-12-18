@@ -83,3 +83,10 @@ footer svg{width:19px}
  footer{padding-top:5px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+footer a b{font-weight:inherit}
+@media(max-width:440px){
+ footer a:first-of-type{width:44px;justify-content:center}
+ footer a b{display:none}
+ footer{gap:6px}
+}

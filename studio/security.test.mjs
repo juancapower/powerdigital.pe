@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readdirSync,readFileSync} from 'node:fs';
+import {protect} from './security.mjs';
+import {company,ruc,version,pages} from './legal.mjs';
+
+const read = path => readFileSync('dist/'+path,'utf8');
+const files = readdirSync('dist',{recursive:true}).map(x=>x.replaceAll('\\','/'));
+test('CSP temprana y recursos con orígenes limitados en todas las páginas',()=>{
+  for(const file of files.filter(x=>x.endsWith('.html'))){
+    const html=read(file);
+    const policy=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
+    assert(policy && html.indexOf(policy)<html.indexOf('<link'));
+    assert(policy.includes("default-src 'none'") && policy.includes("base-uri 'none'"));
+    assert(!/script-src [^;]*(unsafe-|https:|\*)/.test(policy));
+    assert.equal(policy.includes('https://calendar.google.com'),file==='agenda/index.html');
+    assert.equal(policy.includes('sibforms.com'),html.includes('id="brief"'));
+    assert(!/\b(src|href|action)="http:\/\//i.test(html));
+    assert(html.includes('name="referrer"'));
+  }
+  for (const injected of ['<script>alert(1)</script>','<img onerror="alert(1)">','<script src="https://example.invalid/x.js"></script>']){
+    assert.throws(()=>protect('<head></head>'+injected));
+  }
+});
+test('Los avisos y el formulario separan la atención de la publicidad',()=>{
+  for (const file of files.filter(x=>/\.(html|js|css)$/.test(x))){
+    const html = read(file);
+    assert(!/fbq\s*\(|fbevents\.js|facebook\.com\/tr|beTracker|tracker\.metricool|googletagmanager|google-analytics|Power Digital E\.I\.R\.L\./i.test(html));
+    if(!html.includes('id="brief"'))continue;
+    assert(html.includes(company)&&html.includes(ruc));
+    assert(html.includes('<a href="/privacidad/" data-privacy>'));
+    assert(!html.match(/<input[^>]+type="checkbox"[^>]+checked/));
+    assert.equal(html.match(/type="checkbox"/g)?.length,1);
+    for(const key of [...Object.keys(pages),'libro-de-reclamaciones'])assert(html.includes('href="/'+key+'/"'));
+  }
+  const policy=read('privacidad/index.html');
+  assert(policy.includes(version)&&policy.includes('id="arco"')&&policy.includes('PJ-2026-7093'));
+  assert(read('agenda/index.html').indexOf('/privacidad/') < read('agenda/index.html').indexOf('<iframe'));
+  const book=read('libro-de-reclamaciones/index.html');
+  assert(book.includes('registro automático de hojas aún no está disponible') && book.includes('solicitud-de-atencion.txt') && read('solicitud-de-atencion.txt').includes(ruc) && !book.includes('<form') && !book.includes('sibforms'));
+  assert(!files.some(x=>/\.sql$|\.mjs$|\.env|\.sqlite|backend|Espacios-Power/i.test(x)));
+});
+test('El despliegue sigue en main y las acciones quedan fijadas a un commit',()=>{
+  for (const name of ['estudio','deploy']) {
+    const yml=readFileSync('.github/workflows/'+name+'.yml','utf8');
+    for(const [,action] of yml.matchAll(/uses: (\S+)/g))assert(action.startsWith('./')||/@[a-f0-9]{40}$/.test(action));
+    assert(!/pull_request_target|contents: write|secrets: inherit/.test(yml));
+    if(name==='deploy')assert(yml.includes("github.ref == 'refs/heads/main'"));
+    else assert(!yml.includes(': write'));
+  }
+});

@@ -1,0 +1,30 @@
+.legal {background:radial-gradient(ellipse at 12% 20%,#13245c66,transparent 44%),var(--bg)}
+.legal .wrap {max-width:1240px}
+.legal .bar {border-bottom:1px solid var(--line);font-size:14px}
+.legal main {display:grid;grid-template-columns: 4fr 5fr;gap:7vw;padding-block:clamp(40px,7vw,108px);align-items:start}
+.legal .lead {position:sticky;top:64px}
+.legal .lead span,.legal .reader small {color:#a6b6ff;font-weight:600;font-size:12px;letter-spacing:.08em}
+.legal .lead span {text-transform:uppercase}
+.legal h1 {font:600 clamp(42px,5.5vw,80px)/1.03 var(--heading);letter-spacing:-.06em;margin:22px 0;text-wrap:balance}
+.legal h2 {font:600 clamp(21px,2vw,28px)/1.2 var(--heading);letter-spacing:-.032em;margin:0 0 12px}
+.legal p {font-size:17px;line-height:1.72;margin:0;color:#c9cede}
+.legal .lead p {font-size:clamp(18px,1.6vw,23px);line-height:1.48;max-width:35ch}
+.legal section {padding:0 0 30px;margin-bottom:30px;border-bottom:1px solid var(--line)}
+.legal .reader {min-width:0;overflow-wrap:anywhere}
+.legal .reader a,.legal .bar>a:last-child:hover {color:#acbaff;text-decoration:underline;text-underline-offset:4px}
+.legal .reader a:hover {color:#fff}
+.legal :focus-visible {outline:2px solid #a6b6ff;outline-offset:4px}
+@media(max-width:850px){
+  .legal main {grid-template-columns:minmax(0,1fr);gap:40px}
+  .legal .lead {position:static}
+  .legal .bar {font-size:13px}
+  .legal p {font-size:16px}
+  .legal h1 {font-size:clamp(35px,8.7vw,56px)}
+}
+@media print {
+  .legal,.legal p,.legal .reader a,.legal .lead span {background:white;color:black}
+  .legal .bar,.legal footer {display:none}
+  .legal main {display:block;padding:0}
+  .legal .lead {position:static;margin-bottom:2em}
+  .legal section {break-inside:avoid}
+}

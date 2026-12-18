@@ -5,10 +5,14 @@ import {brevoForm, calendar} from './config.mjs';
 export function protect(html) {
   if (/\son[a-z]+\s*=|javascript:/i.test(html)) throw Error('Manejador en línea inesperado');
   const endpoint = html.match(/data-worker="(https:\/\/powerdigital-leads\.[a-z0-9-]+\.workers\.dev)"/)?.[1];
+  const book = html.match(/data-book-worker="(https:\/\/powerdigital-libro\.[a-z0-9-]+\.workers\.dev)"/)?.[1];
+  if(book&&endpoint)throw Error('El Libro y las consultas requieren páginas separadas');
+  const service=book||endpoint;
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
   const sources = new Set();
   for (const [, attrs, code] of scripts) {
     if (attrs.includes('src=')) {
+      if (book&&attrs.trim()==='defer src="/libro.js"'){sources.add("'self'");continue;}
       if (!/src="\/(?:site|sculpture|brand|leads)\.js"/.test(attrs)) throw Error('Script externo inesperado');
       sources.add("'self'");
     } else {
@@ -19,7 +23,7 @@ export function protect(html) {
       sources.add("'sha256-" + hash + "'");
     }
   }
-  if(endpoint)sources.add('https://challenges.cloudflare.com');
+  if(service)sources.add('https://challenges.cloudflare.com');
   const noReferrer = html.includes('name="referrer"');
   const policy = [
     "default-src 'none'", "base-uri 'none'", "object-src 'none'",
@@ -28,9 +32,9 @@ export function protect(html) {
     "style-src-attr " + (html.includes(' style=') ? "'unsafe-inline'" : "'none'"),
     "font-src https://fonts.gstatic.com", "img-src 'self' data: https://res.cloudinary.com",
     "media-src 'self' https://res.cloudinary.com",
-    'frame-src ' + (endpoint ? 'https://challenges.cloudflare.com' : html.includes('<iframe') ? new URL(calendar).origin : "'none'"),
-    'connect-src ' + (endpoint ? endpoint+' https://challenges.cloudflare.com' : "'none'"),
-    'form-action ' + (!endpoint && html.includes('id="brief"') ? new URL(brevoForm).origin : "'none'"),
+    'frame-src ' + (service ? 'https://challenges.cloudflare.com' : html.includes('<iframe') ? new URL(calendar).origin : "'none'"),
+    'connect-src ' + (service ? service+' https://challenges.cloudflare.com' : "'none'"),
+    'form-action ' + (!service && html.includes('id="brief"') ? new URL(brevoForm).origin : "'none'"),
     'upgrade-insecure-requests'
   ].join('; ');
   // Meta debe ir antes de cualquier recurso. HSTS y frame-ancestors exigen una cabecera HTTP.

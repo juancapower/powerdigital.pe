@@ -4,11 +4,12 @@ import {brevoForm, calendar} from './config.mjs';
 // Aplicar a las páginas servidas. La copia HTML local es independiente.
 export function protect(html) {
   if (/\son[a-z]+\s*=|javascript:/i.test(html)) throw Error('Manejador en línea inesperado');
+  const endpoint = html.match(/data-worker="(https:\/\/powerdigital-leads\.[a-z0-9-]+\.workers\.dev)"/)?.[1];
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
   const sources = new Set();
   for (const [, attrs, code] of scripts) {
     if (attrs.includes('src=')) {
-      if (!/src="\/(?:site|sculpture|brand)\.js"/.test(attrs)) throw Error('Script externo inesperado');
+      if (!/src="\/(?:site|sculpture|brand|leads)\.js"/.test(attrs)) throw Error('Script externo inesperado');
       sources.add("'self'");
     } else {
       if (!attrs.includes('application/ld+json') && !code.startsWith('const timer=setTimeout(')) {
@@ -18,6 +19,7 @@ export function protect(html) {
       sources.add("'sha256-" + hash + "'");
     }
   }
+  if(endpoint)sources.add('https://challenges.cloudflare.com');
   const noReferrer = html.includes('name="referrer"');
   const policy = [
     "default-src 'none'", "base-uri 'none'", "object-src 'none'",
@@ -26,8 +28,9 @@ export function protect(html) {
     "style-src-attr " + (html.includes(' style=') ? "'unsafe-inline'" : "'none'"),
     "font-src https://fonts.gstatic.com", "img-src 'self' data: https://res.cloudinary.com",
     "media-src 'self' https://res.cloudinary.com",
-    'frame-src ' + (html.includes('<iframe') ? new URL(calendar).origin : "'none'"),
-    'form-action ' + (html.includes('id="brief"') ? new URL(brevoForm).origin : "'none'"),
+    'frame-src ' + (endpoint ? 'https://challenges.cloudflare.com' : html.includes('<iframe') ? new URL(calendar).origin : "'none'"),
+    'connect-src ' + (endpoint ? endpoint+' https://challenges.cloudflare.com' : "'none'"),
+    'form-action ' + (!endpoint && html.includes('id="brief"') ? new URL(brevoForm).origin : "'none'"),
     'upgrade-insecure-requests'
   ].join('; ');
   // Meta debe ir antes de cualquier recurso. HSTS y frame-ancestors exigen una cabecera HTTP.

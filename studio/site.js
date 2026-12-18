@@ -175,17 +175,44 @@ function route(){
 addEventListener('hashchange',route);
 addEventListener('scroll',highlight,{passive:true});
 route();
-form.onsubmit=e=>{
+const submitButton=one('[type=submit]',form);
+const feedback=one('#status');
+const direct=!form.dataset.worker;
+let submitting=false;
+const resetSubmission=()=>{
+  submitting=false;
+  form.removeAttribute('aria-busy');
+  submitButton.disabled=false;
+  feedback.textContent='';
+};
+if(direct)form.onsubmit=e=>{
+ if(submitting){e.preventDefault();return;}
+ if(!navigator.onLine){
+   e.preventDefault();
+   feedback.textContent='Revisa tu conexión y vuelve a intentarlo. Tu mensaje sigue aquí.';
+   feedback.focus();
+   return;
+ }
  const data=new FormData(form);
  if(data.get('email_address_check')||!data.get('PD_NOMBRE').trim()||!data.get('PD_CONSULTA').trim()){
    e.preventDefault();
    one('#status').textContent='Completa tu nombre y cuéntanos tu idea.';
    return;
  }
- one('#status').textContent='Enviando tu consulta…';
+ submitting=true;
+ form.setAttribute('aria-busy','true');
+ feedback.textContent='Enviando tu consulta…';
  one('[type=submit]',form).disabled=true;
 };
-addEventListener('pageshow',()=>{one('#status').textContent='';one('[type=submit]',form).disabled=false});
+if(direct){
+ addEventListener('pageshow',resetSubmission);
+ addEventListener('offline',()=>{
+  if(submitting){
+   resetSubmission();
+   feedback.textContent='Se perdió la conexión. Revisa si recibiste confirmación antes de intentarlo de nuevo.';
+  }
+ });
+}
 if('IntersectionObserver'in window){
  const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
   if(e.isIntersecting){e.target.classList.add('inview');observer.unobserve(e.target)}

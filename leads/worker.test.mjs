@@ -142,3 +142,21 @@ test('La referencia vence exactamente a los siete días y la limpieza conserva l
   assert.equal(sql.prepare('SELECT count(*) AS n FROM limits').get().n,0);
   assert.equal(client.calls.length,4);
 });
+
+test('Las redirecciones de Turnstile y Brevo se detienen sin reenviar credenciales',async()=>{
+  const {env,sql}=setup();
+  for(const challenge of [true,false]){
+    const d=mock(),calls=[];
+    const client={send:async(url,init)=>{
+      calls.push([new URL(url).hostname,init.redirect]);
+      if(!challenge&&calls.length===1)return Response.json({success:true,hostname:'powerdigital.pe',action:'pd_contact'});
+      return Response.redirect('https://example.invalid/',307);
+    }};
+    const res=await submit(env,client,d);
+    assert.equal(res.status,challenge?503:202);
+    if(!challenge)assert.equal((await res.json()).status,'review');
+    assert.deepEqual(calls,challenge?[['challenges.cloudflare.com','manual']]:
+      [['challenges.cloudflare.com','manual'],['api.brevo.com','manual']]);
+  }
+  sql.close();
+});

@@ -57,7 +57,7 @@ async function deliver(env,req,lead,send,role){
   let state='unknown';
   const headers={'api-key':env.BREVO_API_KEY,'Content-Type':'application/json','accept':'application/json'};
   const post=(url,params)=>send('https://api.brevo.com/v3/'+url,{method:'POST',headers,body:JSON.stringify(params),
-    redirect:'error',signal:AbortSignal.timeout(8000)});
+    redirect:'manual',signal:AbortSignal.timeout(8000)});
   try{
     if(role==='contact'){
       // Solo alta nueva. No editar un contacto global ni levantar una baja, incluso si comparte el mismo correo.
@@ -111,7 +111,7 @@ export async function receive(request,env,send=fetch,now=Date.now()){
     const proof=await mac('proof/'+d.proof);
     const check=await send('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
       method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET,response:d.token,remoteip:ip}),
-      signal:AbortSignal.timeout(7000),redirect:'error'});
+      signal:AbortSignal.timeout(7000),redirect:'manual'});
     if(!check.ok)return reply(503);
     const result=await check.json();
     if(result.success!==true||result.hostname!=='powerdigital.pe'||result.action!=='pd_contact')return reply(403,{status:'verification'});

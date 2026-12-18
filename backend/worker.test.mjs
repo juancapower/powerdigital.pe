@@ -51,3 +51,22 @@ test('Un fallo de aviso interno no impide recibir la hoja ni duplica la copia',a
  const next=await handle(request(input()),{...env,MAIL_ENABLED:'off'},send);
  assert.equal((await next.json()).number,'PD-WEB-00000002');assert.equal(rows.length,2);sql.close();
 });
+
+test('El Libro detiene redirecciones y conserva la hoja cuando el correo queda pendiente',async()=>{
+  const {env,sql}=setup();
+  for(const challenge of [true,false]){
+    const calls=[];
+    const send=async(url,init)=>{
+      calls.push([new URL(url).hostname,init.redirect]);
+      if(!challenge&&calls.length===1)return Response.json(verification);
+      return Response.redirect('https://example.invalid/',307);
+    };
+    const res=await handle(request(input()),env,send);
+    assert.equal(res.status,challenge?503:200);
+    if(!challenge)assert.equal((await res.json()).copy,'pending');
+    assert.deepEqual(calls,challenge?[['challenges.cloudflare.com','manual']]:
+      [['challenges.cloudflare.com','manual'],['api.brevo.com','manual'],['api.brevo.com','manual']]);
+  }
+  assert.equal(sql.prepare('SELECT count(*) AS n FROM sheets').get().n,1);
+  sql.close();
+});

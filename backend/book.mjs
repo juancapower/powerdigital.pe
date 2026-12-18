@@ -1,5 +1,4 @@
-// Dominio del Libro. No exporta un Worker ni acepta tráfico en producción.
-// La recepción HTTP, los permisos, los secretos y los envíos requieren aprobación independiente.
+// La recepción pública está en worker.mjs. El seguimiento se reserva al operador.
 import {address, company, ruc} from '../studio/legal.mjs';
 const bytes = new TextEncoder();
 const fields = ['name','documentType','documentNumber','address','email','phone','guardian',
@@ -17,7 +16,7 @@ function clean(input) {
     const value=input[key];
     const max = ({name:120,address:300,service:300,email:254,documentNumber:24,detail:2500,request:2500})[key] ?? 200;
     if (typeof value!=='string' || value.length>max || /[\x00-\x08\x0B-\x1F\x7F]/.test(value) ||
-        (!['detail','request'].includes(key)&&value.includes('\n')) ||
+        (!['detail','request'].includes(key)&&/[\r\n]/.test(value)) ||
         (!value.trim() && (key!=='guardian'||p.minor))) throw Error('INVALID');
     p[key]=value.trim();
   }
@@ -108,19 +107,28 @@ export async function book({db, encryptionKey, fingerprintKey, notify, now=()=>n
       if(await digest(p)!==row.fingerprint)throw Error('INTEGRITY');
       return {...result(row,p),receipt:copy.replace('FOLIO',folio(row.id))};
     },
-    async addFollowUp(id,note) {
+    async addFollowUp(id,note,kind='review') {
       const row=await lookup(id);
-      if(!row||typeof note!=='string'||!note.trim()||note.length>3000)throw Error('INVALID');
+      if(!row||!['review','response'].includes(kind)||typeof note!=='string'||!note.trim()||note.length>3000)throw Error('INVALID');
       const created=now();
-      await statement('INSERT INTO follow_up(sheet_id,created,sealed) VALUES(?,?,?)',
-        row.id,created,await seal(note,context(id,created)+'/note')).run();
-      await statement("UPDATE sheets SET status='in_review' WHERE id=?",row.id).run();
+      // El disparador registra el estado en la misma transacción que su evidencia.
+      const suffix=kind==='review'?'/note':'/response';
+      await statement('INSERT INTO follow_up(sheet_id,created,sealed,kind) VALUES(?,?,?,?)',
+        row.id,created,await seal(note,context(id,created)+suffix),kind).run();
+    },
+    // Vista mínima para conciliación. Sin datos de contacto ni contenido descifrado.
+    async pending(after=0) {
+      if(!Number.isSafeInteger(after)||after<0)throw Error('INVALID');
+      const {results}=await statement(
+        "SELECT id,request_id,created,consumer,operator,status FROM sheets WHERE id>? AND (status!='responded' OR consumer!='accepted' OR operator!='accepted') ORDER BY id LIMIT 100",after).all();
+      return results.map(({id,...row})=>({...row,number:folio(id),cursor:id}));
     },
     async history(id) {
       const row=await lookup(id);
       if (!row)throw Error('NOT_FOUND');
-      const {results}=await statement('SELECT created,sealed FROM follow_up WHERE sheet_id=? ORDER BY id',row.id).all();
-      return Promise.all(results.map(async n=>({created:n.created,note:await open(n.sealed,context(id,n.created)+'/note')})));
+      const {results}=await statement('SELECT created,sealed,kind FROM follow_up WHERE sheet_id=? ORDER BY id',row.id).all();
+      return Promise.all(results.map(async n=>({created:n.created,kind:n.kind,
+        note:await open(n.sealed,context(id,n.created)+(n.kind==='review'?'/note':'/response'))})));
     }
   };
 }

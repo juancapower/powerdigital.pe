@@ -42,10 +42,10 @@ test('32 marcas sin repeticiones, fundador, redes y WhatsApp',()=>{
  assert(html.includes('class="quick"'));
  assert.equal(html.match(/class="social-icon"/g).length,3);
 });
-test('Las nueve páginas públicas incluyen metadatos y rutas válidas',()=>{
+test('Las diez páginas públicas incluyen metadatos y rutas válidas',()=>{
  const sitemap=read('sitemap.xml');
  const urls=Array.from(sitemap.matchAll(/<loc>https:\/\/powerdigital\.pe\/([^<]*)<\/loc>/g),m=>m[1]);
- assert.equal(urls.length,9);
+ assert.equal(urls.length,10);
  const titles=new Set();
  for(const path of urls){
    const html=read(path+'index.html');
@@ -57,7 +57,7 @@ test('Las nueve páginas públicas incluyen metadatos y rutas válidas',()=>{
    JSON.parse(html.match(/ld\+json">(.*?)<\/script>/)[1]);
    for(const [,href] of html.matchAll(/href="\/([^"#?]*)/g))read(href+(href.endsWith('/')||!href?'index.html':''));
  }
- assert.equal(titles.size,9);
+ assert.equal(titles.size,10);
 });
 test('Portada para compartir en WhatsApp y redes',()=>{
  const home=read('index.html');

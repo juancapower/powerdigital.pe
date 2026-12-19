@@ -72,7 +72,7 @@ module.exports=async browser=>{
     const tab=await ctx.newPage();await tab.goto(base);await expectHits([metricool,meta]);
     await click('no');await tab.click('#pd-open');assert(!await tab.isChecked('#pd-ads'));
     await tab.close();
-    await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({version:1,time:Date.now()-90*86400000,analytics:true,ads:true})),key);
+    await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({version:2,time:Date.now()-90*86400000,analytics:true,ads:true})),key);
     await page.goto(base);assert(await visible('choices'));assert.equal(await read(),null);
     await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('blocked')}}));
     await page.goto(base);await click('yes');assert.match(await page.innerText('#pd-choice-status'),/desactivada/);

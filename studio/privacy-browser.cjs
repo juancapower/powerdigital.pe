@@ -85,6 +85,7 @@ async function test(){
       await disabled.close();
       console.log('Privacidad, teclado, constancia, impresión y navegación sin JS OK',width);
     }
+    await require('./preferences-test.cjs')(browser);
   }finally{await browser.close();}
 }
 test().then(()=>require('../backend/browser.cjs')()).catch(e=>{console.error(e);process.exitCode=1});

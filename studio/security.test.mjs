@@ -14,6 +14,13 @@ test('CSP temprana y recursos con orígenes limitados en todas las páginas',()=
     const policy=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
     assert(policy && html.indexOf(policy)<html.indexOf('<link'));
     assert(policy.includes("default-src 'none'") && policy.includes("base-uri 'none'"));
+    const commercial=file==='index.html'||/^servicios\/(?:[a-z]+\/)?index\.html$/.test(file);
+    assert.equal(html.includes('src="/preferences.js"'),commercial,file);
+    assert.equal(html.includes('id="pd-choices"'),commercial,file);
+    for(const origin of ['https://tracker.metricool.com/c3po.jpg','https://www.facebook.com/tr']){
+      assert.equal(policy.split('; ').find(s=>s.startsWith('img-src ')).includes(origin),commercial,file);
+      assert(!html.replace(policy,'').includes(origin));
+    }
     const hasBook=file==='libro-de-reclamaciones/index.html'&&!!bookRelease;
     assert.equal(html.includes('data-book-worker='),hasBook);
     assert.equal(html.includes('src="/libro.js"'),hasBook);
@@ -41,7 +48,8 @@ test('CSP temprana y recursos con orígenes limitados en todas las páginas',()=
 test('Los avisos y el formulario separan la atención de la publicidad',()=>{
   for (const file of files.filter(x=>/\.(html|js|css)$/.test(x))){
     const html = read(file);
-    assert(!/fbq\s*\(|fbevents\.js|facebook\.com\/tr|beTracker|tracker\.metricool|googletagmanager|google-analytics|Power Digital E\.I\.R\.L\./i.test(html));
+    if(file!=='preferences.js')assert(!/facebook\.com\/tr|tracker\.metricool|1462180722314485|97f8fdb4fb3663fc9cadc3122a14de7e/i.test(html.replace(/<meta http-equiv="Content-Security-Policy"[^>]+>/,'')),file);
+    assert(!/fbq\s*\(|fbevents\.js|beTracker|googletagmanager|google-analytics|Power Digital E\.I\.R\.L\./i.test(html));
     if(!html.includes('id="brief"'))continue;
     assert(html.includes(company)&&html.includes(ruc));
     assert(html.includes('<a href="/privacidad/" data-privacy>'));
@@ -51,7 +59,7 @@ test('Los avisos y el formulario separan la atención de la publicidad',()=>{
     assert(form.includes('name="PD_RESPUESTA" value="1" type="checkbox" required'));
     // The catalog's anonymous options are never form fields.
     for(const [input] of html.replace(form,'').matchAll(/<input[^>]+type="checkbox"[^>]*>/g)){
-      assert.equal(file,'servicios/catalogo/index.html');
+      if(!/id="pd-(analytics|ads)"/.test(input))assert.equal(file,'servicios/catalogo/index.html');
       assert(!/\s(name|form|required|checked)\b/.test(input));
     }
     for(const key of [...Object.keys(pages),'libro-de-reclamaciones'])assert(html.includes('href="/'+key+'/"'));

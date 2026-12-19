@@ -8,10 +8,13 @@ export function protect(html) {
   const book = html.match(/data-book-worker="(https:\/\/powerdigital-libro\.[a-z0-9-]+\.workers\.dev)"/)?.[1];
   if(book&&endpoint)throw Error('El Libro y las consultas requieren páginas separadas');
   const service=book||endpoint;
+  const commercial=html.includes('<body id="inicio"') && html.includes('id="pd-choices"') && !book;
+  const pixels=commercial?' https://tracker.metricool.com/c3po.jpg https://www.facebook.com/tr https://www.facebook.com/tr/':'';
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
   const sources = new Set();
   for (const [, attrs, code] of scripts) {
     if (attrs.includes('src=')) {
+      if (commercial&&attrs.trim()==='defer src="/preferences.js"'){sources.add("'self'");continue;}
       if (book&&attrs.trim()==='defer src="/libro.js"'){sources.add("'self'");continue;}
       if (!/src="\/(?:site|growth|sculpture|brand|leads)\.js"/.test(attrs)) throw Error('Script externo inesperado');
       sources.add("'self'");
@@ -30,7 +33,7 @@ export function protect(html) {
     'script-src ' + ([...sources].join(' ') || "'none'"), "script-src-attr 'none'",
     "style-src 'self' https://fonts.googleapis.com",
     "style-src-attr " + (html.includes(' style=') ? "'unsafe-inline'" : "'none'"),
-    "font-src https://fonts.gstatic.com", "img-src 'self' data: https://res.cloudinary.com",
+    "font-src https://fonts.gstatic.com", "img-src 'self' data: https://res.cloudinary.com"+pixels,
     "media-src 'self' https://res.cloudinary.com",
     'frame-src ' + (service ? 'https://challenges.cloudflare.com' : html.includes('<iframe') ? new URL(calendar).origin : "'none'"),
     'connect-src ' + (service ? service+' https://challenges.cloudflare.com' : "'none'"),

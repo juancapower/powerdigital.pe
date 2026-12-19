@@ -4,6 +4,7 @@ import {bookPage,bookRelease} from '../backend/integration.mjs';
 import {attention,sheet} from './attention.mjs';
 import {pages,legalPage,privacySummary,company} from './legal.mjs';
 import {integrate,release} from '../leads/integration.mjs';
+import {withPreferences} from './preferences.mjs';
 import {protect} from './security.mjs';
 import {delivery} from './space.mjs';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
@@ -70,9 +71,9 @@ function page(key=null,portable=false){
  const css=portable?' <style>'+styles+'</style>':'<link rel="stylesheet" href="/studio.css">'+(commercial?'<link rel="stylesheet" href="/growth.css">':'');
  const script=name=>portable?'<script>'+read(name)+'</script>':'<script defer src="/'+name+'"></script>';
  const html=head(title,desc,path,schema,portable)+css+'</head><body id="inicio" class="'+(portable?'portable':onHome?'home':'catalog')+'">'+body+(onHome?script('sculpture.js'):'')+script('site.js')+(commercial?script('growth.js'):'')+'</body></html>';
- return portable?html:integrate(html);
+ return portable?html:withPreferences(integrate(html));
 }
-for(const f of ['site.css','site.js','sculpture.js','growth.js','growth.css'])save(f==='site.css'?'studio.css':f,f==='site.css'?styles:read(f));
+for(const f of ['site.css','site.js','sculpture.js','growth.js','growth.css','preferences.js','preferences.css'])save(f==='site.css'?'studio.css':f,f==='site.css'?styles:read(f));
 if(release)save('leads.js',read('../leads/client.js'));
 save('index.html',page());
 writeFileSync('PowerDigital.html',page(null,true));

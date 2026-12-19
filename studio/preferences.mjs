@@ -1,10 +1,10 @@
 const panel = `<aside id="pd-choices" aria-labelledby="pd-choice-title" hidden>
   <span>POWER DIGITAL &nbsp; / &nbsp; PRIVACIDAD</span>
-  <h2 id="pd-choice-title">Tú eliges qué compartir.</h2>
-  <p>Con tu permiso, Metricool mide visitas y descargas. Meta usa estas señales para evaluar anuncios. Pueden recibir tu IP y la página visitada fuera del Perú. Puedes rechazar ambas opciones y seguir navegando. <a href="/cookies/">Ver política de cookies</a></p>
+  <h2 id="pd-choice-title">Tu marca también necesita claridad.</h2>
+  <p>Con tu permiso, en Power Digital medimos visitas y descargas para mejorar tu experiencia y saber qué anuncios funcionan. Puedes seguir navegando sin aceptar. <a href="/cookies/">Ver política de cookies</a></p>
   <div id="pd-options" hidden>
-    <label><input type="checkbox" id="pd-analytics"><span><b>Analítica · Metricool</b><br>Conocer las páginas y guías más consultadas.</span></label>
-    <label><input type="checkbox" id="pd-ads"><span><b>Publicidad · Meta</b><br>Medir qué anuncios generan interés.</span></label>
+    <label><input type="checkbox" id="pd-analytics"><span><b>Analítica</b><br>Conocer las páginas y guías más consultadas.</span></label>
+    <label><input type="checkbox" id="pd-ads"><span><b>Publicidad</b><br>Medir qué anuncios generan interés.</span></label>
     <p>Recordamos tu elección durante 90 días en este navegador. Puedes cambiarla en el pie de página.</p>
   </div>
   <div class="pd-actions">

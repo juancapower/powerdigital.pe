@@ -2,7 +2,7 @@ import {attention} from '../studio/attention.mjs';
 import {legalPage} from '../studio/legal.mjs';
 
 // Solo cambiar junto con la verificación real del servicio, la serie y la recuperación.
-export const bookRelease=null;
+export const bookRelease={origin:'https://powerdigital-libro.juan-cabrera-1db.workers.dev',sitekey:'0x4AAAAAAG1Ibap1kMfwfh-u'};
 
 export function bookPage(brand, config=bookRelease){
   if(config===null)return legalPage(attention,brand);
@@ -32,7 +32,7 @@ export function bookPage(brand, config=bookRelease){
   <label>Tipo<select name="item"><option>Servicio</option><option>Producto</option></select></label>
   <label>Descripción<input name="service" maxlength="300" required></label>
   <label>Moneda<select name="currency"><option>PEN</option><option>USD</option></select></label>
-  <label>Monto reclamado<input name="amount" inputmode="decimal" type="number" step="0.01" min="0" max="999999999.99" required></label>
+  <label>Monto reclamado (si no corresponde, escribe 0)<input name="amount" inputmode="decimal" type="number" step="0.01" min="0" max="999999999.99" required></label>
 </fieldset>
 <fieldset>
   <legend>03 &nbsp; Tu solicitud</legend>

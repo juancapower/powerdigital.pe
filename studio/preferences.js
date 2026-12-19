@@ -2,7 +2,7 @@
   'use strict';
   const site='https://powerdigital.pe';
   if(location.origin!==site)return;
-  const routes=['/','/servicios/','/servicios/catalogo/','/servicios/marca/','/servicios/estrategia/',
+  const routes=['/','/recursos/','/servicios/','/servicios/catalogo/','/servicios/marca/','/servicios/estrategia/',
     '/servicios/video/','/servicios/web/','/servicios/contenido/'];
   const path=routes.find(value=>value===location.pathname);
   if(!path)return;
@@ -31,10 +31,25 @@
       id:'1462180722314485',ev:'PageView',dl:site+path
     });
   }
+  if(path==='/recursos/')document.addEventListener('power:journey',e=>{
+    const {event,item}=e.detail||{};
+    if(blocked||manual||preferencesLink||event!=='resource_download')return;
+    const file=({ 'contenido-que-conecta':'Contenido-que-conecta-Gratis.pdf',
+      'kit-de-marca-personal':'Kit-de-marca-personal.pdf' })[item];
+    if(typeof file!=='string')return;
+    const choice=current(),url=site+path+file;
+    // Una conversión por guía y carga de página. Nunca se observa el formulario.
+    if(choice?.analytics)pixel('analytics/'+file,'https://tracker.metricool.com/c3po.jpg',{
+      hash:'97f8fdb4fb3663fc9cadc3122a14de7e',u:url,bw:innerWidth,bh:innerHeight
+    });
+    if(choice?.ads)pixel('ads/'+file,'https://www.facebook.com/tr',{
+      id:'1462180722314485',ev:'DescargaRecurso',dl:site+path,'cd[content_name]':item
+    });
+  });
   function current(){
     try {
       const p=JSON.parse(localStorage.getItem(key));
-      if(p?.version===1 && typeof p.analytics==='boolean' && typeof p.ads==='boolean' &&
+      if(p?.version===2 && typeof p.analytics==='boolean' && typeof p.ads==='boolean' &&
         Number.isSafeInteger(p.time) && p.time<=Date.now() && Date.now()-p.time<days)return p;
       if(p!==null)localStorage.removeItem(key);
     } catch { /* Un navegador sin almacenamiento no concede permisos. */ }
@@ -57,7 +72,7 @@
     measure(choice);
   }
   function save(analytics,ads){
-    const data={version:1,analytics,ads,time:Date.now()};
+    const data={version:2,analytics,ads,time:Date.now()};
     let ok=false;
     try{
       localStorage.removeItem(key);

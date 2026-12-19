@@ -14,7 +14,8 @@ test('CSP temprana y recursos con orígenes limitados en todas las páginas',()=
     const policy=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
     assert(policy && html.indexOf(policy)<html.indexOf('<link'));
     assert(policy.includes("default-src 'none'") && policy.includes("base-uri 'none'"));
-    const commercial=file==='index.html'||/^servicios\/(?:[a-z]+\/)?index\.html$/.test(file);
+    const library=file==='recursos/index.html';
+    const commercial=library||file==='index.html'||/^servicios\/(?:[a-z]+\/)?index\.html$/.test(file);
     assert.equal(html.includes('src="/preferences.js"'),commercial,file);
     assert.equal(html.includes('id="pd-choices"'),commercial,file);
     for(const origin of ['https://tracker.metricool.com/c3po.jpg','https://www.facebook.com/tr']){
@@ -24,7 +25,7 @@ test('CSP temprana y recursos con orígenes limitados en todas las páginas',()=
     const hasBook=file==='libro-de-reclamaciones/index.html'&&!!bookRelease;
     assert.equal(html.includes('data-book-worker='),hasBook);
     assert.equal(html.includes('src="/libro.js"'),hasBook);
-    const active=hasBook?bookRelease:(html.includes('id="brief"')&&release);
+    const active=hasBook?bookRelease:((library||html.includes('id="brief"'))&&release);
     if(hasBook)assert(!html.includes('id="brief"')&&!html.includes('powerdigital-leads.'));
     const allowed=active?'https://challenges.cloudflare.com':null;
     const scripts=policy.split('; ').find(v=>v.startsWith('script-src '));

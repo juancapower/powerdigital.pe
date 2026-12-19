@@ -160,3 +160,27 @@ test('Las redirecciones de Turnstile y Brevo se detienen sin reenviar credencial
   }
   sql.close();
 });
+test('Guías · envío único al solicitante, enlaces fijos, sin sincronización ni aviso interno',async()=>{
+  for(const [id,file] of [['contenido-que-conecta','Contenido-que-conecta-Gratis'],['kit-de-marca-personal','Kit-de-marca-personal']]){
+    const {sql,env}=setup(),client=channel({action:'pd_resource'});
+    env.SYNC_CONTACTS='on';
+    const {requestId,proof,email,token}=mock(),params={path:'resources'};
+    const data={requestId,proof,email,token,resource:id,consent:true,version:'pd-recursos-v1',website:''};
+    let invalidTime=1000000;
+    for(const patch of [{resource:'https://example.org/'},{email:'x'},{consent:false},{website:'bot'},{url:'evil'},{version:'other'}]){
+      assert.equal((await submit(env,client,{...data,...patch},{...params,time:invalidTime+=60000})).status,400);
+    }
+    assert.equal((await submit(env,channel(),data,params)).status,403);
+    for(let i=0;i<2;i++){
+      const r=await submit(env,client,{...data,token:crypto.randomUUID()},params);
+      assert.equal((await r.json()).status,'received');
+    }
+    assert.equal(client.calls.length,1);
+    const [mail]=client.calls;
+    assert.deepEqual(mail.to,[{email}]);
+    assert.deepEqual(mail.tags,['pd-recursos','pd-'+id]);
+    for(const format of [mail.textContent,mail.htmlContent])assert(format.includes(site+'/recursos/'+file+'.pdf'));
+    assert(!JSON.stringify(sql.prepare('SELECT * FROM requests').all()).includes(email));
+    sql.close();
+  }
+});

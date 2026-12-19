@@ -18,7 +18,7 @@ export const brand=`<a class="brand" href="#inicio" aria-label="Power Digital ·
 const label=t=>`<span class="eyebrow"><i></i>${t}</span>`;
 const nav=`<a class="jump" href="#principal">Ir al contenido</a><header><div class="wrap bar">${brand}
 <nav id="nav" aria-label="Principal">
-<a href="#inicio">Inicio</a><a href="#proyectos">Marcas</a><a href="/servicios/#servicios">Servicios</a><a href="#nosotros">Estudio</a></nav>
+<a href="#inicio">Inicio</a><a href="#proyectos">Marcas</a><a href="/servicios/#servicios">Servicios</a><a href="/recursos/">Recursos</a><a href="#nosotros">Estudio</a></nav>
 <a href="#contacto" class="btn outline">Hablemos ${icon('up')}</a>
 <button class="hamb" aria-label="Menú" aria-expanded="false" aria-controls="nav">${icon('menu')}${icon('close')}</button></div></header>`;
 const hero=`<section class="hero wrap" aria-labelledby="claim">
@@ -89,6 +89,6 @@ ${inquiry}</div></section>`;
 const footer=`<footer><div class="wrap">${brand}<div class="social">
 <a href="https://www.instagram.com/powerdigital.ai/" target="_blank" rel="noopener">${social.instagram} Instagram</a>
 <a href="https://www.tiktok.com/@powerdigital.ai" target="_blank" rel="noopener">${social.tiktok} TikTok</a>
-</div><div class="legal-links">${legalLinks}</div><small>© 2026 Power Digital · ${company} · RUC ${ruc}</small></div></footer>
+</div><div class="legal-links"><a href="/recursos/">Guías y ebooks</a>${legalLinks}</div><small>© 2026 Power Digital · ${company} · RUC ${ruc}</small></div></footer>
 <a class="quick" aria-label="Hablar por WhatsApp con Power Digital" href="${whatsapp}" data-wa target="_blank" rel="noopener">${social.whatsapp}<span>¿Hablamos?</span></a>`;
 export const sections={nav,hero,work,studio,contact,footer};

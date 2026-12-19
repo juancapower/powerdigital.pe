@@ -1,3 +1,5 @@
+import * as guides from './resources.mjs';
+import {resources} from '../leads/resources.mjs';
 import {growth,banner,catalogue} from './growth.mjs';
 import {createHash} from 'node:crypto';
 import {bookPage,bookRelease} from '../backend/integration.mjs';
@@ -66,7 +68,7 @@ function page(key=null,portable=false){
  // El catálogo forma parte del mismo canal de consultas aprobado para Servicios.
  const source=catalog?route(''):path;
  body=body.replace('id="brief"', 'id="brief" data-source="'+source+'" data-topic="'+(group?.[0]||'general')+'"');
- if(portable)body=body.replaceAll('href="/servicios/','href="'+site+'/servicios/').replace(/href="\/(?=privacidad|cookies|aviso-legal|terminos|libro-de-reclamaciones)/g,'href="'+site+'/').replaceAll('href="'+agenda+'"','href="'+site+agenda+'"');
+ if(portable)body=body.replaceAll('href="/recursos/"','href="'+site+'/recursos/"').replaceAll('href="/servicios/','href="'+site+'/servicios/').replace(/href="\/(?=privacidad|cookies|aviso-legal|terminos|libro-de-reclamaciones)/g,'href="'+site+'/').replaceAll('href="'+agenda+'"','href="'+site+agenda+'"');
  if(!onHome)body=body.replace(/href="#(inicio|proyectos|nosotros)"/g,'href="/#$1"');
  const css=portable?' <style>'+styles+'</style>':'<link rel="stylesheet" href="/studio.css">'+(commercial?'<link rel="stylesheet" href="/growth.css">':'');
  const script=name=>portable?'<script>'+read(name)+'</script>':'<script defer src="/'+name+'"></script>';
@@ -78,7 +80,15 @@ if(release)save('leads.js',read('../leads/client.js'));
 save('index.html',page());
 writeFileSync('PowerDigital.html',page(null,true));
 for(const key of ['','catalogo',...groups.map(g=>g[0])])save(route(key).slice(1)+'index.html',page(key));
-const urls=['/',agenda,'/servicios/','/servicios/catalogo/',...groups.map(g=>route(g[0]))];
+for(const item of resources){
+ for(const ext of ['.pdf','-portada.webp']){
+  const file=item.file+ext;
+  save('recursos/'+file,readFileSync(new URL('books/'+file,import.meta.url)));
+ }
+}
+for(const asset of ['resources.js','resources.css'])save(asset,read(asset));
+save('recursos/index.html',withPreferences(head(guides.title,guides.description,'/recursos/',[guides.schema])+guides.library()));
+const urls=['/',agenda,'/recursos/','/servicios/','/servicios/catalogo/',...groups.map(g=>route(g[0]))];
 save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'  <url><loc>'+site+u+'</loc></url>').join('\n')+'\n</urlset>\n');
 save('robots.txt','User-agent: *\nAllow: /\nSitemap: '+site+'/sitemap.xml\n');
 

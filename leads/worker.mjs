@@ -1,4 +1,6 @@
 import {email} from './email.mjs';
+import {resources} from './resources.mjs';
+import {resourceMail} from './resource-mail.mjs';
 const site='https://powerdigital.pe';
 const version='PD-2026-12-18.1';
 const services={marca:'Identidad de marca',estrategia:'Estrategia digital',video:'Producción audiovisual',web:'Diseño web',contenido:'Contenido de marca'};
@@ -20,6 +22,15 @@ export function validate(d){
   const topic=d.topic==='general'&&d.path.split('/')[2]?d.path.split('/')[2]:d.topic;
   return {requestId:d.requestId,name:d.name.trim(),email:d.email.toLowerCase(),message:d.message.trim(),path:d.path,
     topic,service:services[topic]||'Consulta general',consent:true,version};
+}
+function validateResource(d){
+  const keys=['requestId','proof','email','resource','consent','version','website','token'];
+  if(!exact(d,keys)||d.version!=='pd-recursos-v1')return null;
+  const resource=resources.find(x=>x.id===d.resource);
+  if(!resource)return null;
+  const {resource:unused,...fields}=d;
+  const checked=validate({...fields,version,name:'Recurso',message:resource.title,topic:'general',path:'/'});
+  return checked?{requestId:d.requestId,resource,email:checked.email,version:d.version}:null;
 }
 async function body(request,max){
   if(+request.headers.get('Content-Length')>max)throw RangeError();
@@ -66,7 +77,7 @@ async function deliver(env,req,lead,send,role){
       const code=res.status===400?(await res.json()).code:null;
       state=res.status===201?'created':code==='duplicate_parameter'?'existing':res.status===429?'retry':'review';
     }else{
-      const res=await post('smtp/email',email(role,lead,req.created,req[role+'_key']));
+      const res=await post('smtp/email',lead.resource?resourceMail(lead,req.operator_key):email(role,lead,req.created,req[role+'_key']));
       if(res.status===201&&(await res.json()).messageId)state='accepted';
       else if(res.status===429)state='retry';
       else if(res.status>=400&&res.status<500)state='review';
@@ -81,7 +92,7 @@ export async function receive(request,env,send=fetch,now=Date.now()){
   const reply=(code,value={status:'unavailable'})=>Response.json(value,{status:code,headers});
   if(request.headers.get('Origin')!==site)return reply(403);
   headers['Access-Control-Allow-Origin']=site;
-  if(url.search||!['/v1/leads','/v1/status'].includes(url.pathname))return reply(404);
+  if(url.search||!['/v1/leads','/v1/status','/v1/resources'].includes(url.pathname))return reply(404);
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'}});
   if(request.method!=='POST')return reply(405);
   const statusOnly=url.pathname==='/v1/status';
@@ -105,7 +116,8 @@ export async function receive(request,env,send=fetch,now=Date.now()){
       if(!r||r.expires<=now||r.proof!==await mac('proof/'+d.proof))return reply(404);
       return reply(200,summary(r));
     }
-    const lead=validate(d);
+    const book=url.pathname==='/v1/resources';
+    const lead=book?validateResource(d):validate(d);
     if(!lead)return reply(400,{status:'invalid'});
     const fingerprint=await mac('lead/'+JSON.stringify(lead));
     const proof=await mac('proof/'+d.proof);
@@ -114,7 +126,12 @@ export async function receive(request,env,send=fetch,now=Date.now()){
       signal:AbortSignal.timeout(7000),redirect:'manual'});
     if(!check.ok)return reply(503);
     const result=await check.json();
-    if(result.success!==true||result.hostname!=='powerdigital.pe'||result.action!=='pd_contact')return reply(403,{status:'verification'});
+    if(result.success!==true||result.hostname!=='powerdigital.pe'||result.action!==(book?'pd_resource':'pd_contact'))return reply(403,{status:'verification'});
+    if(book){
+      const key=await mac('resource/'+lead.email+'/'+lead.resource.id+'/'+Math.floor(now/3600000));
+      const hits=await query(env,'INSERT INTO limits(token,hits,expires) VALUES(?,1,?) ON CONFLICT(token) DO UPDATE SET hits=hits+1 RETURNING hits',key,now+7200000).first();
+      if(hits.hits>3)return reply(429,{status:'limited'});
+    }
     // D1 conserva solo huellas autenticadas y estados. El texto viaja al buzón sin guardarse en esta base.
     await query(env,`INSERT INTO requests(id,fingerprint,proof,created,expires,operator_key,consumer_key)
       VALUES (?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING`,lead.requestId,fingerprint,proof,now,now+seconds*1000,crypto.randomUUID(),crypto.randomUUID()).run();
@@ -122,7 +139,8 @@ export async function receive(request,env,send=fetch,now=Date.now()){
     if(r.proof!==proof||r.fingerprint!==fingerprint||r.expires<=now)return reply(409,{status:'conflict'});
     await deliver(env,r,lead,send,'operator');
     r=await row(env,lead.requestId);
-    if(r.operator==='accepted'){
+    // Una guía solo genera un correo al solicitante. No crea contactos ni notifica al equipo.
+    if(!book&&r.operator==='accepted'){
       // La copia al visitante solo sale una vez asegurada la recepción interna.
       await Promise.all([deliver(env,r,lead,send,'consumer'),...(env.SYNC_CONTACTS==='on'?[deliver(env,r,lead,send,'contact')]:[])]);
     }

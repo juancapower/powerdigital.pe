@@ -14,7 +14,7 @@ export function protect(html) {
   const sources = new Set();
   for (const [, attrs, code] of scripts) {
     if (attrs.includes('src=')) {
-      if (commercial&&attrs.trim()==='defer src="/preferences.js"'){sources.add("'self'");continue;}
+      if (commercial&&['defer src="/preferences.js"','defer src="/resources.js"'].includes(attrs.trim())){sources.add("'self'");continue;}
       if (book&&attrs.trim()==='defer src="/libro.js"'){sources.add("'self'");continue;}
       if (!/src="\/(?:site|growth|sculpture|brand|leads)\.js"/.test(attrs)) throw Error('Script externo inesperado');
       sources.add("'self'");
@@ -36,7 +36,7 @@ export function protect(html) {
     "font-src https://fonts.gstatic.com", "img-src 'self' data: https://res.cloudinary.com"+pixels,
     "media-src 'self' https://res.cloudinary.com",
     'frame-src ' + (service ? 'https://challenges.cloudflare.com' : html.includes('<iframe') ? new URL(calendar).origin : "'none'"),
-    'connect-src ' + (service ? service+' https://challenges.cloudflare.com' : "'none'"),
+    'connect-src ' + (service ? service+' https://challenges.cloudflare.com' : "'none'") + (endpoint&&html.includes('src="/resources.js"')?" 'self'":''),
     'form-action ' + (!service && html.includes('id="brief"') ? new URL(brevoForm).origin : "'none'"),
     'upgrade-insecure-requests'
   ].join('; ');

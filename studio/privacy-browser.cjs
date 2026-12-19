@@ -5,6 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const base='https://powerdigital.test';
 async function test(){
+  const {bookRelease}=await import('../backend/integration.mjs');
   const {book}=await import('../backend/book.mjs');
   const {keys,local,sample}=await import('../backend/local.mjs');
   const {company,ruc,address}=await import('./legal.mjs');
@@ -81,7 +82,11 @@ async function test(){
       await plain.locator('form [data-privacy]').click();
       assert(await plain.locator('#arco').isVisible());
       await plain.locator('a[href="/libro-de-reclamaciones/"]').click();
-      assert.equal(await plain.locator('form').count(),0);
+      assert.equal(await plain.locator('form').count(),bookRelease?1:0);
+      assert.equal(await plain.locator('form:visible').count(),0);
+      assert(await plain.locator('a[download][href="/solicitud-de-atencion.txt"]').isVisible());
+      assert(await plain.locator('a[href^="mailto:info@powerdigital.pe"]').first().isVisible());
+      if(bookRelease)assert(await plain.locator('#open-sheet').isDisabled());
       await disabled.close();
       console.log('Privacidad, teclado, constancia, impresión y navegación sin JS OK',width);
     }

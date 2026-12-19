@@ -57,6 +57,7 @@ async function check(){
    }
    for(const path of paths){
     await page.goto(site+path);
+    if(await page.locator('#pd-no').isVisible())await page.locator('#pd-no').click();
     const source=path==='/servicios/catalogo/'?'/servicios/':path;
     assert.equal(await form.getAttribute('data-source'),source);
     assert.equal(await form.getAttribute('data-topic'),source.split('/')[2]||'general');

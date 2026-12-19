@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readdirSync,readFileSync} from 'node:fs';
+import {bookRelease} from '../backend/integration.mjs';
 import {release} from '../leads/integration.mjs';
 import {protect} from './security.mjs';
 import {company,ruc,version,pages} from './legal.mjs';
@@ -13,14 +14,25 @@ test('CSP temprana y recursos con orígenes limitados en todas las páginas',()=
     const policy=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
     assert(policy && html.indexOf(policy)<html.indexOf('<link'));
     assert(policy.includes("default-src 'none'") && policy.includes("base-uri 'none'"));
-    const active=!!release&&html.includes('id="brief"');
+    const commercial=file==='index.html'||/^servicios\/(?:[a-z]+\/)?index\.html$/.test(file);
+    assert.equal(html.includes('src="/preferences.js"'),commercial,file);
+    assert.equal(html.includes('id="pd-choices"'),commercial,file);
+    for(const origin of ['https://tracker.metricool.com/c3po.jpg','https://www.facebook.com/tr']){
+      assert.equal(policy.split('; ').find(s=>s.startsWith('img-src ')).includes(origin),commercial,file);
+      assert(!html.replace(policy,'').includes(origin));
+    }
+    const hasBook=file==='libro-de-reclamaciones/index.html'&&!!bookRelease;
+    assert.equal(html.includes('data-book-worker='),hasBook);
+    assert.equal(html.includes('src="/libro.js"'),hasBook);
+    const active=hasBook?bookRelease:(html.includes('id="brief"')&&release);
+    if(hasBook)assert(!html.includes('id="brief"')&&!html.includes('powerdigital-leads.'));
     const allowed=active?'https://challenges.cloudflare.com':null;
     const scripts=policy.split('; ').find(v=>v.startsWith('script-src '));
     assert(scripts);
     assert(!/unsafe-|https?:|\*/.test(active?scripts.replace(allowed,''):scripts));
     if(active){
       assert(scripts.includes(allowed));
-      assert(policy.includes('connect-src '+release.origin+' '+allowed));
+      assert(policy.includes('connect-src '+active.origin+' '+allowed));
       assert(policy.includes("form-action 'none'"));
       assert(!html.includes('sibforms.com'));
     }else assert(!policy.includes('challenges.cloudflare.com'));
@@ -36,7 +48,8 @@ test('CSP temprana y recursos con orígenes limitados en todas las páginas',()=
 test('Los avisos y el formulario separan la atención de la publicidad',()=>{
   for (const file of files.filter(x=>/\.(html|js|css)$/.test(x))){
     const html = read(file);
-    assert(!/fbq\s*\(|fbevents\.js|facebook\.com\/tr|beTracker|tracker\.metricool|googletagmanager|google-analytics|Power Digital E\.I\.R\.L\./i.test(html));
+    if(file!=='preferences.js')assert(!/facebook\.com\/tr|tracker\.metricool|1462180722314485|97f8fdb4fb3663fc9cadc3122a14de7e/i.test(html.replace(/<meta http-equiv="Content-Security-Policy"[^>]+>/,'')),file);
+    assert(!/fbq\s*\(|fbevents\.js|beTracker|googletagmanager|google-analytics|Power Digital E\.I\.R\.L\./i.test(html));
     if(!html.includes('id="brief"'))continue;
     assert(html.includes(company)&&html.includes(ruc));
     assert(html.includes('<a href="/privacidad/" data-privacy>'));
@@ -46,7 +59,7 @@ test('Los avisos y el formulario separan la atención de la publicidad',()=>{
     assert(form.includes('name="PD_RESPUESTA" value="1" type="checkbox" required'));
     // The catalog's anonymous options are never form fields.
     for(const [input] of html.replace(form,'').matchAll(/<input[^>]+type="checkbox"[^>]*>/g)){
-      assert.equal(file,'servicios/catalogo/index.html');
+      if(!/id="pd-(analytics|ads)"/.test(input))assert.equal(file,'servicios/catalogo/index.html');
       assert(!/\s(name|form|required|checked)\b/.test(input));
     }
     for(const key of [...Object.keys(pages),'libro-de-reclamaciones'])assert(html.includes('href="/'+key+'/"'));
@@ -55,7 +68,16 @@ test('Los avisos y el formulario separan la atención de la publicidad',()=>{
   assert(policy.includes(version)&&policy.includes('id="arco"')&&policy.includes('PJ-2026-7093'));
   assert(read('agenda/index.html').indexOf('/privacidad/') < read('agenda/index.html').indexOf('<iframe'));
   const book=read('libro-de-reclamaciones/index.html');
-  assert(book.includes('registro automático de hojas aún no está disponible') && book.includes('solicitud-de-atencion.txt') && read('solicitud-de-atencion.txt').includes(ruc) && !book.includes('<form') && !book.includes('sibforms'));
+  assert(book.includes('solicitud-de-atencion.txt') && read('solicitud-de-atencion.txt').includes(ruc));
+  assert(book.includes('mailto:info@powerdigital.pe')&&!book.includes('sibforms'));
+  assert.equal(book.includes('registro automático de hojas aún no está disponible'),!bookRelease);
+  assert.equal(book.includes('<form'),!!bookRelease);
+  if(bookRelease){
+    assert(book.includes('data-book-worker="'+bookRelease.origin+'" data-sitekey="'+bookRelease.sitekey+'"'));
+    assert(book.includes('id="open-sheet" disabled')&&book.includes('id="sheet-copy" hidden'));
+    assert.equal(read('libro.js'),readFileSync('backend/client.js','utf8'));
+    assert.equal(read('libro.css'),readFileSync('backend/client.css','utf8'));
+  }
   assert(!files.some(x=>/\.sql$|\.mjs$|\.env|\.sqlite|backend|Espacios-Power/i.test(x)));
 });
 test('El despliegue sigue en main y las acciones quedan fijadas a un commit',()=>{

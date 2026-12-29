@@ -103,7 +103,22 @@ async function test(){
     const stopped=await pos();
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
     assert.equal(await pos(),stopped);
-    await page.locator('.intro .btn').click();
+    await page.locator('.path-tech').click();
+    await page.waitForURL(root+'consultoria-ti/');
+    await check('tecnologia');
+    await page.locator('.ti-hero .btn').click();
+    await page.locator('.triage summary').last().click();
+    await page.locator('.triage [data-ti]').last().click();
+    assert.equal(await page.locator('#brief textarea').inputValue(),'Me interesa Seguridad web. ');
+    assert(!await page.locator('#ok').isChecked());
+    await page.goto(root);
+    await page.locator('.tech-overview a[href$="#procesos"]').click();
+    await page.waitForURL(root+'consultoria-ti/#procesos');
+    assert(await page.locator('#procesos[open]').isVisible());
+    await page.goto(root);
+    await page.locator('.path-growth').click();
+    await page.waitForURL(root+'servicios/');
+    await page.locator('.opening [href="#diagnostico"]').click();
     await page.waitForURL(root+'servicios/#diagnostico');
     await page.waitForSelector('#diagnostico:visible');
     await check('diagnostico');
@@ -230,7 +245,8 @@ async function test(){
     assert.equal(page.url(),root+'agenda/');
     if(width===390){
       await page.goto(require('node:url').pathToFileURL('PowerDigital.html').href);
-      assert.equal(await page.locator('.intro .btn').getAttribute('href'),'https://powerdigital.pe/servicios/#diagnostico');
+      assert.equal(await page.locator('.path-growth').getAttribute('href'),'https://powerdigital.pe/servicios/');
+      assert.equal(await page.locator('.path-tech').getAttribute('href'),'https://powerdigital.pe/consultoria-ti/');
       await page.locator('[data-goal=video]').click();
       assert(await page.locator('.spot .video').isVisible());
       assert(await page.locator('.quick').isVisible());

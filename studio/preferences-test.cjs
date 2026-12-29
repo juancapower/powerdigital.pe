@@ -61,7 +61,7 @@ module.exports=async browser=>{
     await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
     await page.locator('#brief input[type="email"]').first().fill('private@example.org');
     await expectHits([]);
-    for(const route of ['/servicios/','/servicios/catalogo/',...width===1440?['marca','estrategia','video','web','contenido'].map(x=>'/servicios/'+x+'/'):[]]){
+    for(const route of ['/consultoria-ti/','/servicios/','/servicios/catalogo/',...width===1440?['marca','estrategia','video','web','contenido'].map(x=>'/servicios/'+x+'/'):[]]){
       await page.goto(base+route+'?secret=private#contacto');
       await expectHits([meta,metricool],route);
     }

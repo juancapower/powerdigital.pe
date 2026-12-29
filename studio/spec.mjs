@@ -42,10 +42,10 @@ test('32 marcas sin repeticiones, fundador, redes y WhatsApp',()=>{
  assert(html.includes('class="quick"'));
  assert.equal(html.match(/class="social-icon"/g).length,3);
 });
-test('Las diez páginas públicas incluyen metadatos y rutas válidas',()=>{
+test('Las once páginas públicas incluyen metadatos y rutas válidas',()=>{
  const sitemap=read('sitemap.xml');
  const urls=Array.from(sitemap.matchAll(/<loc>https:\/\/powerdigital\.pe\/([^<]*)<\/loc>/g),m=>m[1]);
- assert.equal(urls.length,10);
+ assert.equal(urls.length,11);
  const titles=new Set();
  for(const path of urls){
    const html=read(path+'index.html');
@@ -57,18 +57,18 @@ test('Las diez páginas públicas incluyen metadatos y rutas válidas',()=>{
    JSON.parse(html.match(/ld\+json">(.*?)<\/script>/)[1]);
    for(const [,href] of html.matchAll(/href="\/([^"#?]*)/g))read(href+(href.endsWith('/')||!href?'index.html':''));
  }
- assert.equal(titles.size,10);
+ assert.equal(titles.size,11);
 });
 test('Portada para compartir en WhatsApp y redes',()=>{
  const home=read('index.html');
- assert(home.includes('property="og:title" content="Power Digital | Growth Partner Digital"'));
+ assert(home.includes('property="og:title" content="Power Digital | Growth &amp; Technology Partner"'));
  const card=home.match(/property="og:image" content="([^"]+)"/)[1];
  assert.equal(new URL(card).origin,'https://powerdigital.pe');
  assert.match(new URL(card).pathname,/^\/social\/power-digital-[a-f0-9]{10}\.jpg$/);
  const bytes=readFileSync('dist'+new URL(card).pathname);
  assert(bytes.length>0&&bytes.length<300000);
  assert.equal(bytes.readUInt16BE(0),0xffd8);
- for(const path of ['','agenda/','servicios/','servicios/catalogo/',...groups.map(([key])=>'servicios/'+key+'/')]){
+ for(const path of ['','agenda/','consultoria-ti/','servicios/','servicios/catalogo/',...groups.map(([key])=>'servicios/'+key+'/')]){
   const html=read(path+'index.html');
   assert.equal(html.match(/property="og:image"/g)?.length,1);
   for(const [tag,value] of Object.entries({'og:image':card,'og:image:secure_url':card,'og:image:type':'image/jpeg','og:image:width':1200,'og:image:height':630,'twitter:image':card})){
@@ -170,6 +170,26 @@ test('Todas las reservas pasan por /agenda/ y solo allí se carga Google Calenda
  assert(!read('sitemap.xml').includes('404'));
 });
 
+
+test('Dos verticales con identidad y canal de consultas compartidos',()=>{
+ const home=read('index.html'), tech=read('consultoria-ti/index.html');
+ for(const link of ['path-growth" href="/servicios/','path-tech" href="/consultoria-ti/'])assert(home.includes(link));
+ for(const area of ['operaciones','productividad','procesos','seguridad']){
+  assert(home.includes('href="/consultoria-ti/#'+area+'"'));
+  assert(tech.includes('<details id="'+area+'"'));
+ }
+ assert.equal(tech.match(/data-ti=/g).length,4);
+ assert(tech.includes('data-source="/servicios/" data-topic="general"'));
+ assert(tech.includes('id="diagnostico-ti"')&&tech.includes('href="/agenda/"'));
+ assert(!tech.includes('id="planes"'));
+ for(const name of ['Kyndryl','Interbank','Clínica Internacional']){
+  assert(home.includes(name));
+  assert(!logos.some(([,label])=>label.includes(name)));
+  assert(!read('servicios/catalogo/index.html').includes(name));
+ }
+ const growth=read('servicios/index.html');
+ for(const text of ['Pack Identidad Power','4 piezas al mes','8 piezas al mes','16 publicaciones al mes','Growth · A cotizar'])assert(growth.includes(text));
+});
 
 test('Catálogo público y aislamiento del diagnóstico',()=>{
  const catalog=JSON.parse(readFileSync('studio/offer.json','utf8'));

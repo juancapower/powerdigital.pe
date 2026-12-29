@@ -2,42 +2,43 @@
   "plans": [
     {
       "name": "Starter",
-      "title": "Construye tu marca",
-      "why": "Estás empezando y te cuesta explicar qué te hace diferente. Definimos tu propósito y le damos una identidad reconocible.",
+      "label": "Starter Power",
+      "title": "4 piezas al mes",
+      "why": "Publicas en tus redes y quieres mantener el ritmo, incluso si prefieres no grabarte.",
       "scope": [
-        "Primer mes con identidad base, dos perfiles y un post.",
-        "Desde el segundo mes, 4 piezas con hasta 2 reels editados.",
-        "Preparamos textos y calendario. Tú publicas."
+        "Un carrusel, un post y un microreel de 10 s.",
+        "Elige la cuarta pieza entre un Video Power de 30 s sin grabarte y una edición de hasta 60 s con tu material.",
+        "La opción de edición incluye 45 min de soporte o revisión de métricas desde tus perfiles. Tú publicas, sin informes."
       ]
     },
     {
       "name": "Flex",
-      "title": "Comunica con constancia",
-      "why": "Tu marca ya tiene una voz, pero hay semanas en las que se queda en silencio. Organizamos un calendario que se adapta a tus prioridades.",
+      "title": "8 piezas al mes",
+      "why": "Quieres publicar dos veces por semana, elegir las fechas y saber qué contenido conecta con tu comunidad.",
       "scope": [
-        "Posts, carruseles, reels o soporte según el mes.",
-        "Acordamos el volumen cada mes. Incluye textos, planificación y métricas.",
-        "Una sesión de 30 minutos y gestión con Metricool para 2 redes."
+        "2 Videos Power de 30 s, 2 carruseles, 2 posts y 2 microreels.",
+        "Puedes intercambiar posts y microreels. Programamos en 2 redes con Metricool.",
+        "Una reunión estratégica de 60 min e informe mensual de seguidores y rendimiento por red y publicación."
       ]
     },
     {
       "name": "Growth",
-      "title": "Potencia tu posicionamiento",
-      "why": "Ya publicas y quieres que te reconozcan por lo que sabes. Convertimos tu experiencia en contenido de autoridad y creamos un camino hacia la consulta.",
+      "title": "Redes, web y CRM",
+      "why": "Necesitas seguir cada oportunidad desde el anuncio o la publicación hasta la conversación con tu equipo.",
       "scope": [
-        "12 piezas al mes. 6 reels, 4 carruseles y 2 posts.",
-        "4 secuencias de historias, estrategia de autoridad y embudo básico.",
-        "Una sesión de 60 minutos, 1 hora de optimización y Metricool para 3 redes."
+        "Definimos el volumen de contenido según tus objetivos.",
+        "Conectamos redes, web y CRM para captar prospectos y automatizar el seguimiento.",
+        "Cotizamos las integraciones, el seguimiento y el soporte según el alcance acordado."
       ]
     },
     {
       "name": "Elite",
-      "title": "Escala con dirección estratégica",
-      "why": "Tu equipo coordina varios canales y necesita una dirección común. Conectamos contenido, publicidad y correo en un plan de marketing.",
+      "title": "16 publicaciones al mes",
+      "why": "Buscas una presencia continua, con cuatro publicaciones por semana y decisiones basadas en el rendimiento de cada pieza.",
       "scope": [
-        "20 piezas al mes, con hasta 10 reels y 4 videos mixtos o con IA.",
-        "2 campañas de pauta y 2 de correo.",
-        "Dirección de marketing, 2 reuniones, hasta 8 horas técnicas y Metricool para 4 redes."
+        "4 Videos Power de 30 s, 4 carruseles, 4 posts y 4 microreels.",
+        "Programación en Metricool y 5 historias de regalo.",
+        "Dos reuniones estratégicas de 60 min al mes e informe semanal por red y publicación."
       ]
     }
   ],
@@ -109,34 +110,32 @@
         "Carrusel adicional",
         "5 historias diseñadas",
         "Reel editado adicional",
-        "4 reels editados",
+        "Pack de 3 reels editados",
         "8 guiones estratégicos",
         "Calendario mensual de historias",
         "Adaptación bilingüe de 4 contenidos",
-        "Cobertura digital de lanzamiento",
-        "Video corporativo",
-        "Producción cinematográfica"
+        "Cobertura digital de lanzamiento"
       ]
     },
     {
       "name": "AI Studio",
       "items": [
         "Microreel IA",
-        "Video mixto de 30 s",
-        "Video mixto de 60 s",
-        "Video IA de 30 s",
-        "Video IA de 60 s",
+        "Video Power de 30 s",
+        "Video Power de 60 s",
+        "Video corporativo de 30 s",
+        "Video corporativo de 60 s",
         "Avatar visual de marca",
         "Sesión fotográfica virtual de 5 imágenes",
-        "Locución IA de hasta 60 s"
+        "Locución IA de hasta 60 s",
+        "Locución IA de más de 1 a 3 min",
+        "Producción cinematográfica IA"
       ]
     },
     {
       "name": "Power Ads",
       "items": [
-        "Promoción individual en TikTok o Meta",
-        "4 promociones simples · mensual",
-        "8 promociones simples · mensual",
+        "Promoción simple en TikTok o Meta",
         "Configuración de cuenta publicitaria",
         "Gestión de 1 campaña · mensual",
         "Gestión de hasta 3 campañas · mensual",
@@ -163,8 +162,6 @@
       "name": "Automation",
       "items": [
         "Bienvenida automática",
-        "Formulario conectado con Brevo",
-        "Secuencia de 5 correos",
         "Recordatorios automáticos",
         "Embudo de captación",
         "Automatización de procesos",
@@ -176,11 +173,10 @@
     {
       "name": "Email Marketing",
       "items": [
+        "Formulario conectado con Brevo",
+        "Secuencia de 5 correos",
         "Configuración inicial de Brevo",
         "Plantilla de correo",
-        "Newsletter individual",
-        "2 newsletters · mensual",
-        "4 newsletters · mensual",
         "Segmentación de contactos"
       ]
     },
@@ -192,15 +188,15 @@
         "Definición de nicho y cliente ideal",
         "Propuesta de valor",
         "Optimización de LinkedIn",
-        "Estrategia de posicionamiento de autoridad",
-        "Recurso gratuito para captar prospectos",
-        "Diseño de masterclass",
-        "Presentación para conferencias"
+        "Estrategia de posicionamiento de autoridad"
       ]
     },
     {
       "name": "Strategy",
       "items": [
+        "Recurso gratuito para captar prospectos",
+        "Diseño de masterclass",
+        "Presentación para conferencias",
         "Estrategia de lanzamiento digital",
         "Mentoría estratégica de 2 sesiones · mensual"
       ]
@@ -212,7 +208,7 @@
       "items": [
         "Optimización de perfiles",
         "Identidad visual base",
-        "Identidad visual Power"
+        "Pack Identidad Power"
       ]
     },
     {
@@ -220,6 +216,7 @@
       "items": [
         "Post estático",
         "Carrusel de hasta 5 láminas",
+        "Carrusel de hasta 8 láminas",
         "Flyer premium",
         "Plantilla de PowerPoint",
         "Brochure",
@@ -230,10 +227,9 @@
       "name": "Producción audiovisual",
       "items": [
         "Edición de reel hasta 60 s",
-        "Video mixto de 30 s",
-        "Video mixto de 60 s",
         "Video corporativo de 30 s",
-        "Video corporativo de 60 s"
+        "Video corporativo de 60 s",
+        "Producción cinematográfica IA"
       ]
     },
     {
@@ -245,9 +241,7 @@
         "Web de presencia",
         "Web interactiva premium",
         "Web con integraciones",
-        "Mantenimiento puntual",
-        "Soporte básico · mensual",
-        "Soporte avanzado · mensual"
+        "Mantenimiento puntual"
       ]
     },
     {
@@ -255,17 +249,16 @@
       "items": [
         "Avatar visual IA",
         "Microreel IA de 10 s",
-        "Video IA de 30 s",
-        "Video IA de 60 s",
+        "Video Power IA de 30 s",
+        "Video Power IA de 60 s",
         "Locución IA de hasta 60 s",
-        "Producción cinematográfica IA",
         "Locución IA de más de 1 a 3 min"
       ]
     },
     {
       "name": "Publicidad digital",
       "items": [
-        "Configuración de Meta Ads",
+        "Lanzamiento de anuncio",
         "Lanzamiento de Meta Ads",
         "Gestión de pauta · mensual"
       ]
@@ -274,10 +267,9 @@
       "name": "Automatización",
       "items": [
         "Configuración de Brevo",
-        "Bienvenida automática",
         "Integración de agenda",
         "Integración de pagos",
-        "Secuencia de 5 correos",
+        "Implementación de email marketing",
         "Embudo automatizado",
         "Automatización de procesos"
       ]
@@ -285,9 +277,7 @@
     {
       "name": "Consultoría estratégica",
       "items": [
-        "Sesión Growth",
-        "Auditoría digital",
-        "Estrategia digital de marca"
+        "Sesión Growth · Power Digital"
       ]
     }
   ]

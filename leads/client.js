@@ -38,7 +38,8 @@
     const payload={name:data.get('PD_NOMBRE').trim(),message:data.get('PD_CONSULTA').trim(),email:data.get('EMAIL').trim(),
       consent:data.get('PD_RESPUESTA')==='1',website:data.get('email_address_check'),version:form.dataset.version,
       topic:topic(),path:form.dataset.source};
-    if(!payload.name||!payload.message||payload.website||!payload.consent)return note('Revisa los campos y la autorización.',true);
+    if(!payload.name||payload.message.length>form.elements.PD_CONSULTA.maxLength||!payload.message||payload.website||!payload.consent)return note('Revisa los campos y la autorización.',true);
+    if(document.body.classList.contains('technology'))payload.message='Diagnóstico TI · '+payload.message;
     const signature=JSON.stringify(payload);
     if(!previous||(!pending&&previous.signature!==signature))previous={...ids(),signature};
     const {requestId,proof}=previous;

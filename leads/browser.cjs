@@ -10,7 +10,7 @@ async function check(){
  const {protect}=await import('../studio/security.mjs');
  const {integrate,release}=await import('./integration.mjs');
  const {groups}=await import('../studio/config.mjs');
- const paths=['/','/servicios/','/servicios/catalogo/',...groups.map(([key])=>'/servicios/'+key+'/')];
+ const paths=['/','/consultoria-ti/','/servicios/','/servicios/catalogo/',...groups.map(([key])=>'/servicios/'+key+'/')];
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
  try{
   for(const width of [360,390,768,1024,1440]){
@@ -58,7 +58,7 @@ async function check(){
    for(const path of paths){
     await page.goto(site+path);
     if(await page.locator('#pd-no').isVisible())await page.locator('#pd-no').click();
-    const source=path==='/servicios/catalogo/'?'/servicios/':path;
+    const source=path==='/servicios/catalogo/'||path==='/consultoria-ti/'?'/servicios/':path;
     assert.equal(await form.getAttribute('data-source'),source);
     assert.equal(await form.getAttribute('data-topic'),source.split('/')[2]||'general');
     assert.equal(await form.locator('#ok').evaluate(x=>x.checked),false);
@@ -88,9 +88,17 @@ async function check(){
      if(mode==='fail')assert.equal(await form.locator('textarea').inputValue(),'Una idea');
    }
    assert.equal(attempts.length,3);assert.equal(statusCalls,1);
+   mode='success';
+   await page.goto(site+'/consultoria-ti/');
+   await fill();
+   await form.locator('button[type=submit]:enabled').waitFor();
+   await form.evaluate(f=>f.requestSubmit());
+   await page.locator('#status').filter({hasText:'Recibimos'}).waitFor();
+   assert.equal(attempts.at(-1).message,'Diagnóstico TI · Una idea');
+   assert.equal(attempts.at(-1).path,'/servicios/');
    assert.deepEqual(errors,[]);
    await ctx.close();
-   console.log('Ocho rutas, recepción simulada, reintento y desconexión',width);
+   console.log('Nueve rutas, recepción simulada, reintento y desconexión',width);
   }
  }finally{await browser.close();}
 }

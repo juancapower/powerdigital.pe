@@ -15,7 +15,7 @@ test('CSP temprana y recursos con orígenes limitados en todas las páginas',()=
     assert(policy && html.indexOf(policy)<html.indexOf('<link'));
     assert(policy.includes("default-src 'none'") && policy.includes("base-uri 'none'"));
     const library=file==='recursos/index.html';
-    const commercial=library||file==='index.html'||/^servicios\/(?:[a-z]+\/)?index\.html$/.test(file);
+    const commercial=library||file==='consultoria-ti/index.html'||file==='index.html'||/^servicios\/(?:[a-z]+\/)?index\.html$/.test(file);
     assert.equal(html.includes('src="/preferences.js"'),commercial,file);
     assert.equal(html.includes('id="pd-choices"'),commercial,file);
     for(const origin of ['https://tracker.metricool.com/c3po.jpg','https://www.facebook.com/tr']){

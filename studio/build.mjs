@@ -1,3 +1,4 @@
+import {technology,techBanner} from './partner.mjs';
 import * as guides from './resources.mjs';
 import {resources} from '../leads/resources.mjs';
 import {growth,banner,catalogue} from './growth.mjs';
@@ -24,14 +25,14 @@ const cardPath='social/power-digital-'+createHash('sha256').update(artwork).dige
 save(cardPath,artwork);
 const card=site+'/'+cardPath;
 const cardAlt='Power Digital · Growth Partner. Impulsamos marcas con propósito.';
-const homeTitle='Power Digital | Branding, contenido con IA y diseño web en Perú';
-const summary='Growth Partner Digital en Perú. Acompañamos tu marca cada mes con estrategia, identidad, video, diseño web e inteligencia artificial. Descubre tu plan.';
+const homeTitle='Power Digital | Growth &amp; Technology Partner en Perú';
+const summary='Impulsamos marcas con propósito. Estrategia de marca, contenido con IA, publicidad, consultoría TI y transformación digital para tu negocio en Perú.';
 const business={'@type':'Organization','@id':site+'/#estudio',name:'Power Digital',legalName:company,url:site+'/',email:mail,telephone:'+51920690260',logo,slogan:'Impulsamos marcas con propósito',areaServed:'Perú',sameAs:['https://www.instagram.com/powerdigital.ai/','https://www.tiktok.com/@powerdigital.ai'],founder:{'@type':'Person',name:'JuanCa Power'}};
 const fonts='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=DM+Sans:wght@400;500;600;650;700;750&amp;family=Instrument+Serif:ital@1&amp;display=swap';
 function head(title,desc,route,schema,privatePage=false){
  const url=site+route;
- const shareTitle=route==='/'?'Power Digital | Growth Partner Digital':title;
- const shareDesc=route==='/'?'Impulsamos marcas con propósito. Branding, contenido con IA y diseño web en Perú.':desc;
+ const shareTitle=route==='/'?'Power Digital | Growth &amp; Technology Partner':title;
+ const shareDesc=route==='/'?'Impulsamos marcas con propósito. Estrategia de marca, IA, marketing digital y consultoría TI en Perú.':desc;
  return `<!doctype html>
 <html lang="es-PE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title><meta name="description" content="${desc}"><meta name="theme-color" content="#060811">
@@ -55,29 +56,30 @@ const dialogs=portable=>`<dialog aria-label="Detalle"><button class="close" aria
 <template id="privacy">${privacySummary}</template>
 <template id="film"><video playsinline controls preload="metadata" crossorigin="anonymous" width="1920" height="1080" aria-label="Power Digital · Impulsamos marcas con propósito" poster="https://res.cloudinary.com/ddn6qh7ve/video/upload/so_42.9,w_1280,q_auto/${reel.replace('.mp4','.jpg')}" src="https://res.cloudinary.com/ddn6qh7ve/video/upload/${reel}"><track kind="captions" label="Español" srclang="es" src="${portable?'data:text/vtt;charset=utf-8,'+encodeURIComponent(captions):'/reel.vtt'}"></video><p>Power Digital · Impulsamos marcas con propósito</p></template>`;
 const {nav,hero,work,studio,contact,footer}=sections;
-const styles=read('site.css')+'\n'+read('interactions.css');
+const styles=read('site.css')+'\n'+read('interactions.css')+'\n'+read('partner.css');
 function page(key=null,portable=false){
- const onHome=key===null, path=onHome?'/':route(key);
+ const onHome=key===null, tech=key==='ti', path=onHome?'/':tech?'/consultoria-ti/':route(key);
  const group=groups.find(g=>g[0]===key);
  const catalog=key==='catalogo', commercial=catalog||key==='';
- const title=onHome?homeTitle:catalog?'Catálogo de servicios y Power Ups en Perú | Power Digital':key===''?'Planes de marketing digital y servicios en Perú | Power Digital':(group?.[1]||'Estrategia para tu marca')+' en Perú | Power Digital';
- const desc=onHome?summary:catalog?'Explora servicios individuales, proyectos de marca y complementos para tu plan mensual de contenido, publicidad, web y automatización.':group?.[4]||'Descubre qué necesita tu marca y compara planes mensuales de estrategia, contenido, publicidad y automatización en Perú. Agenda una sesión gratuita.';
- const schema=onHome?[{'@type':'WebSite',name:'Power Digital',legalName:company,url:site+'/'}]:group?[{'@type':'Service',name:group[1],description:desc,url:site+path,provider:{'@id':business['@id']}}]:[{'@type':'WebPage',name:title,description:desc,url:site+path}];
- const content=onHome?hero+work+banner+services(null)+studio:catalog?catalogue(reel):key===''?growth:services(key);
- let body=nav+'<main id="principal">'+content+(key===''?'':contact)+'</main>'+footer+dialogs(portable);
- // El catálogo forma parte del mismo canal de consultas aprobado para Servicios.
- const source=catalog?route(''):path;
+ const title=onHome?homeTitle:tech?'Consultoría TI y transformación digital en Perú | Power Digital':catalog?'Catálogo de servicios y Power Ups en Perú | Power Digital':key===''?'NeuroMarketing, IA y Growth en Perú | Power Digital':(group?.[1]||'Estrategia para tu marca')+' en Perú | Power Digital';
+ const desc=onHome?summary:tech?'Solicita un diagnóstico tecnológico para tu negocio. Operaciones TI, ITIL, Microsoft 365, Google Workspace, automatización con IA y seguridad web en Perú.':catalog?'Explora servicios individuales, proyectos de marca y complementos para tu plan mensual de contenido, publicidad, web y automatización.':group?.[4]||'Impulsa tu marca con estrategia, PNL, storytelling, publicidad y contenido con IA. Haz el diagnóstico de marca y compara nuestros planes de marketing digital.';
+ const schema=onHome?[{'@type':'WebSite',name:'Power Digital',legalName:company,url:site+'/'}]:group||tech||key===''?[{'@type':'Service',name:group?.[1]||(tech?'Consultoría TI & Transformación Digital':'NeuroMarketing, IA & Growth'),description:desc,url:site+path,provider:{'@id':business['@id']}}]:[{'@type':'WebPage',name:title,description:desc,url:site+path}];
+ const content=onHome?hero+work+banner+services(null)+techBanner+studio:tech?technology:catalog?catalogue(reel):key===''?growth:services(key);
+ let body=nav+'<main id="principal">'+content+(key===''||tech?'':contact)+'</main>'+footer+dialogs(portable);
+ // El catálogo y TI usan el canal aprobado de Servicios. Las consultas TI llevan su propio asunto en el mensaje.
+ const source=catalog||tech?route(''):path;
  body=body.replace('id="brief"', 'id="brief" data-source="'+source+'" data-topic="'+(group?.[0]||'general')+'"');
- if(portable)body=body.replaceAll('href="/recursos/"','href="'+site+'/recursos/"').replaceAll('href="/servicios/','href="'+site+'/servicios/').replace(/href="\/(?=privacidad|cookies|aviso-legal|terminos|libro-de-reclamaciones)/g,'href="'+site+'/').replaceAll('href="'+agenda+'"','href="'+site+agenda+'"');
+ if(portable)body=body.replaceAll('href="/consultoria-ti/','href="'+site+'/consultoria-ti/').replaceAll('href="/recursos/"','href="'+site+'/recursos/"').replaceAll('href="/servicios/','href="'+site+'/servicios/').replace(/href="\/(?=privacidad|cookies|aviso-legal|terminos|libro-de-reclamaciones)/g,'href="'+site+'/').replaceAll('href="'+agenda+'"','href="'+site+agenda+'"');
  if(!onHome)body=body.replace(/href="#(inicio|proyectos|nosotros)"/g,'href="/#$1"');
  const css=portable?' <style>'+styles+'</style>':'<link rel="stylesheet" href="/studio.css">'+(commercial?'<link rel="stylesheet" href="/growth.css">':'');
  const script=name=>portable?'<script>'+read(name)+'</script>':'<script defer src="/'+name+'"></script>';
- const html=head(title,desc,path,schema,portable)+css+'</head><body id="inicio" class="'+(portable?'portable':onHome?'home':'catalog')+'">'+body+(onHome?script('sculpture.js'):'')+script('site.js')+(commercial?script('growth.js'):'')+'</body></html>';
+ const html=head(title,desc,path,schema,portable)+css+'</head><body id="inicio" class="'+(portable?'portable':onHome?'home':tech?'catalog technology':'catalog')+'">'+body+(onHome?script('sculpture.js'):'')+script('site.js')+(commercial?script('growth.js'):'')+'</body></html>';
  return portable?html:withPreferences(integrate(html));
 }
 for(const f of ['site.css','site.js','sculpture.js','growth.js','growth.css','preferences.js','preferences.css'])save(f==='site.css'?'studio.css':f,f==='site.css'?styles:read(f));
 if(release)save('leads.js',read('../leads/client.js'));
 save('index.html',page());
+save('consultoria-ti/index.html',page('ti'));
 writeFileSync('PowerDigital.html',page(null,true));
 for(const key of ['','catalogo',...groups.map(g=>g[0])])save(route(key).slice(1)+'index.html',page(key));
 for(const item of resources){
@@ -88,7 +90,7 @@ for(const item of resources){
 }
 for(const asset of ['resources.js','resources.css'])save(asset,read(asset));
 save('recursos/index.html',withPreferences(head(guides.title,guides.description,'/recursos/',[guides.schema])+guides.library()));
-const urls=['/',agenda,'/recursos/','/servicios/','/servicios/catalogo/',...groups.map(g=>route(g[0]))];
+const urls=['/','/consultoria-ti/',agenda,'/recursos/','/servicios/','/servicios/catalogo/',...groups.map(g=>route(g[0]))];
 save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'  <url><loc>'+site+u+'</loc></url>').join('\n')+'\n</urlset>\n');
 save('robots.txt','User-agent: *\nAllow: /\nSitemap: '+site+'/sitemap.xml\n');
 

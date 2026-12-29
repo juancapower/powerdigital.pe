@@ -16,6 +16,10 @@ import {booking,missing} from './appointments.mjs';
 import {groups,site,mail,agenda} from './config.mjs';
 import {brand,icon,services,image,logo,sections} from './layout.mjs';
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
+// Solo el ID público del flujo web verificado. Vacío mantiene Google desactivado.
+const stream='G-JFC1WRDSZ7';
+if(stream&&!/^G-[A-Z0-9]{10}$/.test(stream))throw Error('ID del flujo web inválido');
+const tracking=file=>read(file).replace('__PD_STREAM__',stream);
 const save=(name,content)=>{
   mkdirSync('dist/'+name.split('/').slice(0,-1).join('/'),{recursive:true});
   writeFileSync('dist/'+name,name.endsWith('.html')?protect(content):content);
@@ -83,8 +87,13 @@ function page(key=null,portable=false){
  const html=head(title,desc,path,schema,portable)+css+'</head><body id="inicio" class="'+(portable?'portable':onHome?'home':tech?'catalog technology':'catalog')+'">'+body+(onHome?script('sculpture.js'):'')+script('site.js')+(commercial?script('growth.js'):'')+'</body></html>';
  return portable?html:withPreferences(integrate(html));
 }
-for(const f of ['site.css','site.js','sculpture.js','growth.js','growth.css','preferences.js','preferences.css'])save(f==='site.css'?'studio.css':f,f==='site.css'?styles:f.startsWith('growth.')?read(f)+'\n'+read(f.replace('growth','diagnosis')):read(f));
+for(const f of ['site.css','site.js','sculpture.js','growth.js','growth.css','preferences.css'])save(f==='site.css'?'studio.css':f,f==='site.css'?styles:f.startsWith('growth.')?read(f)+'\n'+read(f.replace('growth','diagnosis')):read(f));
 if(release)save('leads.js',read('../leads/client.js'));
+save('medicion/index.html',`<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Medición | Power Digital</title><script defer src="/medicion/ga.js"></script></head><body></body></html>`);
+save('medicion/ga.js',tracking('ga.js'));
+save('preferences.js',tracking('preferences.js'));
 save('index.html',page());
 save('consultoria-ti/index.html',page('ti'));
 writeFileSync('PowerDigital.html',page(null,true));

@@ -1,9 +1,9 @@
 const panel = `<aside id="pd-choices" aria-labelledby="pd-choice-title" hidden>
   <span>POWER DIGITAL &nbsp; / &nbsp; PRIVACIDAD</span>
   <h2 id="pd-choice-title">Tu marca también necesita claridad.</h2>
-  <p>Con tu permiso, en Power Digital medimos visitas y descargas para mejorar tu experiencia y saber qué anuncios funcionan. Puedes seguir navegando sin aceptar. <a href="/cookies/">Ver política de cookies</a></p>
+  <p>Con tu permiso, en Power Digital medimos visitas, clics y descargas para mejorar tu experiencia y saber qué anuncios funcionan. Puedes seguir navegando sin aceptar. <a href="/cookies/">Ver política de cookies</a></p>
   <div id="pd-options" hidden>
-    <label><input type="checkbox" id="pd-analytics"><span><b>Analítica</b><br>Conocer las páginas y guías más consultadas.</span></label>
+    <label><input type="checkbox" id="pd-analytics"><span><b>Analítica</b><br>Saber qué páginas, botones y guías te interesan.</span></label>
     <label><input type="checkbox" id="pd-ads"><span><b>Publicidad</b><br>Medir qué anuncios generan interés.</span></label>
     <p>Recordamos tu elección durante 90 días en este navegador. Puedes cambiarla en el pie de página.</p>
   </div>

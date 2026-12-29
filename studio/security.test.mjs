@@ -12,10 +12,18 @@ test('CSP temprana y recursos con orígenes limitados en todas las páginas',()=
   for(const file of files.filter(x=>x.endsWith('.html'))){
     const html=read(file);
     const policy=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
-    assert(policy && html.indexOf(policy)<html.indexOf('<link'));
+    const bridge=file==='medicion/index.html';
+    assert(policy && html.indexOf(policy)<html.indexOf(bridge?'<script':'<link'));
+    assert.equal(policy.includes('https://www.googletagmanager.com/gtag/js'),bridge,file);
+    assert.equal(policy.includes('https://www.google-analytics.com'),bridge,file);
+    if(bridge){
+      assert(!html.includes('<form')&&html.includes('noindex')&&html.includes('no-referrer'));
+      assert(!read('sitemap.xml').includes('/medicion/'));
+    }
     assert(policy.includes("default-src 'none'") && policy.includes("base-uri 'none'"));
     const library=file==='recursos/index.html';
     const commercial=library||file==='consultoria-ti/index.html'||file==='index.html'||/^servicios\/(?:[a-z]+\/)?index\.html$/.test(file);
+    assert.equal(policy.split('; ').find(v=>v.startsWith('frame-src ')).includes('https://powerdigital.pe/medicion/'),commercial,file);
     assert.equal(html.includes('src="/preferences.js"'),commercial,file);
     assert.equal(html.includes('id="pd-choices"'),commercial,file);
     for(const origin of ['https://tracker.metricool.com/c3po.jpg','https://www.facebook.com/tr']){
@@ -30,7 +38,8 @@ test('CSP temprana y recursos con orígenes limitados en todas las páginas',()=
     const allowed=active?'https://challenges.cloudflare.com':null;
     const scripts=policy.split('; ').find(v=>v.startsWith('script-src '));
     assert(scripts);
-    assert(!/unsafe-|https?:|\*/.test(active?scripts.replace(allowed,''):scripts));
+    if(bridge)assert.equal(scripts,'script-src https://powerdigital.pe/medicion/ga.js https://www.googletagmanager.com/gtag/js');
+    else assert(!/unsafe-|https?:|\*/.test(active?scripts.replace(allowed,''):scripts));
     if(active){
       assert(scripts.includes(allowed));
       assert(policy.includes('connect-src '+active.origin+' '+allowed));
@@ -50,7 +59,8 @@ test('Los avisos y el formulario separan la atención de la publicidad',()=>{
   for (const file of files.filter(x=>/\.(html|js|css)$/.test(x))){
     const html = read(file);
     if(file!=='preferences.js')assert(!/facebook\.com\/tr|tracker\.metricool|1462180722314485|97f8fdb4fb3663fc9cadc3122a14de7e/i.test(html.replace(/<meta http-equiv="Content-Security-Policy"[^>]+>/,'')),file);
-    assert(!/fbq\s*\(|fbevents\.js|beTracker|googletagmanager|google-analytics|Power Digital E\.I\.R\.L\./i.test(html));
+    assert(!/fbq\s*\(|fbevents\.js|beTracker|Power Digital E\.I\.R\.L\./i.test(html));
+    if(!['medicion/index.html','medicion/ga.js'].includes(file))assert(!/googletagmanager|google-analytics/.test(html),file);
     if(!html.includes('id="brief"'))continue;
     assert(html.includes(company)&&html.includes(ruc));
     assert(html.includes('<a href="/privacidad/" data-privacy>'));

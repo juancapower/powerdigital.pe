@@ -2,7 +2,7 @@
   'use strict';
   const site='https://powerdigital.pe';
   if(location.origin!==site)return;
-  const routes=['/','/recursos/','/servicios/','/servicios/catalogo/','/servicios/marca/','/servicios/estrategia/',
+  const routes=['/','/recursos/','/consultoria-ti/','/servicios/','/servicios/catalogo/','/servicios/marca/','/servicios/estrategia/',
     '/servicios/video/','/servicios/web/','/servicios/contenido/'];
   const path=routes.find(value=>value===location.pathname);
   if(!path)return;

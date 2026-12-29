@@ -18,16 +18,19 @@ export const brand=`<a class="brand" href="#inicio" aria-label="Power Digital ·
 const label=t=>`<span class="eyebrow"><i></i>${t}</span>`;
 const nav=`<a class="jump" href="#principal">Ir al contenido</a><header><div class="wrap bar">${brand}
 <nav id="nav" aria-label="Principal">
-<a href="#inicio">Inicio</a><a href="#proyectos">Marcas</a><a href="/servicios/#servicios">Servicios</a><a href="/recursos/">Recursos</a><a href="#nosotros">Estudio</a></nav>
+<a href="#inicio">Inicio</a><a href="#proyectos">Marcas</a><a href="/servicios/#servicios">Growth</a><a href="/consultoria-ti/">Consultoría TI</a><a href="/recursos/">Recursos</a><a href="#nosotros">Estudio</a></nav>
 <a href="#contacto" class="btn outline">Hablemos ${icon('up')}</a>
 <button class="hamb" aria-label="Menú" aria-expanded="false" aria-controls="nav">${icon('menu')}${icon('close')}</button></div></header>`;
 const hero=`<section class="hero wrap" aria-labelledby="claim">
 <div class="intro">
-${label('Growth Partner Digital')}
+${label('Growth &amp; Technology Partner')}
 <h1 id="claim">Impulsamos<br>marcas con<br><em>propósito.</em></h1>
-<p>Unimos estrategia, creatividad e inteligencia artificial para acompañar el crecimiento de tu marca mes a mes.</p>
-<div class="actions"><a class="btn primary" href="/servicios/#diagnostico">Descubrir mi plan ${icon('up')}</a>
-<button class="watch" data-reel><span>${icon('play')}</span>Ver reel</button></div>
+<p>Conectamos tu marca con más personas y simplificamos el trabajo de tu equipo con tecnología.</p>
+<div class="partner-paths">
+<a class="path-growth" href="/servicios/"><span>NeuroMarketing, IA &amp; Growth</span><strong>Impulsar mi marca ${icon('up')}</strong></a>
+<a class="path-tech" href="/consultoria-ti/"><span>Consultoría TI &amp; Transformación Digital</span><strong>Diagnosticar mi operación ${icon('up')}</strong></a>
+</div>
+<button class="watch" data-reel><span>${icon('play')}</span>Ver reel</button>
 </div>
 <div class="visual">
 <div class="object"><canvas id="sculpture" width="820" height="820" aria-label="Escultura digital animada de Power Digital"></canvas></div>
@@ -54,7 +57,7 @@ export function services(active=''){
  const level=active===null?'h2':'h1';
  return `<section class="paper pad" id="${active===null?'objetivos':'servicios'}"><div class="wrap">
 <div class="section-head"><div>${label(current?.[1]||'Tu objetivo')}<${level}>¿Qué quieres <em>lograr?</em></${level}></div></div>
-<p class="mission">Combinamos la programación neurolingüística y la inteligencia artificial con <strong>tu propósito</strong> para lograr el resultado que buscas.</p>
+<p class="mission">Trabajamos con coaches, marcas personales y negocios de fitness, alimentación saludable y bienestar. Si tus servicios o productos físicos <strong>mejoran la vida de las personas</strong>, empecemos por lo que quieres lograr.</p>
 <div class="explore">
 <div class="goals" role="group" aria-label="Elige un objetivo">${groups.map(([key,,goal],i)=>`<button data-goal="${key}" aria-controls="respuesta" aria-pressed="${active===key}"><span class="object-shot"><img loading="lazy" decoding="async" alt="" width="480" height="360" src="${image(key,480)}" srcset="${image(key,240)} 240w, ${image(key,480)} 480w, ${image(key,720)} 720w" sizes="(max-width: 600px) 96px, (max-width: 980px) 21vw, 18vw"></span><small aria-hidden="true">0${i+1}</small><span class="goal-label">${goal}</span>${icon('arrow')}</button>`).join('')}</div>
 <div class="spot" id="respuesta" aria-live="polite" tabindex="-1">
@@ -64,11 +67,12 @@ ${groups.map(([key,,,title,desc])=>`<article class="${key}" ${active===key?'':'h
 }
 const studio=`<section class="paper pad" id="nosotros"><div class="wrap founder">
 <figure><img loading="lazy" src="${image(18,1260)}" alt="JuanCa Power conversando con el público en una conferencia"><figcaption>JuanCa Power <span>Fundador y CEO de Power Digital</span></figcaption></figure>
-<div>${label('El estudio')}<h2>Primero, <em>te escuchamos.</em></h2>
-<p>Somos Power Digital, un estudio creativo en Perú. Trabajamos con empresas, marcas personales y eventos que necesitan expresar con claridad qué hacen y por qué elegirlos.</p>
-<div id="enfoque"><details open><summary>01 &nbsp; Entendemos tu negocio ${icon('plus')}</summary><p>Conversamos sobre tu cliente, tu oferta y lo que hoy cuesta explicar. Elegimos una prioridad para empezar.</p></details>
-<details><summary>02 &nbsp; Diseñamos contigo ${icon('plus')}</summary><p>Te mostramos una dirección visual y una pieza de muestra. Tu opinión guía los ajustes antes de producir el resto.</p></details>
-<details><summary>03 &nbsp; Entregamos y acompañamos ${icon('plus')}</summary><p>Recibes los materiales acordados en tu carpeta de Drive. Revisamos cómo usarlos y definimos juntos el siguiente paso.</p></details></div>
+<div>${label('El estudio')}<h2>Tu marca y tu equipo,<br><em>al mismo ritmo.</em></h2>
+<p>En Power Digital unimos estrategia de marca y consultoría TI. Si una campaña llena tu agenda, también importa cómo confirmas cada cita y quién da seguimiento a cada persona.</p>
+<div class="career"><strong>Trayectoria profesional de JuanCa</strong><p>JuanCa Power aporta al estudio su experiencia en operaciones TI y gestión de incidentes en Kyndryl, Interbank y Clínica Internacional.</p></div>
+<div id="enfoque"><details open><summary>01 &nbsp; Escuchamos a tus clientes ${icon('plus')}</summary><p>Partimos de las dudas que llegan a tu equipo. Elegimos qué historia contar y qué paso facilitar, desde la primera visita hasta la compra.</p></details>
+<details><summary>02 &nbsp; Conectamos el trabajo ${icon('plus')}</summary><p>Seguimos una consulta entre tu web, tu agenda y tu equipo. Así vemos dónde se pierde información y qué conviene automatizar.</p></details>
+<details><summary>03 &nbsp; Revisamos contigo ${icon('plus')}</summary><p>Con tu equipo elegimos qué observar, como las reservas confirmadas o el tiempo de respuesta, y acordamos el siguiente cambio.</p></details></div>
 <a class="textlink" href="${agenda}">Agendar una reunión ${icon('up')}</a></div></div></section>`;
 export const inquiry=`<div class="sheets"><form id="brief" data-version="${version}" method="post" action="${brevoForm}" accept-charset="UTF-8">
 <label>Tu nombre<input required name="PD_NOMBRE" autocomplete="name" maxlength="80" placeholder="Nombre y apellido"></label>
@@ -89,6 +93,6 @@ ${inquiry}</div></section>`;
 const footer=`<footer><div class="wrap">${brand}<div class="social">
 <a href="https://www.instagram.com/powerdigital.ai/" target="_blank" rel="noopener">${social.instagram} Instagram</a>
 <a href="https://www.tiktok.com/@powerdigital.ai" target="_blank" rel="noopener">${social.tiktok} TikTok</a>
-</div><div class="legal-links"><a href="/recursos/">Guías y ebooks</a>${legalLinks}</div><small>© 2026 Power Digital · ${company} · RUC ${ruc}</small></div></footer>
+</div><div class="legal-links"><a href="/servicios/">Growth</a><a href="/consultoria-ti/">Consultoría TI</a><a href="/recursos/">Guías y ebooks</a>${legalLinks}</div><small>© 2026 Power Digital · ${company} · RUC ${ruc}</small></div></footer>
 <a class="quick" aria-label="Hablar por WhatsApp con Power Digital" href="${whatsapp}" data-wa target="_blank" rel="noopener">${social.whatsapp}<span>¿Hablamos?</span></a>`;
 export const sections={nav,hero,work,studio,contact,footer};

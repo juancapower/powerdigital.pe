@@ -119,7 +119,7 @@ function setGoal(btn,focus=false){
  for(const b of goals)b.setAttribute('aria-pressed',String(b===btn));
  for(const a of all('.spot article'))a.hidden=!btn||!a.classList.contains(btn.dataset.goal);
  const label=btn?one('.goal-label',btn).textContent:'';
- const message=label?'Hola, Power Digital. Mi objetivo es '+label.toLowerCase()+'. ¿Podemos conversar?':'Hola, Power Digital. Me gustaría conversar sobre mi marca.';
+ const message=body.matches('.technology')?'Hola, Power Digital. Me gustaría coordinar un diagnóstico tecnológico.':label?'Hola, Power Digital. Mi objetivo es '+label.toLowerCase()+'. ¿Podemos conversar?':'Hola, Power Digital. Me gustaría conversar sobre mi marca.';
  for(const link of phones){
    const url=new URL(link.href);url.searchParams.set('text',message);link.href=url.href;
  }
@@ -142,7 +142,7 @@ all('.again').forEach(btn=>btn.onclick=()=>{
 setGoal(one('[data-goal][aria-pressed=true]'));
 // Keep the floating shortcut off the form and interactive rows on narrow screens.
 const quick=one('.quick');
-const zones=all('.sheets,.goals,.spot,#enfoque,.controls,.artnav,.growth h2,.journey,.quiz,.browse,.compare,.selection,.closing,.monthly');
+const zones=all('.partner-paths,.triage,.scope-ti,.sheets,.goals,.spot,#enfoque,.controls,.artnav,.growth h2,.journey,.quiz,.browse,.compare,.selection,.closing,.monthly');
 function clearance(){
  const bubble={left:quick.offsetLeft,top:quick.offsetTop,bottom:quick.offsetTop+quick.offsetHeight};
  quick.classList.toggle('clearance',zones.some(el=>{
@@ -156,16 +156,21 @@ const links=all('nav a');
 function highlight(){
  clearance();
  let id=body.matches('.catalog')?'servicios':'inicio';
- for(const section of ['proyectos','servicios','nosotros','contacto']){
+ for(const section of ['proyectos','servicios','tecnologia','nosotros','contacto']){
   if(document.getElementById(section)?.getBoundingClientRect().top<innerHeight*.39)id=section;
  }
  links.forEach(a=>{
-  if(a.hash==='#'+id)a.setAttribute('aria-current','location');
+  if(body.matches('.technology')||id==='tecnologia'?a.pathname==='/consultoria-ti/':a.hash==='#'+id)a.setAttribute('aria-current','location');
   else a.removeAttribute('aria-current');
  });
 }
 function route(){
  const hash=location.hash;
+ const area=document.getElementById(hash.slice(1));
+ if(area?.matches('.triage details')){
+  area.open=true;
+  area.scrollIntoView({behavior:'instant'});
+ }
  if(/^#(catalogo|servicios-catalogo)(\/|$)/.test(hash)||(!hash&&new URLSearchParams(location.search).get('route')==='servicios')){
    setGoal(goals.find(b=>b.dataset.goal===hash.split('/')[1]));
    location.replace(body.matches('.home,.portable')?'#objetivos':'#servicios');
@@ -221,6 +226,20 @@ if('IntersectionObserver'in window){
 }
 
 
+
+// La selección solo se copia al pulsar el enlace de consulta. Se conserva el texto del visitante.
+for(const link of all('[data-ti]')){
+ link.addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const area=form.elements.PD_CONSULTA;
+  const subject='Me interesa '+link.dataset.ti+'. ';
+  if(!area.value.trim()||area.value===area.dataset.suggestion){
+   area.value=subject;
+   area.dataset.suggestion=subject;
+  }
+  one('input[name=PD_NOMBRE]',form).focus({preventScroll:true});
+ });
+}
 
 // Solo señales locales enumeradas. Nunca reenviar respuestas, mensajes, URL ni datos de contacto.
 function signal(event,item){

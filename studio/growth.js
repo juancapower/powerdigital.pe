@@ -20,7 +20,7 @@
   const quiz=one('.quiz'),question=one('#question'),answers=one('#answers'),advice=one('#advice');
   function navigate(){
    const hash=location.hash.slice(1);
-   const i=labels.findIndex(name=>name.toLowerCase()===hash);
+   const i=labels.findIndex(name=>name.toLowerCase().split(' ')[0]===hash);
    if(i>=0){
     activate(plans[i]);
     one('#planes').scrollIntoView();
@@ -44,7 +44,7 @@
   const focusAreas=[
    ['dar forma a tu idea','Identifica el problema que resuelves y para quién.','Descubrimiento de propósito'],
    ['posicionarte','Haz visible tu experiencia con casos de tu trabajo.','Estrategia de posicionamiento de autoridad'],
-   ['crear contenido','Convierte tus preguntas frecuentes en una serie de videos.','Guiones estratégicos'],
+   ['crear contenido','Convierte tus preguntas frecuentes en una serie de videos.','8 guiones estratégicos'],
    ['atraer clientes','Revisa el camino que va de tu publicación a la primera cita.','Landing comercial'],
    ['recuperar tiempo','Automatiza la bienvenida y el seguimiento de las consultas.','Automation'],
    ['delegar tu marketing','Define qué decisiones quieres conservar y qué puede ejecutar tu equipo.','Strategy']
@@ -55,10 +55,10 @@
   function recommend(){
    const [need,type,base,target]=responses;
    const [priority,action,complement]=focusAreas[need];
-   const plan=base===0||target===0?0:
-     target===3||need===5?3:target===2||need===1||need===3?2:1;
-   const automation=need===4&&base>0&&target!==0;
-   const name=labels[plan];
+   const identity=base===0||target===0;
+   const automation=need===4&&!identity;
+   const plan=target===3||need===5?3:target===2?2:base===1?0:1;
+   const name=identity?'Pack Identidad Power':labels[plan];
    const title=one('h2',advice);
    title.textContent='Tu punto de partida ';
    const em=document.createElement('em');
@@ -67,23 +67,23 @@
    const [diagnosis,opportunity]=all('p',advice);
    diagnosis.textContent=`En tu ${type?'empresa':'marca personal'} ${resources[base]} y buscas ${priority}. Tu prioridad en 90 días es ${goals[target]}.`;
    const nextSteps=[
-    'Empecemos por tu propósito, una identidad base y dos perfiles claros.',
-    'Planifiquemos un calendario de piezas que puedas sostener cada mes.',
-    'Unamos contenido de autoridad y un embudo básico para recibir consultas.',
-    'Coordinemos contenido, campañas y correo bajo una sola dirección.'
+    'Empieza con cuatro piezas al mes y elige si quieres grabarte.',
+    'Planifiquemos ocho piezas al mes para dos redes y revisemos su rendimiento.',
+    'Conectemos tus redes y tu web con un CRM para dar seguimiento a cada consulta.',
+    'Organicemos 16 publicaciones al mes y revisemos cada semana qué funciona.'
    ];
-   opportunity.textContent=action+' '+(automation?'Empieza por la tarea manual que más repites cada semana.':nextSteps[plan]);
-   const suggested=automation?'Mantenimiento de CRM y Email Marketing':complement;
+   opportunity.textContent=action+' '+(automation?'Empieza por la tarea manual que más repites cada semana.':identity?'Demos forma a tu identidad visual, tus dos perfiles y tu primer post.':nextSteps[plan]);
+   const suggested=automation?'Mantenimiento de CRM y secuencia de correos':complement;
    one('strong',advice).textContent='Para complementar · '+suggested;
    one('[data-draft]',advice).dataset.draft=`${em.textContent}. Mi prioridad es ${goals[target]}`;
    const link=one('.textlink',advice);
-   link.href=automation?link.dataset.automation:'#planes';
+   link.href=automation?link.dataset.automation:identity?'#identidad':'#planes';
    link.onclick=()=>{
-    if(!automation)activate(plans[plan]);
+    if(!automation&&!identity)activate(plans[plan]);
    };
-   activate(plans[plan]);
+   if(!automation&&!identity)activate(plans[plan]);
    signal('diagnostic_complete');
-   signal(automation?'solution_recommended':'plan_recommended',em.textContent);
+   signal(automation||identity?'solution_recommended':'plan_recommended',em.textContent);
   }
   function render(){
    const i=responses.length,done=i===prompts.length;

@@ -79,18 +79,25 @@ module.exports=async browser=>{
     await signal('booking_start','private');
     await signal('diagnostic_start');
     await signal('diagnostic_complete');
-    await frame.waitForFunction(()=>dataLayer.length>=9);
+    await frame.waitForFunction(()=>dataLayer.length>=10);
     const layer=await commands();
     assert(!JSON.stringify(layer).includes('private'));
     assert.equal(layer[0][2].ad_storage,'denied');
-    assert.equal(layer[2][2].page_location,base+'/');
-    assert.equal(layer[2][2].page_referrer,'');
-    assert.equal(layer[2][2].send_page_view,false);
-    assert.deepEqual(layer.slice(3).map(x=>x[1]),['page_view','plan_view','whatsapp_click','booking_start','diagnostic_start','diagnostic_complete']);
+    assert.deepEqual(layer.slice(0,4).map(x=>x[0]),['consent','set','js','config']);
+    assert.deepEqual(layer[1][1],layer[3][2]);
+    assert.equal(layer[1][1].page_location,base+'/');
+    assert.equal(layer[1][1].page_referrer,'');
+    assert.equal(layer[1][1].cookie_path,'/medicion/');
+    assert.equal(layer[1][1].cookie_prefix,'pd');
+    assert.equal(layer[1][1].send_page_view,false);
+    assert.deepEqual(layer.slice(4).map(x=>x[1]),['page_view','plan_view','whatsapp_click','booking_start','diagnostic_start','diagnostic_complete']);
     assert.equal((await ctx.cookies()).filter(c=>c.name.startsWith('pd_ga')).length,2);
+    await ctx.addCookies(['_ga','_ga_'+tags[0].searchParams.get('id').slice(2)].map(name=>({
+      name,value:'legacy',path:'/',domain:'.powerdigital.pe',secure:true
+    })));
     await click('open');await click('analytics');await click('ads');await click('save');
     await expectHits([meta]);assert(!bridge());
-    assert(!(await ctx.cookies()).some(c=>c.name.startsWith('pd_ga')));
+    assert(!(await ctx.cookies()).some(c=>c.name.includes('_ga')));
     await page.reload();await expectHits([meta]);assert.equal(tags.length,1);
     await click('open');await click('no');await page.reload();
     assert(!(await read()).analytics&&!(await read()).ads);
@@ -108,8 +115,8 @@ module.exports=async browser=>{
     await bridge().waitForFunction(()=>window.testTag);
     await signal('resource_download','private');
     for(let i=0;i<2;i++)await signal('resource_download','kit-de-marca-personal');
-    await bridge().waitForFunction(()=>dataLayer.length>=5);
-    assert.deepEqual(await bridge().evaluate(()=>dataLayer.slice(4).map(args=>args[2].resource_id)),['kit-de-marca-personal']);
+    await bridge().waitForFunction(()=>dataLayer.length>=6);
+    assert.deepEqual(await bridge().evaluate(()=>dataLayer.slice(5).map(args=>args[2].resource_id)),['kit-de-marca-personal']);
     for(let i=0;i<30&&hits.length<2;i++)await page.waitForTimeout(30);
     assert.equal(hits.length,2);hits.length=0;
     const prior=tags.length;

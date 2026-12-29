@@ -15,7 +15,20 @@
   let timer, notice, manual=preferencesLink, blocked=false;
   // gtag se ejecuta en otro documento del mismo origen, sin formularios ni enlaces.
   let frame, ready=false, pending=[];
+  function clearLegacy(){
+    if(!measurement)return;
+    // El arranque anterior del flujo pudo crear las cookies predeterminadas en la raíz.
+    try{
+      const suffix=measurement.slice(2);
+      if(!document.cookie.split('; ').some(entry=>entry.startsWith('_ga_'+suffix+'=')))return;
+      for(const name of ['_ga','_ga_'+suffix]){
+        document.cookie=name+'=; Max-Age=0; Domain=powerdigital.pe; Path=/; Secure; SameSite=Lax';
+      }
+    }catch{}
+  }
+  clearLegacy();
   function stopAnalytics(){
+    clearLegacy();
     frame?.remove();
     frame=null; ready=false; pending=[];
     if(!measurement)return;

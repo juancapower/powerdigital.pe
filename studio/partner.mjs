@@ -1,25 +1,34 @@
 import {icon,sections} from './layout.mjs';
 import {agenda} from './config.mjs';
+import {offer} from './offer.mjs';
 
 const areas=[
  ['operaciones','¿Se repiten las mismas fallas?', 'Operaciones TI',
-  'Revisamos cómo detectas y gestionas incidentes. Usamos prácticas de ITIL y observabilidad para relacionar alertas con el impacto real en tu servicio.',
-  'Un mapa de riesgos y un plan de mejora con prioridades, responsables y criterios de escalamiento.'],
- ['productividad','¿Cuesta encontrar la versión correcta?', 'Productividad',
-  'Recorremos una tarea de tu equipo en Microsoft 365 o Google Workspace. Vemos cómo comparten archivos, gestionan permisos y coordinan entregas.',
-  'Una propuesta de carpetas, accesos y reglas de colaboración que tu equipo pueda mantener.'],
+  'Revisamos cómo gestionas los incidentes de tu infraestructura y qué problemas se repiten. Con prácticas de ITIL y observabilidad, identificamos qué alertas afectan a tus clientes y a quién avisar.',
+  'Un mapa de riesgos y un plan de mejora continua con prioridades, responsables y criterios de escalamiento.'],
+ ['productividad','¿Cuesta encontrar la versión correcta de un archivo?', 'Productividad empresarial',
+  'Revisamos una tarea de tu equipo y cómo comparten archivos, correos y permisos. También ofrecemos capacitación práctica en Microsoft 365 o Google Workspace.',
+  'El diagnóstico incluye una propuesta de organización, accesos y reglas de colaboración.'],
  ['procesos','¿Copias los mismos datos entre sistemas?', 'IA y automatización',
-  'Seguimos un pedido o una reserva desde el formulario hasta tu CRM. Evaluamos qué procesos integrar, dónde puede ayudar la IA y qué decisiones conviene que revise una persona.',
-  'El diseño de un flujo con herramientas, puntos de revisión y una primera automatización recomendada.'],
- ['seguridad','¿Tu web y tus canales inspiran confianza?', 'Seguridad web',
-  'Revisamos de forma preventiva los accesos, formularios, actualizaciones y copias de respaldo dentro del alcance autorizado. Consideramos riesgos actuales como el phishing y la suplantación de tu marca.',
-  'Un diagnóstico de confianza digital con recomendaciones priorizadas por impacto y esfuerzo.']
+  'Seguimos un pedido o una reserva hasta tu CRM para evaluar qué procesos integrar. Si buscas capacitar a tu equipo en IA, trabajamos con un ejemplo de tu negocio.',
+  'El diagnóstico incluye un mapa del proceso, puntos de control y una primera automatización recomendada. La implementación se evalúa aparte.'],
+ ['seguridad','¿Tu web y tus canales inspiran confianza?', 'Seguridad web y confianza digital',
+  'Con tu autorización, revisamos de forma preventiva accesos, formularios, actualizaciones y respaldos. Consideramos riesgos como la suplantación de tu marca y el robo de credenciales mediante correos falsos.',
+  'Recomendaciones de seguridad web y confianza digital ordenadas por impacto y esfuerzo.'],
+ ['soporte','¿Quién te ayuda con la web o el correo?', 'Acompañamiento tecnológico',
+  'Puedes consultar una decisión tecnológica, solicitar un ajuste remoto de tu web, correo, hosting o dominio, o contratar soporte mensual para ajustes web.',
+  'En consultoría, definimos los próximos pasos. Para el soporte, acordamos las tareas, los tiempos y el horario de atención antes de empezar.']
 ];
+
+const planLink=(id,copy)=>{
+ const plan=offer.plans.find(item=>item.id===id);
+ return `<a href="/servicios/#${plan.slug}"><strong>${plan.name} ${icon('up')}</strong><span>${copy}</span></a>`;
+};
 
 export const techBanner=`<section class="monthly wrap tech-overview" id="tecnologia">
 <div><span class="eyebrow"><i></i>Consultoría TI &amp; Transformación Digital</span>
 <h2>Tu negocio, <em>por dentro.</em></h2>
-<p>Cuando crecen las consultas o los pedidos, ¿en qué parte se atasca el trabajo? Elige una situación y conoce el alcance del diagnóstico.</p>
+<p>Si cada pedido exige copiar datos, revisar correos y llamar a otra persona, tu equipo pierde tiempo. Elige qué te gustaría simplificar.</p>
 <a class="textlink" href="/consultoria-ti/">Conocer Consultoría TI ${icon('up')}</a></div>
 <div>${areas.map(([key,question,topic])=>`<a href="/consultoria-ti/#${key}"><strong>${topic}</strong><span>${question}</span>${icon('up')}</a>`).join('')}</div>
 </section>`;
@@ -66,17 +75,23 @@ const consult=sections.contact
 export const technology=`<section class="ti-hero wrap">
 <div><span class="eyebrow"><i></i>Consultoría TI &amp; Transformación Digital</span>
 <h1>Menos fricción.<br>Más tiempo para<br><em>tus clientes.</em></h1>
-<p>Desde una reserva que se pierde hasta una falla que se repite. Revisamos cómo trabaja tu equipo y te ayudamos a decidir qué simplificar, integrar o proteger primero.</p>
+<p>JuanCa aporta su experiencia en operaciones TI de grandes empresas a los retos de pymes y emprendedores. Te ayudamos a decidir qué simplificar, integrar o proteger primero.</p>
 <a class="btn primary" href="#diagnostico-ti">Iniciar diagnóstico TI ${icon('down')}</a></div>
 ${stack}</section>
 <section class="paper pad" id="diagnostico-ti"><div class="wrap triage">
 <div><span class="eyebrow"><i></i>Diagnóstico tecnológico</span><h2>¿Qué frena a <em>tu equipo?</em></h2>
-<p>Elige una situación para ver qué revisaríamos contigo y qué recibirías al contratar el diagnóstico.</p></div>
+<p>Elige una situación para conocer el alcance de cada servicio y qué recibirías al contratarlo.</p>
+<a class="textlink" href="/servicios/catalogo/#tecnologia">Explorar servicios TI ${icon('up')}</a></div>
 <div>${areas.map(([key,question,topic,description,delivery],i)=>`<details id="${key}" name="priority"${i===0?' open':''}>
 <summary><small>0${i+1} / ${topic}</small><span>${question} ${icon('plus')}</span></summary>
 <p>${description}</p><p><strong>Entregable</strong> · ${delivery}</p>
-<a class="textlink" href="#contacto" data-ti="${topic}">Consultar por ${topic} ${icon('up')}</a></details>`).join('')}</div>
+<a class="textlink" href="#contacto" data-ti="${key==='seguridad'?'Seguridad web':topic}">Consultar sobre este servicio ${icon('up')}</a></details>`).join('')}</div>
 </div></section>
-<section class="wrap scope-ti"><div><h2>Un alcance <em>claro.</em></h2>
-<p>En la primera conversación definimos el problema. Antes de empezar, acordamos sistemas, plazos, inversión y horario de atención. La implementación y el soporte se cotizan por separado.</p></div>
-<a href="${agenda}" class="btn outline">Agendar diagnóstico TI ${icon('up')}</a></section>${consult}`;
+<section class="wrap scope-ti">
+<div><span class="eyebrow"><i></i>Consultoría y soporte</span><h2>Un alcance <em>claro.</em></h2>
+<p>En la primera conversación definimos el problema. Acordamos qué sistemas revisar, los plazos y el horario de atención. Las licencias y renovaciones se evalúan por separado.</p>
+<a href="${agenda}" class="btn outline">Agendar diagnóstico TI ${icon('up')}</a></div>
+<div class="ti-plans"><h3>¿También necesitas ayuda con tu marca?</h3>
+${planLink('PMMKTIT','Para mantener tus redes activas y contar con soporte TI remoto cada mes.')}
+${planLink('PMGROW','Para conectar campañas, web, CRM y seguimiento de clientes con tu operación tecnológica.')}
+</div></section>${consult}`;

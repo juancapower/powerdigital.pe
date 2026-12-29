@@ -25,10 +25,10 @@ const hero=`<section class="hero wrap" aria-labelledby="claim">
 <div class="intro">
 ${label('Growth &amp; Technology Partner')}
 <h1 id="claim">Impulsamos<br>marcas con<br><em>propósito.</em></h1>
-<p>Conectamos tu marca con más personas y simplificamos el trabajo de tu equipo con tecnología.</p>
+<p>Creamos tu identidad, te ayudamos a captar clientes y conectamos la tecnología que sostiene tu crecimiento.</p>
 <div class="partner-paths">
 <a class="path-growth" href="/servicios/"><span>NeuroMarketing, IA &amp; Growth</span><strong>Impulsar mi marca ${icon('up')}</strong></a>
-<a class="path-tech" href="/consultoria-ti/"><span>Consultoría TI &amp; Transformación Digital</span><strong>Diagnosticar mi operación ${icon('up')}</strong></a>
+<a class="path-tech" href="/consultoria-ti/"><span>Consultoría TI &amp; Transformación Digital</span><strong>Optimizar mi negocio ${icon('up')}</strong></a>
 </div>
 <button class="watch" data-reel><span>${icon('play')}</span>Ver reel</button>
 </div>
@@ -57,7 +57,7 @@ export function services(active=''){
  const level=active===null?'h2':'h1';
  return `<section class="paper pad" id="${active===null?'objetivos':'servicios'}"><div class="wrap">
 <div class="section-head"><div>${label(current?.[1]||'Tu objetivo')}<${level}>¿Qué quieres <em>lograr?</em></${level}></div></div>
-<p class="mission">Trabajamos con coaches, marcas personales y negocios de fitness, alimentación saludable y bienestar. Si tus servicios o productos físicos <strong>mejoran la vida de las personas</strong>, empecemos por lo que quieres lograr.</p>
+<p class="mission">Acompañamos a emprendedores, coaches, terapeutas y conferencistas que construyen su marca personal. Trabajamos con empresas de salud, bienestar, fitness y alimentación saludable, y con quienes ofrecen servicios o productos físicos que <strong>mejoran la vida de las personas.</strong></p>
 <div class="explore">
 <div class="goals" role="group" aria-label="Elige un objetivo">${groups.map(([key,,goal],i)=>`<button data-goal="${key}" aria-controls="respuesta" aria-pressed="${active===key}"><span class="object-shot"><img loading="lazy" decoding="async" alt="" width="480" height="360" src="${image(key,480)}" srcset="${image(key,240)} 240w, ${image(key,480)} 480w, ${image(key,720)} 720w" sizes="(max-width: 600px) 96px, (max-width: 980px) 21vw, 18vw"></span><small aria-hidden="true">0${i+1}</small><span class="goal-label">${goal}</span>${icon('arrow')}</button>`).join('')}</div>
 <div class="spot" id="respuesta" aria-live="polite" tabindex="-1">
@@ -68,10 +68,10 @@ ${groups.map(([key,,,title,desc])=>`<article class="${key}" ${active===key?'':'h
 const studio=`<section class="paper pad" id="nosotros"><div class="wrap founder">
 <figure><img loading="lazy" src="${image(18,1260)}" alt="JuanCa Power conversando con el público en una conferencia"><figcaption>JuanCa Power <span>Fundador y CEO de Power Digital</span></figcaption></figure>
 <div>${label('El estudio')}<h2>Tu marca y tu equipo,<br><em>al mismo ritmo.</em></h2>
-<p>En Power Digital unimos estrategia de marca y consultoría TI. Si una campaña llena tu agenda, también importa cómo confirmas cada cita y quién da seguimiento a cada persona.</p>
+<p>Una persona ve tu video, consulta por un servicio y reserva una cita. En Power Digital unimos creatividad, comportamiento humano y gestión tecnológica para cuidar cada paso de esa experiencia.</p>
 <div class="career"><strong>Trayectoria profesional de JuanCa</strong><p>JuanCa Power aporta al estudio su experiencia en operaciones TI y gestión de incidentes en Kyndryl, Interbank y Clínica Internacional.</p></div>
-<div id="enfoque"><details open><summary>01 &nbsp; Escuchamos a tus clientes ${icon('plus')}</summary><p>Partimos de las dudas que llegan a tu equipo. Elegimos qué historia contar y qué paso facilitar, desde la primera visita hasta la compra.</p></details>
-<details><summary>02 &nbsp; Conectamos el trabajo ${icon('plus')}</summary><p>Seguimos una consulta entre tu web, tu agenda y tu equipo. Así vemos dónde se pierde información y qué conviene automatizar.</p></details>
+<div id="enfoque"><details open><summary>01 &nbsp; Escuchamos a tus clientes ${icon('plus')}</summary><p>Partimos de preguntas reales. Con herramientas de programación neurolingüística (PNL) y storytelling, convertimos esas dudas en historias que explican el valor de tu marca.</p></details>
+<details><summary>02 &nbsp; Conectamos el trabajo ${icon('plus')}</summary><p>Trazamos el recorrido desde tu anuncio hasta la reserva. Definimos dónde conectar tu web, tu agenda y tu CRM, y qué tareas automatizar con ayuda de la IA.</p></details>
 <details><summary>03 &nbsp; Revisamos contigo ${icon('plus')}</summary><p>Con tu equipo elegimos qué observar, como las reservas confirmadas o el tiempo de respuesta, y acordamos el siguiente cambio.</p></details></div>
 <a class="textlink" href="${agenda}">Agendar una reunión ${icon('up')}</a></div></div></section>`;
 export const inquiry=`<div class="sheets"><form id="brief" data-version="${version}" method="post" action="${brevoForm}" accept-charset="UTF-8">

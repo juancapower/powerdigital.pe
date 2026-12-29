@@ -7,7 +7,7 @@ module.exports=async browser=>{
  for(const width of [320,390,1440]){
    const ctx=await browser.newContext({viewport:{width,height:780},reducedMotion:'reduce'});
    try{
-    const errors=[],hits=[];
+    const errors=[],hits=[],tags=[];
     await ctx.route('**/*',async r=>{
       const request=r.request(),u=new URL(request.url());
       if(request.method()!=='GET')errors.push('Método no autorizado');
@@ -16,9 +16,22 @@ module.exports=async browser=>{
         hits.push(u);
         return r.fulfill({status:204});
       }
+      if(u.hostname==='www.googletagmanager.com'){
+        if(request.headers().referer||request.resourceType()!=='script'||u.pathname!=='/gtag/js'||
+           request.frame().url()!==base+'/medicion/'||!/^\?id=G-[A-Z0-9]+$/.test(u.search))errors.push('Etiqueta inesperada');
+        tags.push(u);
+        const suffix=u.searchParams.get('id').slice(2);
+        return r.fulfill({contentType:'text/javascript',body:
+          "window.testTag=true;document.cookie='pd_ga=a; Path=/medicion/; Secure';document.cookie='pd_ga_"+suffix+"=b; Path=/medicion/; Secure';"});
+      }
       if(/facebook|metricool|analytics|googletagmanager/.test(u.hostname))errors.push(u.hostname);
       if(u.origin!==base)return r.abort();
       const file=path.join('dist',u.pathname,u.pathname.endsWith('/')?'index.html':'');
+      // Durante la configuración se prueba en memoria sin publicar un identificador ficticio.
+      if(['/preferences.js','/medicion/ga.js'].includes(u.pathname)){
+        const body=fs.readFileSync(file,'utf8').replace("measurement=''","measurement='G-TEST000000'").replace("id=''","id='G-TEST000000'");
+        return r.fulfill({contentType:'text/javascript',body});
+      }
       return fs.existsSync(file)?r.fulfill({path:file}):r.abort();
     });
     const page=await ctx.newPage();
@@ -47,13 +60,38 @@ module.exports=async browser=>{
     assert(!await page.isChecked('#pd-analytics')&&!await page.isChecked('#pd-ads'));
     assert(await page.evaluate(()=>{const b=document.querySelector('#pd-choices');return b.scrollWidth<=b.clientWidth}));
     await page.locator('#pd-choices').screenshot({path:'verificacion/choices'+width+'.png'});
-    await expectHits([]);
+    await expectHits([]);assert.equal(tags.length,0);
     await click('analytics');await click('save');
     assert((await read()).analytics&&!(await read()).ads);
     await expectHits([metricool]);
+    const bridge=()=>page.frames().find(f=>f.url()===base+'/medicion/');
+    for(let i=0;i<60&&!tags.length;i++)await page.waitForTimeout(30);
+    assert.equal(tags.length,1,JSON.stringify(errors));
+    const frame=bridge();
+    assert.equal(await frame.evaluate(()=>document.forms.length),0);
+    assert.equal(await page.evaluate(()=>typeof window.dataLayer),'undefined');
+    const commands=()=>frame.evaluate(()=>dataLayer.map(args=>Array.from(args)));
+    const signal=(event,item)=>page.evaluate(detail=>document.dispatchEvent(new CustomEvent('power:journey',{detail})),{event,item});
+    await signal('form_submit','private');
+    await signal('plan_view','private');
+    await signal('plan_view','PMFLEX');
+    await signal('whatsapp_click','private@example.org');
+    await signal('booking_start','private');
+    await signal('diagnostic_start');
+    await signal('diagnostic_complete');
+    await frame.waitForFunction(()=>dataLayer.length>=9);
+    const layer=await commands();
+    assert(!JSON.stringify(layer).includes('private'));
+    assert.equal(layer[0][2].ad_storage,'denied');
+    assert.equal(layer[2][2].page_location,base+'/');
+    assert.equal(layer[2][2].page_referrer,'');
+    assert.equal(layer[2][2].send_page_view,false);
+    assert.deepEqual(layer.slice(3).map(x=>x[1]),['page_view','plan_view','whatsapp_click','booking_start','diagnostic_start','diagnostic_complete']);
+    assert.equal((await ctx.cookies()).filter(c=>c.name.startsWith('pd_ga')).length,2);
     await click('open');await click('analytics');await click('ads');await click('save');
-    await expectHits([meta]);
-    await page.reload();await expectHits([meta]);
+    await expectHits([meta]);assert(!bridge());
+    assert(!(await ctx.cookies()).some(c=>c.name.startsWith('pd_ga')));
+    await page.reload();await expectHits([meta]);assert.equal(tags.length,1);
     await click('open');await click('no');await page.reload();
     assert(!(await read()).analytics&&!(await read()).ads);
     await expectHits([]);
@@ -65,14 +103,27 @@ module.exports=async browser=>{
       await page.goto(base+route+'?secret=private#contacto');
       await expectHits([meta,metricool],route);
     }
-    for(const route of ['/cookies/','/agenda/','/libro-de-reclamaciones/','/anatoliazapata/','/privacidad/','/404.html']){
+    await page.goto(base+'/recursos/?secret=private');
+    await expectHits([metricool,meta],'/recursos/');
+    await bridge().waitForFunction(()=>window.testTag);
+    await signal('resource_download','private');
+    for(let i=0;i<2;i++)await signal('resource_download','kit-de-marca-personal');
+    await bridge().waitForFunction(()=>dataLayer.length>=5);
+    assert.deepEqual(await bridge().evaluate(()=>dataLayer.slice(4).map(args=>args[2].resource_id)),['kit-de-marca-personal']);
+    for(let i=0;i<30&&hits.length<2;i++)await page.waitForTimeout(30);
+    assert.equal(hits.length,2);hits.length=0;
+    const prior=tags.length;
+    for(const route of ['/medicion/','/cookies/','/agenda/','/libro-de-reclamaciones/','/anatoliazapata/','/privacidad/','/404.html']){
       await page.goto(base+route);assert(!await visible('choices'));await expectHits([]);
     }
     await page.goto(base+'/#preferencias');assert(await visible('options'));await expectHits([]);
+    assert.equal(tags.length,prior);
     const tab=await ctx.newPage();await tab.goto(base);await expectHits([metricool,meta]);
     await click('no');await tab.click('#pd-open');assert(!await tab.isChecked('#pd-ads'));
     await tab.close();
-    await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({version:2,time:Date.now()-90*86400000,analytics:true,ads:true})),key);
+    await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({version:2,time:Date.now(),analytics:true,ads:true})),key);
+    await page.goto(base);assert(await visible('choices'));assert.equal(await read(),null);
+    await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({version:3,time:Date.now()-90*86400000,analytics:true,ads:true})),key);
     await page.goto(base);assert(await visible('choices'));assert.equal(await read(),null);
     await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('blocked')}}));
     await page.goto(base);await click('yes');assert.match(await page.innerText('#pd-choice-status'),/desactivada/);

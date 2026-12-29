@@ -1,42 +1,123 @@
 [
-  ["PZA","DISENO","Pieza Power","Diseñamos una pieza gráfica para tu próxima publicación con los colores y tipografías de tu marca."],
-  ["ED60","VIDEO","Solo Edición 60","Envíanos tu grabación y la convertimos en un video de hasta 60 segundos listo para compartir."],
-  ["CARR","DISENO","Carrusel Power","Explica una idea, presenta un servicio o responde una duda en 3 a 5 láminas."],
-  ["PERFIL","CONTENIDO","Perfil Social Power","Organizamos tus perfiles sociales para que quien te encuentre entienda qué ofreces y cómo contactarte."],
-  ["GROW","CONSULTORIA","Sesión Growth","Revisamos tu presencia digital contigo y elegimos qué mejorar primero según tus objetivos."],
-  ["ADSSET","PUBLICIDAD","Meta Ads Setup","¿Ya tienes el anuncio? Configuramos la campaña inicial en Meta Ads con tu pieza."],
-  ["AVATAR","IDENTIDAD","Avatar Visual IA","Creamos un personaje digital con la estética de tu marca."],
-  ["VIA30","VIDEO","Video IA 30","Mostramos tu producto o idea en un video de 30 segundos con escenas generadas por IA."],
-  ["VMIX30","VIDEO","Video Mixto Power 30","Combinamos tus imágenes con recursos audiovisuales autorizados en una pieza de 30 segundos."],
-  ["VIA60","VIDEO","Video IA 60","Contamos la historia de tu producto o marca en 60 segundos con escenas creadas con IA."],
-  ["VMIX60","VIDEO","Video Mixto Power 60","Unimos grabaciones y material de apoyo en una historia de hasta un minuto."],
-  ["IDBASE","IDENTIDAD","Identidad Visual Base","Definimos una base visual para que tu marca se vea coherente desde el primer día."],
-  ["IDPOWER","IDENTIDAD","Identidad Power","Creamos una identidad visual que tu equipo pueda aplicar en redes, presentaciones y piezas comerciales."],
-  ["ADSLAU","PUBLICIDAD","Meta Ads Launch","Diseñamos las piezas y ponemos en marcha tu primera campaña en Meta Ads."],
-  ["CATWEB","WEB","Catálogo Web Power","Tus clientes exploran la oferta desde el celular y te contactan para comprar. El catálogo no procesa pagos."],
-  ["CATPDF","DISENO","Catálogo Power PDF","Organizamos tu oferta en un PDF fácil de compartir por correo o WhatsApp."],
-  ["BROCH","DISENO","Brochure Power","Una presentación comercial de tu marca para enviar a un posible cliente después de una reunión."],
-  ["LAND","WEB","Landing Power","Una página enfocada en una sola oferta y una acción clara, como reservar o pedir una cotización."],
-  ["WEBPRES","WEB","Web Presencia Power","Presenta tu empresa, explica tus servicios y ofrece una vía directa para contactarte."],
-  ["WEBAPP","WEB","Sistema Web Power","Construimos una aplicación a medida. Definimos contigo quién entra, qué datos necesita y qué tareas podrá realizar."],
-  ["GPERF","PUBLICIDAD","Growth Performance","Elegimos un objetivo de crecimiento y acordamos el trabajo y los indicadores que vamos a revisar."],
-  ["PKED3","VIDEO","Pack 3 Ediciones","Tres videos cortos editados con el mismo estilo a partir de tus grabaciones."],
-  ["PKCONT","CONTENIDO","Pack Contenido Power","Combinamos piezas gráficas y videos para empezar a publicar con una línea visual común."],
-  ["PKINI","IDENTIDAD","Pack Inicio Power","Preparamos tu base visual y ajustamos tus perfiles para el lanzamiento de tu marca."],
-  ["PKMAR","IDENTIDAD","Pack Marca Personal","Definimos tu identidad y creamos contenido inicial para presentarte como profesional."],
-  ["PKMARP","IDENTIDAD","Pack Marca Personal Power","Desarrollamos tu sistema visual y las primeras piezas para comunicar tu propuesta personal."],
-  ["PKCRE","CONTENIDO","Pack Creador Power","Preparamos la imagen y los contenidos de lanzamiento de tu proyecto como creador o emprendedor."],
-  ["PMVIS","CONTENIDO","Plan Mensual Visual Power","Diseño continuo y acompañamiento mensual para mantener la identidad de tu marca en cada publicación."],
-  ["PMFLEX","CONTENIDO","Plan Mensual Growth Flex Power","Combinamos diseño y video cada mes según tu calendario y prioridades."],
-  ["PMPART","CONTENIDO","Plan Mensual Growth Partner Power","Trabajamos junto a tu equipo para planificar, producir y revisar las acciones de crecimiento cada mes."],
-  ["PPT","DISENO","PPT Power","Una plantilla editable de PowerPoint con la identidad de tu marca, lista para tu próxima presentación."],
-  ["LANDMINI","WEB","Mini Landing Power","Adaptamos una sección de tu web para captar consultas con un formulario y una confirmación."],
-  ["WEBMANT","WEB","Mantenimiento Web Power","Actualizamos contenido puntual de tu web existente. El alcance excluye rediseños y nuevas funciones."],
-  ["FLYART","DISENO","Flyer Premium Artesanal","Diseñamos un flyer a medida con fotografía real, fotomontaje y retoque."],
-  ["FLYACT","DISENO","Actualización de Flyer","Cambiamos datos como la fecha, el precio o el lugar en un flyer ya aprobado."],
-  ["REX","VIDEO","Retoque Express","Ajustamos un video que ya tienes editado y preparamos su portada y programación."],
-  ["VIA10","VIDEO","Microreel Power IA","Animamos una imagen en una sola escena de hasta 10 segundos, con texto y música."],
-  ["VOZIA60","AUDIO","Voz IA Power · Hasta 1 minuto","Convertimos tu guion aprobado en una locución con IA de hasta un minuto."],
-  ["VOZIA180","AUDIO","Voz IA Power · Más de 1 y hasta 3 minutos","Producimos una voz con IA para un guion aprobado de entre uno y tres minutos."],
-  ["PMESENCIAL","CONTENIDO","Plan mensual Esencial","Dos carruseles y dos publicaciones con sus textos, más hasta 45 minutos de soporte remoto al mes."]
+  {
+    "slug": "identidad",
+    "name": "Identidad y diseño",
+    "items": [
+      {"id":"IDBASE","name":"Identidad visual base","desc":"Ficha de marca con logo, tipografía y colores. Incluye archivos del logo en alta resolución tras aprobar la dirección visual."},
+      {"id":"PERFIL","name":"Optimización de 1 perfil","desc":"Biografía, imagen, portada y enlace de contacto de un perfil en una red social."},
+      {"id":"PZA","name":"Post estático","desc":"1 pieza gráfica en un formato, lista para publicar."},
+      {"id":"CARR5","name":"Carrusel de hasta 5 láminas","desc":"Diseño y exportación de un carrusel de hasta 5 láminas."},
+      {"id":"CARR8","name":"Carrusel de hasta 8 láminas","desc":"Diseño y exportación de un carrusel de hasta 8 láminas."},
+      {"id":"FLYART","name":"Flyer premium","desc":"Diseño editable con archivo fuente e impresión prevista en CMYK."},
+      {"id":"PPT","name":"Plantilla de PowerPoint","desc":"Plantilla editable con portada, secciones y diseños reutilizables a partir de tu identidad visual."},
+      {"id":"BROCH","name":"Brochure","desc":"Diseño editorial de hasta 10 páginas y entrega en PDF."},
+      {"id":"CATPDF","name":"Catálogo PDF","desc":"Portada, fichas de productos y PDF de hasta 10 páginas en total."},
+      {"id":"AVATAR","name":"Avatar visual IA","desc":"Un concepto de avatar (modelo digital, avatar personal o mascota) y 3 imágenes en los formatos acordados."}
+    ]
+  },
+  {
+    "slug": "audiovisual",
+    "name": "Contenido y producción audiovisual",
+    "items": [
+      {"id":"VIA10","name":"Microreel IA de 10 s","desc":"Un video de hasta 10 s generado con IA."},
+      {"id":"ED60","name":"Edición de reel hasta 60 s","desc":"Edición de hasta 60 s con material del cliente, cortes, música y subtítulos."},
+      {"id":"VP30","name":"Video Power de 30 s","desc":"Video de hasta 30 s en un formato. Según el guion, combinamos tus fotos o videos con escenas creadas con IA y recursos de internet con licencia o permiso de uso."},
+      {"id":"VP60","name":"Video Power de 60 s","desc":"Video de hasta 60 s en un formato. Según el guion, combinamos tus fotos o videos con escenas creadas con IA y recursos de internet con licencia o permiso de uso."},
+      {"id":"VCOR30","name":"Video corporativo de 30 s","desc":"Una producción de hasta 30 s con guion y dirección creativa. Entregamos el mismo video en horizontal 16:9 y adaptado en vertical 9:16 para redes."},
+      {"id":"VCOR60","name":"Video corporativo de 60 s","desc":"Una producción de hasta 60 s con guion y dirección creativa. Entregamos el mismo video en horizontal 16:9 y adaptado en vertical 9:16 para redes."},
+      {"id":"CINEIA","name":"Producción cinematográfica IA","desc":"Dirección visual, generación de escenas con IA y montaje final."},
+      {"id":"VOZIA60","name":"Locución IA de hasta 60 s","desc":"Un archivo de audio con voz sintética de hasta 60 s."},
+      {"id":"VOZIA180","name":"Locución IA de más de 1 a 3 min","desc":"Un archivo de voz sintética de más de 60 s y hasta 180 s."},
+      {"id":"HIST5","name":"5 historias para redes","desc":"5 diseños para historias en formato vertical."},
+      {"id":"GUI8","name":"8 guiones estratégicos","desc":"8 guiones con apertura, desarrollo y llamada a la acción."},
+      {"id":"CALH","name":"Calendario mensual de historias","desc":"Calendario de temas y fechas para un mes de historias."},
+      {"id":"BIL4","name":"Adaptación bilingüe de 4 contenidos","desc":"Adaptación de 4 contenidos a un segundo idioma."},
+      {"id":"COB","name":"Cobertura digital de lanzamiento","desc":"Cobertura digital del lanzamiento según fechas y canales acordados."},
+      {"id":"FOTO5","name":"Sesión fotográfica virtual de 5 imágenes","desc":"5 imágenes de una sesión fotográfica virtual."}
+    ]
+  },
+  {
+    "slug": "web",
+    "name": "Web y experiencias digitales",
+    "items": [
+      {"id":"LANDMINI","name":"Mini landing","desc":"Adaptación de una sección o página de una web existente."},
+      {"id":"LAND","name":"Landing comercial","desc":"Una página de venta con presentación de la oferta y llamada a la acción."},
+      {"id":"CATWEB","name":"Catálogo web","desc":"Catálogo digital navegable. La cantidad de productos se acuerda al cotizar."},
+      {"id":"WEBPRES","name":"Web de presencia","desc":"Sitio institucional con páginas de presentación, servicios y contacto."},
+      {"id":"WEBINT","name":"Web interactiva premium","desc":"Web con navegación e interacciones personalizadas según el proyecto."},
+      {"id":"WEBAPP","name":"Web con integraciones","desc":"Sitio web conectado con los sistemas acordados en la propuesta."},
+      {"id":"WEBMANT","name":"Mantenimiento puntual","desc":"Una intervención de hasta 30 min sobre web existente."},
+      {"id":"AGENDA","name":"Integración de agenda","desc":"Integración de una agenda de reservas en el sitio web existente."},
+      {"id":"PAGOS","name":"Integración de pagos","desc":"Integración de un medio de pago en la web."},
+      {"id":"WSP","name":"Integración de WhatsApp","desc":"Acceso directo a WhatsApp desde el sitio web."},
+      {"id":"SEO","name":"Optimización SEO inicial","desc":"Revisión y ajustes iniciales de posicionamiento en buscadores."}
+    ]
+  },
+  {
+    "slug": "publicidad",
+    "name": "Publicidad y analítica",
+    "items": [
+      {"id":"PROMO","name":"Promoción simple en TikTok o Meta","desc":"Impulso de 1 publicación existente con cuenta, público y presupuesto ya definidos. Sin crear una campaña nueva."},
+      {"id":"ADSSET","name":"Configuración de cuenta publicitaria","desc":"Configuración de una cuenta publicitaria."},
+      {"id":"ADSUNI","name":"Lanzamiento de anuncio","desc":"Configuración y lanzamiento de un anuncio en Meta Ads o TikTok Ads con una pieza existente. La inversión en pauta se paga aparte."},
+      {"id":"ADSLAU","name":"Lanzamiento de Meta Ads","desc":"Configuración y lanzamiento en Meta Ads, 1 Video Power de 30 s, 1 post estático y revisión inicial. Pauta aparte."},
+      {"id":"ADS1","name":"Pauta · 1 campaña · recurrente mensual","desc":"Gestión y optimización de 1 campaña activa durante el mes. Pauta y producción de piezas aparte."},
+      {"id":"ADSGES","name":"Pauta · hasta 3 campañas · recurrente mensual","desc":"Gestión y optimización de hasta 3 campañas activas al mes. Presupuesto de pauta y producción de piezas aparte."},
+      {"id":"PIXEL","name":"Instalación básica de píxel","desc":"Instalación del píxel en el sitio web y revisión básica."},
+      {"id":"CONV","name":"Configuración de conversiones","desc":"Configuración de los eventos de conversión acordados."},
+      {"id":"GA4","name":"Configuración de GA4","desc":"Configuración de Google Analytics 4 para el sitio."}
+    ]
+  },
+  {
+    "slug": "automation",
+    "name": "CRM, IA y automatización",
+    "items": [
+      {"id":"BREVO","name":"Configuración de Brevo","desc":"Configuración inicial de la cuenta de Brevo para envíos."},
+      {"id":"MAIL5","name":"Email marketing · hasta 5 correos","desc":"Configuración de una secuencia automatizada de hasta 5 correos en una cuenta activa. Flujos adicionales, más correos o configuración inicial se cotizan aparte."},
+      {"id":"BIENV","name":"Bienvenida automática","desc":"Correo automático de bienvenida para nuevos contactos."},
+      {"id":"FORM","name":"Formulario conectado con Brevo","desc":"Formulario conectado a una lista de contactos en Brevo."},
+      {"id":"EMBUDO","name":"Embudo automatizado","desc":"Formulario de captación, registro del contacto y seguimiento automático."},
+      {"id":"RECORD","name":"Recordatorios automáticos","desc":"Recordatorios automáticos según canal y evento acordados."},
+      {"id":"AUTO","name":"Automatización de procesos","desc":"Automatización de un flujo de trabajo según los sistemas y pasos acordados."},
+      {"id":"BOTIA","name":"Asistente virtual IA","desc":"Configuración de un asistente para los casos de uso definidos."},
+      {"id":"MONIT","name":"Supervisión de automatizaciones · recurrente mensual","desc":"Revisión mensual de la ejecución de automatizaciones."},
+      {"id":"CRM","name":"Mantenimiento de CRM · recurrente mensual","desc":"Mantenimiento mensual de la configuración del CRM."},
+      {"id":"TPLMAIL","name":"Plantilla de correo","desc":"Diseño de una plantilla de correo reutilizable."},
+      {"id":"SEG","name":"Segmentación de contactos","desc":"Organización de contactos por criterios de segmentación acordados."}
+    ]
+  },
+  {
+    "slug": "estrategia",
+    "name": "Marca personal y estrategia",
+    "items": [
+      {"id":"GROW","name":"Sesión Growth · Power Digital","desc":"1 hora de trabajo con JuanCa Power. 50 min de videollamada sobre la marca y 10 min para preparar el resumen de próximos pasos."},
+      {"id":"DIAG","name":"Diagnóstico de marca personal","desc":"Evaluación de la marca personal y recomendaciones prioritarias."},
+      {"id":"PROPOS","name":"Taller de propósito · 60 min","desc":"Sesión independiente para definir el propósito de la marca. La conversación inicial del Pack Identidad Power es de cortesía."},
+      {"id":"NICHO","name":"Definición de nicho y cliente ideal","desc":"Definición del segmento de mercado y perfil del cliente ideal."},
+      {"id":"VALOR","name":"Propuesta de valor","desc":"Redacción de la propuesta de valor de la marca."},
+      {"id":"LINKEDIN","name":"Optimización de LinkedIn","desc":"Ajuste del titular, presentación y contenido destacado del perfil."},
+      {"id":"AUTOR","name":"Estrategia de posicionamiento de autoridad","desc":"Plan de posicionamiento con temas de autoridad y canales."},
+      {"id":"RECURSO","name":"Recurso digital de captación","desc":"Creación de un recurso descargable para captar contactos."},
+      {"id":"MASTER","name":"Diseño de masterclass","desc":"Diseño de la estructura y contenidos de una clase magistral."},
+      {"id":"CONF","name":"Presentación para conferencias","desc":"Diseño de diapositivas para una conferencia según extensión acordada."},
+      {"id":"LANZA","name":"Estrategia de lanzamiento digital","desc":"Plan de lanzamiento con fases, canales y acciones."},
+      {"id":"MENT2","name":"Mentoría estratégica · recurrente mensual","desc":"2 sesiones de 60 min al mes para revisar objetivos y acordar próximos pasos."}
+    ]
+  },
+  {
+    "slug": "tecnologia",
+    "name": "Consultoría y soporte TI",
+    "items": [
+      {"id":"TI60","name":"Consultoría TI · 60 min","desc":"Revisión de una necesidad tecnológica y próximos pasos para el negocio."},
+      {"id":"TIAI","name":"Capacitación en IA · 60 min","desc":"Sesión práctica para aplicar IA a una tarea de trabajo con un ejemplo del cliente."},
+      {"id":"TISUITE","name":"Microsoft 365 o Google Workspace · 60 min","desc":"Capacitación práctica en archivos, correo, permisos y colaboración en la plataforma elegida."},
+      {"id":"TIPROD","name":"Diagnóstico de productividad · 2 h","desc":"Revisión de una tarea del equipo. Propuesta de organización, accesos y reglas de colaboración."},
+      {"id":"TIPROC","name":"Procesos, IA y automatización · 3 h","desc":"Revisión de un proceso. Mapa del flujo, puntos de control y primera automatización recomendada. Implementación aparte."},
+      {"id":"TIOPS","name":"Operaciones TI, ITIL y observabilidad","desc":"Diagnóstico de incidentes, alertas y escalamiento. Mapa de riesgos y plan de mejora con prioridades y responsables."},
+      {"id":"TISEG","name":"Seguridad web y confianza digital","desc":"Revisión preventiva autorizada de accesos, formularios, actualizaciones y respaldos. Recomendaciones priorizadas. Alcance según diagnóstico."},
+      {"id":"SOP45","name":"Soporte remoto · 45 min","desc":"Hasta 45 min para ajustes web, correo, hosting o dominio. Licencias y renovaciones aparte."},
+      {"id":"SOP2H","name":"Soporte de hasta 2 h · recurrente mensual","desc":"Hasta 2 horas al mes para ajustes web."},
+      {"id":"SOP4H","name":"Soporte de hasta 4 h · recurrente mensual","desc":"Hasta 4 horas al mes para ajustes web."}
+    ]
+  }
 ]

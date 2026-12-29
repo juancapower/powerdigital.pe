@@ -50,9 +50,9 @@ El [carrusel continuo](https://21st.dev/@ddoemonn/components/logo-marquee) inspi
 
 ## Recorrido comercial
 
-La portada presenta el estudio. La página `/servicios/` permite entrar directamente por `#diagnostico`, `#planes`, `#comparar` o `#soluciones`. El catálogo en `/servicios/catalogo/` reúne los complementos (`#extras`), los servicios individuales (`#puntuales`) y los proyectos (`#soluciones`). Sus consultas se identifican con el canal `/servicios/`. Las páginas por objetivo y la ruta de agenda se mantienen.
+La portada presenta Growth y Consultoría TI. La página `/servicios/` permite entrar por `#diagnostico`, `#packs`, `#planes`, `#comparar` o `#soluciones`. El catálogo en `/servicios/catalogo/` reúne los servicios individuales y adicionales (`#puntuales`) y los proyectos (`#soluciones`). El enlace anterior `#extras` abre la selección y `#automation` abre la categoría de CRM. El antiguo enlace `/servicios/#flex` lleva a Flex Pro. Las consultas del catálogo y TI viajan por el canal aprobado de Servicios.
 
-Edita únicamente información pública en `studio/offer.json`. El mismo alcance alimenta la ficha y el comparador. Los fotogramas de proyectos se extraen por tiempo del reel del estudio. Revisa los encuadres si cambia la edición.
+Edita únicamente información pública en `studio/offer.json` (packs y planes) y `studio/services.json` (servicios por categoría). El módulo `studio/offer.mjs` combina los datos para las fichas, las recomendaciones y el comparador. Conserva los identificadores de los productos al cambiar el orden o el texto. Las preguntas de `studio/diagnosis.mjs` apuntan a otras preguntas o a esos identificadores. Las pruebas recorren todas las rutas al ejecutar `npm test`. Los fotogramas de proyectos se extraen por tiempo del reel del estudio. Revisa los encuadres si cambia la edición.
 
 El diagnóstico se calcula en memoria. Solo una acción explícita añade texto editable a la consulta. El visitante conserva el control del consentimiento y del envío. Los eventos `power:journey` viven en el documento y describen acciones, planes o familias. No se envían a terceros. El inicio de una consulta o una reserva no acredita una conversión.
 

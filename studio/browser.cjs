@@ -107,8 +107,8 @@ async function test(){
     await page.waitForURL(root+'consultoria-ti/');
     await check('tecnologia');
     await page.locator('.ti-hero .btn').click();
-    await page.locator('.triage summary').last().click();
-    await page.locator('.triage [data-ti]').last().click();
+    await page.locator('#seguridad summary').click();
+    await page.locator('#seguridad [data-ti]').click();
     assert.equal(await page.locator('#brief textarea').inputValue(),'Me interesa Seguridad web. ');
     assert(!await page.locator('#ok').isChecked());
     await page.goto(root);
@@ -126,53 +126,68 @@ async function test(){
       window.signals=[];
       document.addEventListener('power:journey',e=>window.signals.push(e.detail));
     });
-    for(const i of [2,0,2,1])await page.locator('#answers button').nth(i).click();
-    assert.equal(await page.locator('#advice em').textContent(),'Flex');
+    const diagnose=async next=>{
+      for(const key of next)await page.locator('#answers [data-next="'+key+'"]').click();
+    };
+    await diagnose(['social','graphics','PMMKTIT']);
+    assert.equal(await page.locator('#advice em').textContent(),'Conecta Power');
     await page.locator('#previous').click();
-    await page.locator('#answers button').nth(2).click();
-    assert.equal(await page.locator('#advice em').textContent(),'Growth');
+    await diagnose(['PMVIS']);
+    assert.equal(await page.locator('#advice em').textContent(),'Visual Power');
     const area=page.locator('#brief textarea');
     assert.equal(await area.inputValue(),'');
     await area.fill('Mi texto.');
     await page.locator('#advice [data-draft]').click();
-    assert((await area.inputValue()).startsWith('Mi texto.\nMe interesa Growth'));
+    assert((await area.inputValue()).startsWith('Mi texto.\nMe interesa Visual Power'));
     assert(!await page.locator('[name=PD_RESPUESTA]').isChecked());
     await page.locator('#again').click();
-    assert.equal(await page.locator('#answers button').count(),6);
-    for(const i of [4,1,2,3])await page.locator('#answers button').nth(i).click();
-    assert.equal(await page.locator('#advice em').textContent(),'Automation');
+    assert.equal(await page.locator('#answers button').count(),9);
+    await diagnose(['clips','editing','PKREEL3']);
+    assert.equal(await page.locator('#advice em').textContent(),'Pack Reels Power');
     assert(!(await page.evaluate(()=>JSON.stringify(window.signals))).includes('Mi texto'));
-    assert.equal(await page.locator('#advice .textlink').getAttribute('href'),'/servicios/catalogo/#automation');
+    await page.locator('#advice .textlink').click();
+    await page.locator('#reels details[open]').waitFor();
+    await check('packs');
     assert.equal(await page.locator('#marcas li:not([aria-hidden])').count(),32);
-    await page.locator('#planes').evaluate(el=>el.scrollIntoView());
+    const seen=new Set();
+    for(const tab of await page.locator('[data-need]').all()){
+      await tab.click();
+      for(const choice of await page.locator('[data-plan]:visible').all()){
+        await choice.click();
+        seen.add(await choice.getAttribute('data-plan'));
+        assert(await page.locator('#'+await choice.getAttribute('aria-controls')).isVisible());
+        assert.equal(await page.locator('.plans article:visible').count(),1);
+      }
+    }
+    assert.equal(seen.size,7);
     await check('planes');
     await page.locator('#comparar summary').click();
-    assert.equal(await page.locator('#comparar section:visible').count(),4);
-    for(const section of ['plans','cases']){
-      if(section==='cases'){
-        await page.locator('#advice .textlink').click();
-        await page.waitForURL(root+'servicios/catalogo/#automation');
-        assert(await page.locator('#automation[open]').isVisible());
-        await check('catalogo');
-      }
-      for(const button of await page.locator('.'+section+' .choices button').all()){
-        await button.click();
-        assert(await page.locator('#'+await button.getAttribute('aria-controls')).isVisible());
-        assert.equal(await page.locator('.'+section+' article:visible').count(),1);
-      }
+    const selects=page.locator('#comparar select');
+    await selects.first().selectOption('PMMKTIT');
+    await selects.last().selectOption('PMGROW');
+    assert.equal(await page.locator('.compare-row [data-value]:visible').count(),18);
+    await check('comparador');
+    await page.goto(root+'servicios/catalogo/#automation');
+    await page.locator('#automation[open]').waitFor();
+    await check('catalogo');
+    for(const button of await page.locator('.cases .choices button').all()){
+      await button.click();
+      assert(await page.locator('#'+await button.getAttribute('aria-controls')).isVisible());
+      assert.equal(await page.locator('.cases article:visible').count(),1);
     }
-    for(const name of ['extra','single']){
-      const group=page.locator('details[name='+name+']').first();
-      await group.locator('summary').click();
-      await group.locator('input').first().check();
+    for(const [term,code] of [['identidad','IDBASE'],['sesion','FOTO5']]){
+      await page.locator('#filter').fill(term);
+      await page.locator('[data-service-id="'+code+'"]').check();
     }
     await page.locator('aside [data-draft]').click();
-    assert((await area.inputValue()).includes('Post adicional, Optimización de perfiles'));
+    assert((await area.inputValue()).includes('Identidad visual base, Sesión fotográfica virtual'));
     assert(!await page.locator('[name=PD_RESPUESTA]').isChecked());
     await page.locator('#clear').click();
     assert.equal(await page.locator('.selection input:checked').count(),0);
     await page.goto(root+'servicios/#elite');
-    assert(await page.locator('#plans-3').isVisible());
+    await page.locator('#elite:visible').waitFor();
+    await page.goto(root+'servicios/#flex');
+    await page.locator('#flex-pro:visible').waitFor();
     await page.goto(root+'#objetivos');
     assert.equal(await page.locator('[data-service]').count(),0);
     assert.equal(await page.locator('.goals img').count(),5);

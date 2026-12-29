@@ -1,133 +1,98 @@
 (()=>{
- const plans=all('.plans .choices button');
- const labels=plans.map(b=>one('span',b).firstChild.textContent);
- const activate=button=>{
-  const group=button.closest('[data-browse]');
-  for(const b of all('.choices button',group)){
+ const tabs=all('[data-need]'), plans=all('[data-plan]');
+ const selectPlan=plan=>{
+  for(const tab of tabs)tab.setAttribute('aria-pressed',String(tab.dataset.need===plan.dataset.group));
+  for(const b of plans){
+   b.hidden=b.dataset.group!==plan.dataset.group;
+   b.setAttribute('aria-pressed',String(b===plan));
+   document.getElementById(b.dataset.slug).hidden=b!==plan;
+  }
+ };
+ for(const b of plans)b.onclick=()=>{selectPlan(b);signal('plan_view',b.dataset.plan)};
+ for(const tab of tabs)tab.onclick=()=>selectPlan(plans.find(b=>b.dataset.group===tab.dataset.need));
+ if(plans.length)selectPlan(plans.find(b=>b.getAttribute('aria-pressed')==='true'));
+ const compare=one('#comparar');
+ if(compare){
+  const selectors=all('select',compare);
+  function refreshComparison(changed){
+   if(selectors[0].value===selectors[1].value){
+    const other=selectors.find(s=>s!==changed);
+    other.value=changed.dataset.previous;
+   }
+   for(const s of selectors)s.dataset.previous=s.value;
+   for(const row of all('.compare-row',compare)){
+    const entries=all('[data-value]',row);
+    entries.forEach(e=>e.hidden=true);
+    for(const s of selectors){
+     const cell=entries.find(e=>e.dataset.value===s.value);
+     cell.hidden=false;
+     row.append(cell);
+    }
+   }
+   compare.classList.add('interactive');
+  }
+  selectors.forEach(s=>s.onchange=()=>refreshComparison(s));
+  refreshComparison();
+ }
+ const cases=all('.cases .choices button');
+ for(const button of cases)button.onclick=()=>{
+  for(const b of cases){
    b.setAttribute('aria-pressed',String(b===button));
    document.getElementById(b.getAttribute('aria-controls')).hidden=b!==button;
   }
+  signal('solution_select',button.textContent);
  };
- for(const b of all('.choices button')){
-  b.onclick=()=>{
-   activate(b);
-   const i=plans.indexOf(b);
-   if(i>=0)signal('plan_view',labels[i]);
-   else signal('solution_select',b.textContent);
-  };
+ function openProduct(){
+  const hash=location.hash.slice(1);
+  if(!hash||!plans.length)return;
+  const plan=plans.find(b=>b.dataset.slug===hash||b.dataset.alias.split(' ').includes(hash));
+  const pack=all('.packs article').find(a=>a.id===hash);
+  if(plan){selectPlan(plan);one('.needs').scrollIntoView();signal('plan_view',plan.dataset.plan)}
+  if(pack){one('details',pack).open=true;pack.scrollIntoView({block:'center'})}
+  if(hash==='comparar'){compare.open=true;compare.scrollIntoView()}
  }
- function diagnosis(){
-  const quiz=one('.quiz'),question=one('#question'),answers=one('#answers'),advice=one('#advice');
-  function navigate(){
-   const hash=location.hash.slice(1);
-   const i=labels.findIndex(name=>name.toLowerCase().split(' ')[0]===hash);
-   if(i>=0){
-    activate(plans[i]);
-    one('#planes').scrollIntoView();
-    signal('plan_view',labels[i]);
-   }
-   if(hash==='comparar')one('.compare').open=true;
-   if(hash==='diagnostico'){
-    quiz.scrollIntoView();
-    one('div:not([hidden]) > h2',quiz).focus({preventScroll:true});
-   }
+ addEventListener('hashchange',openProduct);
+ for(const a of all('a[href^="#"]'))a.addEventListener('click',event=>{
+  if(location.hash===a.hash&&all('[data-product]').some(p=>p.id===a.hash.slice(1))){
+   event.preventDefault();openProduct();
   }
-  addEventListener('hashchange',navigate);
-  all('a[href="#diagnostico"]').forEach(a=>a.onclick=()=>{if(location.hash===a.hash)navigate()});
-  navigate();
-  const prompts=[
-   [one('h2',question).innerHTML,answers.innerHTML],
-   ['¿Qué tipo de marca tienes?',['Marca personal','Empresa o equipo']],
-   ['¿Qué tienes en marcha?',['Una idea por desarrollar','Identidad y perfiles','Contenido frecuente','Campañas y seguimiento']],
-   ['¿Qué priorizas en los próximos 90 días?',['Definir mi propuesta','Publicar con constancia','Generar consultas','Delegar la operación']]
-  ];
-  const focusAreas=[
-   ['dar forma a tu idea','Identifica el problema que resuelves y para quién.','Descubrimiento de propósito'],
-   ['posicionarte','Haz visible tu experiencia con casos de tu trabajo.','Estrategia de posicionamiento de autoridad'],
-   ['crear contenido','Convierte tus preguntas frecuentes en una serie de videos.','8 guiones estratégicos'],
-   ['atraer clientes','Revisa el camino que va de tu publicación a la primera cita.','Landing comercial'],
-   ['recuperar tiempo','Automatiza la bienvenida y el seguimiento de las consultas.','Automation'],
-   ['delegar tu marketing','Define qué decisiones quieres conservar y qué puede ejecutar tu equipo.','Strategy']
-  ];
-  const resources=['estás dando forma a la idea','ya tienes identidad y perfiles','ya publicas con frecuencia','ya haces campañas y seguimiento'];
-  const goals=['definir tu propuesta','publicar con constancia','generar consultas','delegar la operación'];
-  const responses=[];
-  function recommend(){
-   const [need,type,base,target]=responses;
-   const [priority,action,complement]=focusAreas[need];
-   const identity=base===0||target===0;
-   const automation=need===4&&!identity;
-   const plan=target===3||need===5?3:target===2?2:base===1?0:1;
-   const name=identity?'Pack Identidad Power':labels[plan];
-   const title=one('h2',advice);
-   title.textContent='Tu punto de partida ';
-   const em=document.createElement('em');
-   em.textContent=automation?'Automation':name;
-   title.append(em);
-   const [diagnosis,opportunity]=all('p',advice);
-   diagnosis.textContent=`En tu ${type?'empresa':'marca personal'} ${resources[base]} y buscas ${priority}. Tu prioridad en 90 días es ${goals[target]}.`;
-   const nextSteps=[
-    'Empieza con cuatro piezas al mes y elige si quieres grabarte.',
-    'Planifiquemos ocho piezas al mes para dos redes y revisemos su rendimiento.',
-    'Conectemos tus redes y tu web con un CRM para dar seguimiento a cada consulta.',
-    'Organicemos 16 publicaciones al mes y revisemos cada semana qué funciona.'
-   ];
-   opportunity.textContent=action+' '+(automation?'Empieza por la tarea manual que más repites cada semana.':identity?'Demos forma a tu identidad visual, tus dos perfiles y tu primer post.':nextSteps[plan]);
-   const suggested=automation?'Mantenimiento de CRM y secuencia de correos':complement;
-   one('strong',advice).textContent='Para complementar · '+suggested;
-   one('[data-draft]',advice).dataset.draft=`${em.textContent}. Mi prioridad es ${goals[target]}`;
-   const link=one('.textlink',advice);
-   link.href=automation?link.dataset.automation:identity?'#identidad':'#planes';
-   link.onclick=()=>{
-    if(!automation&&!identity)activate(plans[plan]);
-   };
-   if(!automation&&!identity)activate(plans[plan]);
-   signal('diagnostic_complete');
-   signal(automation||identity?'solution_recommended':'plan_recommended',em.textContent);
-  }
-  function render(){
-   const i=responses.length,done=i===prompts.length;
-   one('#step').textContent=done?'Tu diagnóstico':`Pregunta ${i+1} de 4`;
-   one('#previous').hidden=i===0;
-   question.hidden=done;
-   advice.hidden=!done;
-   if(done)recommend();
-   else{
-    // Only static markup from the first question is reused here.
-    one('h2',question).innerHTML=prompts[i][0];
-    if(!i)answers.innerHTML=prompts[0][1];
-    else answers.replaceChildren(...prompts[i][1].map(text=>{
-     const b=document.createElement('button');
-     b.textContent=text;
-     b.append(one('.plans .i-arrow').cloneNode(true));
-     return b;
-    }));
-   }
-   one('h2',done?advice:question).focus({preventScroll:true});
-   quiz.scrollIntoView();
-  }
-  answers.onclick=e=>{
-   const i=all('button',answers).indexOf(e.target.closest('button'));
-   if(i<0)return;
-   if(!responses.length)signal('diagnostic_start');
-   responses.push(i);
-   render();
-  };
-  one('#previous').onclick=()=>{responses.pop();render()};
-  one('#again').onclick=()=>{responses.length=0;render()};
- }
- if(one('.quiz'))diagnosis();
+ });
+ openProduct();
  const pick=one('.selection'),area=one('#brief textarea');
  const selected=()=>all('input:checked',pick);
  if(pick){
   const bar=one('aside',pick);
+  const filter=one('#filter'),groups=all('details',pick);
+  const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  function search(){
+   const q=normalize(filter.value.trim());
+   let total=0;
+   for(const group of groups){
+    const labels=all('.options label',group);
+    let count=0;
+    for(const label of labels){
+     label.hidden=!normalize(one('summary',group).textContent+' '+label.textContent).includes(q);
+     if(!label.hidden)count++;
+    }
+    total+=count;
+    group.hidden=count===0;
+    group.open=false;
+    if(q)group.removeAttribute('name');else group.setAttribute('name','single');
+    if(q&&count)group.open=true;
+   }
+   one('#found').textContent=!q?'':total?total+(total===1?' servicio':' servicios'):'Prueba con otro término o cuéntanos qué necesitas.';
+  }
+  filter.oninput=search;
   function reveal(){
-   if(location.hash==='#automation'){
-    const target=one('#automation');
-    target.open=true;
-    target.scrollIntoView();
+   const hash=location.hash.slice(1);
+   const target=groups.find(g=>g.id===hash);
+   if(target||hash==='extras'||hash==='puntuales'){
+    filter.value='';search();
+    if(target)target.open=true;
+    (target||one('#puntuales')).scrollIntoView();
    }
   }
+  for(const link of all('a[href^="#"]'))link.addEventListener('click',()=>{if(location.hash===link.hash)reveal()});
   addEventListener('hashchange',reveal);
   reveal();
   function refresh(){
@@ -142,6 +107,8 @@
   };
   one('#clear').onclick=()=>{
    const first=selected()[0];
+   filter.value='';search();
+   if(first)first.closest('details').open=true;
    first?.closest('details').querySelector('summary').focus();
    selected().forEach(input=>input.checked=false);
    refresh();
@@ -151,7 +118,7 @@
  for(const b of all('[data-draft]')){
   b.onclick=()=>{
    const items=b.dataset.draft||selected().map(input=>input.value).join(', ');
-   const line='Me interesa '+items+'.';
+   const line=(pick&&selected().length>1?'Me interesan ':'Me interesa ')+items+'.';
    const draft=area.value.includes(line)?area.value:[area.value,line].filter(Boolean).join('\n');
    if(draft.length>area.maxLength){
     let note=one('.limit',b.parentElement);

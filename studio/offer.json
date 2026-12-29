@@ -1,45 +1,172 @@
 {
+  "groups": [
+    {
+      "id": "presencia",
+      "label": "Mantener mi presencia"
+    },
+    {
+      "id": "contenido",
+      "label": "Crecer en redes"
+    },
+    {
+      "id": "escalar",
+      "label": "Escalar y delegar"
+    }
+  ],
+  "rules": {
+    "metricool": "Programación con Metricool en las redes conectadas de tu marca.",
+    "flex": "Elige las fechas e intercambia posts por microreels o viceversa. Se mantienen la cantidad de piezas, los Videos Power y los carruseles.",
+    "frequency": "Tomamos cuatro semanas como referencia. Una pieza publicada en varias redes cuenta una sola vez.",
+    "external": "La inversión publicitaria, las licencias y las renovaciones se evalúan por separado, salvo acuerdo expreso."
+  },
+  "packs": [
+    {
+      "id": "PKID",
+      "slug": "identidad",
+      "name": "Pack Identidad Power",
+      "title": "Dale forma a tu marca.",
+      "why": "Para lanzar o renovar tu marca con una imagen que tus clientes reconozcan.",
+      "scope": [
+        "Identidad visual base y ficha de marca con logo, colores y tipografías.",
+        "Archivos del logo en alta resolución, dos perfiles optimizados y un post de presentación.",
+        "Sesión de descubrimiento de cortesía."
+      ],
+      "cta": "Quiero construir mi marca"
+    },
+    {
+      "id": "PKREEL3",
+      "slug": "reels",
+      "name": "Pack Reels Power",
+      "title": "Dale ritmo a tus grabaciones.",
+      "why": "Ya tienes videos y quieres convertirlos en piezas listas para publicar.",
+      "scope": [
+        "Tres reels editados de hasta 60 segundos cada uno, con música y subtítulos.",
+        "Tú seleccionas y entregas los clips en un solo lote.",
+        "Grabación y generación de escenas adicionales se evalúan aparte."
+      ],
+      "cta": "Quiero transformar mis videos"
+    },
+    {
+      "id": "PKCAP",
+      "slug": "captacion",
+      "name": "Pack Captación Power",
+      "title": "Del primer clic a la cita.",
+      "why": "Para registrar el interés de tus prospectos y dar seguimiento a cada consulta.",
+      "scope": [
+        "Landing comercial y embudo de captación con formulario integrado.",
+        "Registro de prospectos, seguimiento automático e integración de agenda.",
+        "Validamos las cuentas e integraciones. Licencias, pauta y mantenimiento se evalúan aparte."
+      ],
+      "cta": "Quiero captar clientes"
+    }
+  ],
   "plans": [
     {
-      "name": "Starter",
-      "label": "Starter Power",
-      "title": "4 piezas al mes",
-      "why": "Publicas en tus redes y quieres mantener el ritmo, incluso si prefieres no grabarte.",
-      "scope": [
-        "Un carrusel, un post y un microreel de 10 s.",
-        "Elige la cuarta pieza entre un Video Power de 30 s sin grabarte y una edición de hasta 60 s con tu material.",
-        "La opción de edición incluye 45 min de soporte o revisión de métricas desde tus perfiles. Tú publicas, sin informes."
-      ]
+      "id": "PMVIS",
+      "slug": "visual",
+      "name": "Visual Power",
+      "group": "presencia",
+      "title": "Mantén tu marca presente.",
+      "why": "Quieres cuidar tu imagen y prefieres publicar por tu cuenta.",
+      "amount": "4 piezas gráficas al mes",
+      "formats": "2 carruseles de hasta 5 láminas y 2 posts con textos breves.",
+      "schedule": "Tú publicas.",
+      "support": "Diseño y textos. Sin video ni programación."
     },
     {
-      "name": "Flex",
-      "title": "8 piezas al mes",
-      "why": "Quieres publicar dos veces por semana, elegir las fechas y saber qué contenido conecta con tu comunidad.",
-      "scope": [
-        "2 Videos Power de 30 s, 2 carruseles, 2 posts y 2 microreels.",
-        "Puedes intercambiar posts y microreels. Programamos en 2 redes con Metricool.",
-        "Una reunión estratégica de 60 min e informe mensual de seguidores y rendimiento por red y publicación."
-      ]
+      "id": "PMMKTIT",
+      "slug": "conecta",
+      "name": "Conecta Power",
+      "group": "presencia",
+      "badge": "Marketing + TI",
+      "title": "Tu marca activa y tu tecnología en orden.",
+      "why": "Para pequeños negocios que también necesitan ayuda con la web, el correo corporativo, Microsoft 365, el hosting o el dominio.",
+      "amount": "4 piezas gráficas al mes",
+      "formats": "2 carruseles de hasta 5 láminas y 2 posts con textos.",
+      "schedule": "Tú publicas.",
+      "it": "Hasta 60 min en un máximo de 2 atenciones remotas al mes. Los minutos no se acumulan.",
+      "support": "Diseño, textos y soporte tecnológico."
     },
     {
-      "name": "Growth",
-      "title": "Redes, web y CRM",
-      "why": "Necesitas seguir cada oportunidad desde el anuncio o la publicación hasta la conversación con tu equipo.",
-      "scope": [
-        "Definimos el volumen de contenido según tus objetivos.",
-        "Conectamos redes, web y CRM para captar prospectos y automatizar el seguimiento.",
-        "Cotizamos las integraciones, el seguimiento y el soporte según el alcance acordado."
-      ]
+      "id": "PMSTART",
+      "slug": "starter",
+      "name": "Starter Power",
+      "group": "contenido",
+      "title": "Empieza a conectar sin tener que grabarte.",
+      "why": "Para contar tu historia con imágenes y videos, aunque prefieras estar detrás de cámara.",
+      "amount": "4 contenidos al mes",
+      "formats": "1 carrusel de hasta 5 láminas, 1 post, 1 microreel de 10 s y 1 Video Power de 30 s.",
+      "schedule": "Publicación de cortesía de piezas aprobadas con acceso autorizado al perfil. Sin Metricool.",
+      "support": "Producción gráfica y audiovisual."
     },
     {
+      "id": "PMFLEXE",
+      "slug": "flex-esencial",
+      "name": "Flex Esencial",
+      "group": "contenido",
+      "title": "Publica con orden y mide lo que funciona.",
+      "why": "Quieres un calendario y una primera lectura del rendimiento de tus redes.",
+      "amount": "6 contenidos al mes",
+      "formats": "1 Video Power de 30 s, 2 carruseles de hasta 5 láminas, 2 posts y 1 microreel de 10 s.",
+      "metricool": true,
+      "flex": true,
+      "metrics": "Alcance, seguidores y mejor publicación.",
+      "report": "Resumen mensual.",
+      "support": "Calendario flexible y medición."
+    },
+    {
+      "id": "PMFLEX",
+      "slug": "flex-pro",
+      "aliases": [
+        "flex"
+      ],
+      "name": "Flex Pro",
+      "group": "contenido",
+      "badge": "Plan recomendado",
+      "title": "Decide qué publicar con datos.",
+      "why": "Para crecer con una estrategia compartida y entender qué piezas conectan con tu audiencia.",
+      "amount": "8 contenidos al mes · 2 por semana",
+      "formats": "2 Videos Power de 30 s, 2 carruseles de hasta 5 láminas, 2 posts y 2 microreels de 10 s.",
+      "metricool": true,
+      "flex": true,
+      "metrics": "Seguidores y rendimiento por publicación y red.",
+      "report": "Informe mensual.",
+      "meetings": "1 reunión estratégica de 60 min al mes.",
+      "support": "Estrategia, programación y seguimiento."
+    },
+    {
+      "id": "PMELITE",
+      "slug": "elite",
       "name": "Elite",
-      "title": "16 publicaciones al mes",
-      "why": "Buscas una presencia continua, con cuatro publicaciones por semana y decisiones basadas en el rendimiento de cada pieza.",
-      "scope": [
-        "4 Videos Power de 30 s, 4 carruseles, 4 posts y 4 microreels.",
-        "Programación en Metricool y 5 historias de regalo.",
-        "Dos reuniones estratégicas de 60 min al mes e informe semanal por red y publicación."
-      ]
+      "group": "escalar",
+      "title": "Delega la producción y sigue de cerca tu marca.",
+      "why": "Para marcas consolidadas que necesitan publicar con frecuencia y revisar su desempeño cada semana.",
+      "amount": "16 publicaciones al mes · 4 por semana",
+      "formats": "4 Videos Power de 30 s, 4 carruseles de hasta 5 láminas, 4 posts y 4 microreels. Además, 5 historias de regalo.",
+      "metricool": true,
+      "metrics": "Rendimiento por red y publicación.",
+      "report": "Informe semanal.",
+      "meetings": "2 reuniones estratégicas de 60 min al mes.",
+      "support": "Producción intensiva con seguimiento semanal."
+    },
+    {
+      "id": "PMGROW",
+      "slug": "growth",
+      "name": "Growth",
+      "group": "escalar",
+      "badge": "A medida",
+      "title": "Un equipo de crecimiento y tecnología para tu negocio.",
+      "why": "Integra estrategia de crecimiento, NeuroMarketing, posicionamiento, publicidad y gestión de redes. Definimos el alcance contigo tras el diagnóstico. La implementación inicial se evalúa por separado.",
+      "amount": "Volumen a medida",
+      "formats": "Contenido, desarrollo y optimización web, landing pages y embudos de captación según el diagnóstico.",
+      "schedule": "Gestión de redes según alcance.",
+      "metrics": "Analítica y medición acordadas.",
+      "report": "Frecuencia a definir.",
+      "meetings": "Según el acompañamiento acordado.",
+      "it": "Consultoría y soporte TI integrado según alcance.",
+      "automation": "CRM, email marketing, IA aplicada y seguimiento automatizado de prospectos según alcance.",
+      "support": "Estrategia integrada de marketing y tecnología.",
+      "cta": "Diseñemos mi estrategia de crecimiento"
     }
   ],
   "stages": [
@@ -100,185 +227,6 @@
       "strategy": "Pusimos a Karla Serna al frente de los videos y combinamos su explicación con imágenes de apoyo.",
       "work": "Serie de videos inmobiliarios para redes.",
       "pitch": "Damos continuidad a tu presencia inmobiliaria con videos y piezas digitales para tus propiedades."
-    }
-  ],
-  "extras": [
-    {
-      "name": "Content Studio",
-      "items": [
-        "Post adicional",
-        "Carrusel adicional",
-        "5 historias diseñadas",
-        "Reel editado adicional",
-        "Pack de 3 reels editados",
-        "8 guiones estratégicos",
-        "Calendario mensual de historias",
-        "Adaptación bilingüe de 4 contenidos",
-        "Cobertura digital de lanzamiento"
-      ]
-    },
-    {
-      "name": "AI Studio",
-      "items": [
-        "Microreel IA",
-        "Video Power de 30 s",
-        "Video Power de 60 s",
-        "Video corporativo de 30 s",
-        "Video corporativo de 60 s",
-        "Avatar visual de marca",
-        "Sesión fotográfica virtual de 5 imágenes",
-        "Locución IA de hasta 60 s",
-        "Locución IA de más de 1 a 3 min",
-        "Producción cinematográfica IA"
-      ]
-    },
-    {
-      "name": "Power Ads",
-      "items": [
-        "Promoción simple en TikTok o Meta",
-        "Configuración de cuenta publicitaria",
-        "Gestión de 1 campaña · mensual",
-        "Gestión de hasta 3 campañas · mensual",
-        "Instalación básica de píxel",
-        "Configuración de conversiones"
-      ]
-    },
-    {
-      "name": "Web Care",
-      "items": [
-        "Soporte de hasta 45 min · mensual",
-        "Soporte de hasta 2 h · mensual",
-        "Soporte de hasta 4 h · mensual",
-        "Integración de agenda",
-        "Integración de WhatsApp",
-        "Mini landing",
-        "Landing comercial",
-        "Integración de pagos",
-        "Optimización SEO inicial",
-        "Configuración de GA4"
-      ]
-    },
-    {
-      "name": "Automation",
-      "items": [
-        "Bienvenida automática",
-        "Recordatorios automáticos",
-        "Embudo de captación",
-        "Automatización de procesos",
-        "Asistente virtual IA",
-        "Supervisión de automatizaciones · mensual",
-        "Mantenimiento de CRM · mensual"
-      ]
-    },
-    {
-      "name": "Email Marketing",
-      "items": [
-        "Formulario conectado con Brevo",
-        "Secuencia de 5 correos",
-        "Configuración inicial de Brevo",
-        "Plantilla de correo",
-        "Segmentación de contactos"
-      ]
-    },
-    {
-      "name": "Authority",
-      "items": [
-        "Diagnóstico de marca personal",
-        "Descubrimiento de propósito",
-        "Definición de nicho y cliente ideal",
-        "Propuesta de valor",
-        "Optimización de LinkedIn",
-        "Estrategia de posicionamiento de autoridad"
-      ]
-    },
-    {
-      "name": "Strategy",
-      "items": [
-        "Recurso gratuito para captar prospectos",
-        "Diseño de masterclass",
-        "Presentación para conferencias",
-        "Estrategia de lanzamiento digital",
-        "Mentoría estratégica de 2 sesiones · mensual"
-      ]
-    }
-  ],
-  "individual": [
-    {
-      "name": "Branding e identidad",
-      "items": [
-        "Optimización de perfiles",
-        "Identidad visual base",
-        "Pack Identidad Power"
-      ]
-    },
-    {
-      "name": "Diseño gráfico",
-      "items": [
-        "Post estático",
-        "Carrusel de hasta 5 láminas",
-        "Carrusel de hasta 8 láminas",
-        "Flyer premium",
-        "Plantilla de PowerPoint",
-        "Brochure",
-        "Catálogo PDF"
-      ]
-    },
-    {
-      "name": "Producción audiovisual",
-      "items": [
-        "Edición de reel hasta 60 s",
-        "Video corporativo de 30 s",
-        "Video corporativo de 60 s",
-        "Producción cinematográfica IA"
-      ]
-    },
-    {
-      "name": "Desarrollo web",
-      "items": [
-        "Mini landing",
-        "Landing comercial",
-        "Catálogo web",
-        "Web de presencia",
-        "Web interactiva premium",
-        "Web con integraciones",
-        "Mantenimiento puntual"
-      ]
-    },
-    {
-      "name": "Inteligencia artificial",
-      "items": [
-        "Avatar visual IA",
-        "Microreel IA de 10 s",
-        "Video Power IA de 30 s",
-        "Video Power IA de 60 s",
-        "Locución IA de hasta 60 s",
-        "Locución IA de más de 1 a 3 min"
-      ]
-    },
-    {
-      "name": "Publicidad digital",
-      "items": [
-        "Lanzamiento de anuncio",
-        "Lanzamiento de Meta Ads",
-        "Gestión de pauta · mensual"
-      ]
-    },
-    {
-      "name": "Automatización",
-      "items": [
-        "Configuración de Brevo",
-        "Integración de agenda",
-        "Integración de pagos",
-        "Implementación de email marketing",
-        "Embudo automatizado",
-        "Automatización de procesos"
-      ]
-    },
-    {
-      "name": "Consultoría estratégica",
-      "items": [
-        "Sesión Growth · Power Digital"
-      ]
     }
   ]
 }

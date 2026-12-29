@@ -1,3 +1,5 @@
+import './diagnosis.test.mjs';
+import {offer as catalog} from './offer.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -10,7 +12,7 @@ test('El objetivo lleva a una sola recomendación y a la agenda',()=>{
  for(const html of [read('index.html'),read('servicios/index.html'),readFileSync('PowerDigital.html','utf8')]){
   assert(!/data-service=|data-cat=|class="basket"|Preparar correo|Juan Carlos Cabrera/.test(html));
   const discovery=html.includes('id="diagnostico"');
-  if(discovery)assert.equal(html.match(/id="answers">([\s\S]*?)<\/div>/)[1].match(/<button>/g).length,6);
+  if(discovery)assert.equal(html.match(/id="answers">([\s\S]*?)<\/div>/)[1].match(/<button\b/g).length,9);
   else assert.equal(html.match(/data-goal=/g).length,5);
   for(const [key,,goal,title] of groups){
    if(!discovery)assert(html.includes(goal)&&html.includes(title));
@@ -157,7 +159,7 @@ test('Todas las reservas pasan por /agenda/ y solo allí se carga Google Calenda
    const html=read(path+'index.html');
    assert(!/calendar\.(google\.com|app\.google)/.test(html));
    const links=[...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(?:Agenda|Reservar una cita)/g)];
-   assert.equal(links.length,path==='servicios/catalogo/'?1:groups.length+(path?2:3));
+   assert.equal(links.length,path==='servicios/catalogo/'?1:path==='servicios/'?3:groups.length+(path?2:3));
    assert(links.every(([,url])=>url===agenda));
  }
  const page=read('agenda/index.html');
@@ -174,11 +176,11 @@ test('Todas las reservas pasan por /agenda/ y solo allí se carga Google Calenda
 test('Dos verticales con identidad y canal de consultas compartidos',()=>{
  const home=read('index.html'), tech=read('consultoria-ti/index.html');
  for(const link of ['path-growth" href="/servicios/','path-tech" href="/consultoria-ti/'])assert(home.includes(link));
- for(const area of ['operaciones','productividad','procesos','seguridad']){
+ for(const area of ['operaciones','productividad','procesos','seguridad','soporte']){
   assert(home.includes('href="/consultoria-ti/#'+area+'"'));
   assert(tech.includes('<details id="'+area+'"'));
  }
- assert.equal(tech.match(/data-ti=/g).length,4);
+ assert.equal(tech.match(/data-ti=/g).length,5);
  assert(tech.includes('data-source="/servicios/" data-topic="general"'));
  assert(tech.includes('id="diagnostico-ti"')&&tech.includes('href="/agenda/"'));
  assert(!tech.includes('id="planes"'));
@@ -188,17 +190,21 @@ test('Dos verticales con identidad y canal de consultas compartidos',()=>{
   assert(!read('servicios/catalogo/index.html').includes(name));
  }
  const growth=read('servicios/index.html');
- for(const text of ['Pack Identidad Power','4 piezas al mes','8 piezas al mes','16 publicaciones al mes','Growth · A cotizar'])assert(growth.includes(text));
+ for(const item of [...catalog.packs,...catalog.plans]){
+  assert(growth.includes('id="'+item.slug+'" data-product="'+item.id+'"'));
+  assert(item.scope.every(line=>growth.includes(line)));
+ }
 });
 
 test('Catálogo público y aislamiento del diagnóstico',()=>{
- const catalog=JSON.parse(readFileSync('studio/offer.json','utf8'));
- assert.deepEqual(catalog.plans.map(x=>x.name),['Starter','Flex','Growth','Elite']);
+ assert.deepEqual(catalog.plans.map(x=>x.id),['PMVIS','PMMKTIT','PMSTART','PMFLEXE','PMFLEX','PMELITE','PMGROW']);
+ assert.deepEqual(catalog.packs.map(x=>x.id),['PKID','PKREEL3','PKCAP']);
  assert.equal(catalog.stages.map(([name])=>name[0]).join(''),'POWER');
- for(const family of [catalog.extras,catalog.individual]){
-  assert.equal(family.length,8);
-  assert(family.every(f=>f.items.length>0));
- }
+ assert.equal(catalog.individual.length,7);
+ const items=catalog.individual.flatMap(f=>f.items);
+ assert.equal(items.length,79);
+ assert.equal(new Set(items.map(s=>s.id)).size,79);
+ assert.equal(new Set(items.map(s=>s.name)).size,79);
  const page=read('servicios/index.html');
  assert(page.includes('id="comparar"')&&page.includes('id="soluciones"'));
  const detail=read('servicios/catalogo/index.html');
@@ -207,10 +213,11 @@ test('Catálogo público y aislamiento del diagnóstico',()=>{
  assert.equal(page.match(/id="brief"/g).length,1);
  assert(page.includes('id="marcas"')&&page.includes('Marcas que estamos'));
  assert(detail.includes('data-source="/servicios/" data-topic="general"'));
+ for(const item of items)assert(detail.includes('data-service-id="'+item.id+'"')&&detail.includes(item.name)&&detail.includes(item.desc));
  for(const {name} of catalog.plans)assert(page.includes(name));
  for(const {name} of catalog.cases)assert(detail.includes(name));
- for(const output of [page,detail,read('index.html'),read('growth.js'),JSON.stringify(catalog)]){
-  assert(!/docs\.google\.com\/spreadsheets|white\s*label|S\/\s*\d|USD\s*\d|\$\s*\d|\/partners\//i.test(output));
+ for(const output of [page,detail,read('index.html'),read('consultoria-ti/index.html'),read('growth.js'),JSON.stringify(catalog)]){
+  assert(!/power\s*ups?|video (?:mixto|(?:power )?ia)\b|coach60|coaching individual|descuento|tarifa (?:por|preferencial)|docs\.google\.com\/spreadsheets|white\s*label|S\/\s*\d|USD\s*\d|\$\s*\d|\/partners\//i.test(output));
  }
  assert(!/fetch\(|localStorage|sessionStorage|sendBeacon|\.submit\(|\.requestSubmit\(|gtag\(/.test(read('growth.js')));
 });

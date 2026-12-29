@@ -23,18 +23,24 @@
 .founder .career p{margin:6px 0;font-size:15px}
 .tech-overview{--accent:#79e2f8}
 .tech-overview .eyebrow{letter-spacing:.12em}
-.tech-overview a:not(.textlink){grid-template-columns:1fr auto}
+.tech-overview a:not(.textlink){grid-template-columns:minmax(0,1fr) auto}
+.tech-overview strong{overflow-wrap:anywhere}
 .tech-overview a:not(.textlink) span{grid-row:2}
 .tech-overview a:not(.textlink) svg{grid-column:2;grid-row:1/3;color:var(--accent)}
 @media(min-width:561px){
- .monthly:not(.tech-overview) a:not(.textlink){grid-template-columns:1fr 40% auto}
  .tech-overview a:not(.textlink){gap:3px 12px;padding-block:17px}
 }
-.identity-pack,.scope-ti{display:flex;justify-content:space-between;align-items:center;gap:32px;border-top:1px solid var(--line)}
-.identity-pack{margin-top:36px;padding-block:36px;border-bottom:1px solid var(--line)}
-.identity-pack .eyebrow{margin-bottom:14px}
-.identity-pack p,.scope-ti p{max-width:62ch;margin-top:16px}
-.identity-pack button,.scope-ti a{flex:none}
+.scope-ti{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:7%}
+.scope-ti p{max-width:48ch;margin:24px 0 30px}
+.ti-plans{display:grid;gap:12px}
+.ti-plans h3{max-width:26ch;margin-bottom:12px;text-wrap:balance}
+.ti-plans a{display:grid;gap:7px;border:1px solid #6098cb66;border-radius:18px;padding:clamp(18px,2vw,30px);background:linear-gradient(115deg,#0c3041,#10172c);transition:border-color .25s,transform .25s}
+.ti-plans a+a{background:linear-gradient(115deg,#1e2858,#10172c);border-color:#829aff66}
+.ti-plans strong{display:flex;align-items:center;justify-content:space-between;font:600 clamp(22px,2vw,34px)/1.15 var(--heading);letter-spacing:-.04em}
+.ti-plans span{max-width:48ch;font-size:15px;color:#d1ddf4}
+.ti-plans svg{color:var(--accent)}
+.ti-plans a+a svg{color:#a1b3ff}
+.ti-plans a:is(:hover,:focus-visible){transform:translateY(-3px);border-color:var(--accent)}
 .technology{--accent:#79e2f8}
 .ti-hero{display:grid;grid-template-columns:54% 46%;align-items:center;position:relative;isolation:isolate;padding-block:clamp(60px,6vw,110px);min-height:min(80svh,890px)}
 .ti-hero:before{content:'';position:absolute;inset:-10% -22%;z-index:-1;background:radial-gradient(ellipse 31% 65% at 69% 49%,#123b7c91,transparent),radial-gradient(closest-side at 65% 69%,#15158455,transparent)}
@@ -87,7 +93,7 @@
  .technology .ti-hero h1{font-size:min(10.4vw,68px)}
  .triage h2{max-width:14ch}
  .triage details{padding:20px 0}
- .identity-pack,.scope-ti{flex-direction:column;align-items:flex-start;gap:22px}
+ .scope-ti{grid-template-columns:1fr;gap:42px}
 }
 @media(max-width:560px){
  .partner-paths{grid-template-columns:1fr;gap:9px;max-width:390px}
@@ -100,7 +106,10 @@
  .ti-hero p,.triage p{font-size:15px}
  .ti-hero p{margin-block:22px}
  .technology h2{font-size:11.6vw}
- .identity-pack button,.scope-ti a{font-size:14px;padding-inline:18px}
+ .scope-ti .btn{font-size:14px;padding-inline:18px;gap:12px}
+ .scope-ti .eyebrow,.tech-overview .eyebrow{font-size:9px;letter-spacing:.1em}
+ .triage details a{font-size:14px;text-align:left}
+ .ti-plans span{font-size:14px}
 }
 @media(max-width:380px){
  .partner-paths span{font-size:10px}

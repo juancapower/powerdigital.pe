@@ -1,6 +1,7 @@
 import {technology,techBanner} from './partner.mjs';
 import * as guides from './resources.mjs';
 import {resources} from '../leads/resources.mjs';
+import {offer} from './offer.mjs';
 import {growth,banner,catalogue} from './growth.mjs';
 import {createHash} from 'node:crypto';
 import {bookPage,bookRelease} from '../backend/integration.mjs';
@@ -61,9 +62,15 @@ function page(key=null,portable=false){
  const onHome=key===null, tech=key==='ti', path=onHome?'/':tech?'/consultoria-ti/':route(key);
  const group=groups.find(g=>g[0]===key);
  const catalog=key==='catalogo', commercial=catalog||key==='';
- const title=onHome?homeTitle:tech?'Consultoría TI y transformación digital en Perú | Power Digital':catalog?'Catálogo de servicios y Power Ups en Perú | Power Digital':key===''?'NeuroMarketing, IA y Growth en Perú | Power Digital':(group?.[1]||'Estrategia para tu marca')+' en Perú | Power Digital';
- const desc=onHome?summary:tech?'Solicita un diagnóstico tecnológico para tu negocio. Operaciones TI, ITIL, Microsoft 365, Google Workspace, automatización con IA y seguridad web en Perú.':catalog?'Explora servicios individuales, proyectos de marca y complementos para tu plan mensual de contenido, publicidad, web y automatización.':group?.[4]||'Impulsa tu marca con estrategia, PNL, storytelling, publicidad y contenido con IA. Haz el diagnóstico de marca y compara nuestros planes de marketing digital.';
+ const title=onHome?homeTitle:tech?'Consultoría TI y transformación digital en Perú | Power Digital':catalog?'Servicios de marketing, diseño, web y TI | Power Digital':key===''?'Packs y planes de marketing digital y Growth | Power Digital':(group?.[1]||'Estrategia para tu marca')+' en Perú | Power Digital';
+ const desc=onHome?summary:tech?'Solicita un diagnóstico tecnológico para tu negocio. Operaciones TI, ITIL, Microsoft 365, Google Workspace, automatización con IA y seguridad web en Perú.':catalog?'Elige servicios de identidad, Video Power, diseño web, publicidad, CRM, automatización y consultoría TI para tu negocio o para ampliar tu plan.':group?.[4]||'Descubre qué necesita tu negocio con un diagnóstico sin registro. Compara packs de pago único y planes mensuales de contenido, captación y tecnología en Perú.';
  const schema=onHome?[{'@type':'WebSite',name:'Power Digital',legalName:company,url:site+'/'}]:group||tech||key===''?[{'@type':'Service',name:group?.[1]||(tech?'Consultoría TI & Transformación Digital':'NeuroMarketing, IA & Growth'),description:desc,url:site+path,provider:{'@id':business['@id']}}]:[{'@type':'WebPage',name:title,description:desc,url:site+path}];
+ if(commercial){
+  const items=catalog?offer.individual:[...offer.packs,...offer.plans];
+  schema.push({'@type':'ItemList',name:catalog?'Servicios individuales':'Packs y planes Power Digital',itemListElement:items.map(({slug,name},i)=>({
+    '@type':'ListItem',position:i+1,name,url:site+path+'#'+slug
+  }))});
+ }
  const content=onHome?hero+work+banner+services(null)+techBanner+studio:tech?technology:catalog?catalogue(reel):key===''?growth:services(key);
  let body=nav+'<main id="principal">'+content+(key===''||tech?'':contact)+'</main>'+footer+dialogs(portable);
  // El catálogo y TI usan el canal aprobado de Servicios. Las consultas TI llevan su propio asunto en el mensaje.
@@ -76,7 +83,7 @@ function page(key=null,portable=false){
  const html=head(title,desc,path,schema,portable)+css+'</head><body id="inicio" class="'+(portable?'portable':onHome?'home':tech?'catalog technology':'catalog')+'">'+body+(onHome?script('sculpture.js'):'')+script('site.js')+(commercial?script('growth.js'):'')+'</body></html>';
  return portable?html:withPreferences(integrate(html));
 }
-for(const f of ['site.css','site.js','sculpture.js','growth.js','growth.css','preferences.js','preferences.css'])save(f==='site.css'?'studio.css':f,f==='site.css'?styles:read(f));
+for(const f of ['site.css','site.js','sculpture.js','growth.js','growth.css','preferences.js','preferences.css'])save(f==='site.css'?'studio.css':f,f==='site.css'?styles:f.startsWith('growth.')?read(f)+'\n'+read(f.replace('growth','diagnosis')):read(f));
 if(release)save('leads.js',read('../leads/client.js'));
 save('index.html',page());
 save('consultoria-ti/index.html',page('ti'));

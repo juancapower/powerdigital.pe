@@ -17,7 +17,7 @@ import {groups,site,mail,agenda} from './config.mjs';
 import {brand,icon,services,image,logo,sections} from './layout.mjs';
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
 // Solo el ID público del flujo web verificado. Vacío mantiene Google desactivado.
-const stream='';
+const stream='G-JFC1WRDSZ7';
 if(stream&&!/^G-[A-Z0-9]{10}$/.test(stream))throw Error('ID del flujo web inválido');
 const tracking=file=>read(file).replace('__PD_STREAM__',stream);
 const save=(name,content)=>{

@@ -59,7 +59,7 @@ const captions=read('reel.vtt');
 save('reel.vtt',captions);
 const dialogs=portable=>`<dialog aria-label="Detalle"><button class="close" aria-label="Cerrar">${icon('close')}</button><div class="detail"></div></dialog>
 <template id="privacy">${privacySummary}</template>
-<template id="film"><video playsinline controls preload="metadata" crossorigin="anonymous" width="1920" height="1080" aria-label="Power Digital · Growth &amp; Technology Partner · Impulsamos marcas con propósito" poster="https://res.cloudinary.com/ddn6qh7ve/video/upload/so_43.71,w_1280,q_auto/${reel.replace('.mp4','.jpg')}" src="https://res.cloudinary.com/ddn6qh7ve/video/upload/${reel}"><track kind="captions" label="Español" srclang="es" src="${portable?'data:text/vtt;charset=utf-8,'+encodeURIComponent(captions):'/reel.vtt'}"></video><p>Power Digital · Impulsamos marcas con propósito</p></template>`;
+<template id="film"><video playsinline controls preload="metadata" crossorigin="anonymous" width="1920" height="1080" aria-label="Power Digital · Growth &amp; Technology Partner · Impulsamos marcas con propósito" poster="https://res.cloudinary.com/ddn6qh7ve/video/upload/so_44.54,w_1280,q_auto/${reel.replace('.mp4','.jpg')}" src="https://res.cloudinary.com/ddn6qh7ve/video/upload/${reel}"><track kind="captions" label="Español" srclang="es" src="${portable?'data:text/vtt;charset=utf-8,'+encodeURIComponent(captions):'/reel.vtt'}"></video><p>Power Digital · Impulsamos marcas con propósito</p></template>`;
 const {nav,hero,work,studio,contact,footer}=sections;
 const styles=read('site.css')+'\n'+read('interactions.css')+'\n'+read('partner.css');
 function page(key=null,portable=false){
